@@ -43,7 +43,14 @@ def main():
     trabajos = json.load(open(sys.argv[1], encoding='utf-8'))
     if not trabajos:
         return
-    dev = 'mps' if torch.backends.mps.is_available() else 'cpu'
+    # Mac con Apple Silicon: MPS; Windows/Linux con NVIDIA: CUDA; si no, CPU (funciona, pero muy lento)
+    if getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available():
+        dev = 'mps'
+    elif torch.cuda.is_available():
+        dev = 'cuda'
+    else:
+        dev = 'cpu'
+        print('AVISO: sin GPU (ni MPS ni CUDA): Chatterbox va en CPU y será muy lento', file=sys.stderr, flush=True)
     m = ChatterboxMultilingualTTS.from_local(carpeta_pesos(), dev)
     for t in trabajos:
         torch.manual_seed(int(t.get('semilla', 7)))

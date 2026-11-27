@@ -27,6 +27,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -36,7 +37,7 @@ MOTOR = Path(__file__).resolve().parent
 RAIZ = MOTOR.parent
 PROMPTS = MOTOR / 'prompts'
 VERIFICADOR = MOTOR / 'verificar-magnet.mjs'
-NODE = os.environ.get('NODE', '/opt/homebrew/bin/node')
+NODE = os.environ.get('NODE') or shutil.which('node') or 'node'
 MODELO_ESCRITOR = os.environ.get('FABRICA_MODELO_ESCRITOR', 'opus')
 MODELO_REVISOR = os.environ.get('FABRICA_MODELO_REVISOR', 'sonnet')
 TIMEOUT_ESCRITOR = 40 * 60

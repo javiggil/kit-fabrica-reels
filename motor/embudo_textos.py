@@ -28,6 +28,7 @@ Después de subirlo, la web tiene que volver a desplegarse para leerlo (las vari
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -162,7 +163,7 @@ def comprobar_video(c, t, palabra=None):
 
 def subir(web, valor):
     web = str(Path(web).expanduser())
-    npx = ['npx', '--yes', 'vercel@latest']
+    npx = [shutil.which('npx') or 'npx', '--yes', 'vercel@latest']
     subprocess.run(npx + ['env', 'rm', 'EMBUDO_TEXTOS', 'production', '-y'], cwd=web, capture_output=True, text=True)
     r = subprocess.run(npx + ['env', 'add', 'EMBUDO_TEXTOS', 'production'], cwd=web, input=valor, capture_output=True, text=True)
     if r.returncode:

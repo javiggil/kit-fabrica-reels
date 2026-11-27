@@ -20,7 +20,7 @@ Todo lo demás es común. Cómo instalarlo y arrancarlo, en `README.md`.
 - **No entra (nunca):** personajes (rigs, dibujos, cartas), voces o grabaciones de referencia, secretos, emails,
   vídeos o medios, ni los datos de cada cuenta (proyectos, finales, estado). Todo eso vive en las rutas que marca
   `cuenta.yaml`.
-- Lo garantiza `.gitignore`, junto con el check de `nueva-cuenta.sh` y de `motor/preflight.py --repo`.
+- Lo garantiza `.gitignore`, junto con el check de `nueva_cuenta.py` y de `motor/preflight.py --repo`.
 
 ## Estructura
 
@@ -31,10 +31,11 @@ radar/          radar.py: busca cuentas y reels del nicho y los baja con ig-rese
 guiones/        escribir.py: fichas → guiones con la receta de la cuenta; revisar.py; recetas/{solo,dupla-mal,dupla-bien}.md
 plantillas/     solo/ (1 personaje) y dupla/ (2), sin ningún personaje dentro: cargan los de cuenta.personajes
 miniaturas/     motor de portadas (estilos A, B y C), parametrizado por cuenta
-embudo/         módulo del embudo: app/ (Next desplegable), instalar-en.sh <app-next> (lo mete en una web existente)
+embudo/         módulo del embudo: app/ (Next desplegable), instalar_en.py <app-next> (lo mete en una web existente)
 personajes/     CONTRATO.md (qué tiene que tener la carpeta de un personaje) y crear-personaje.md (guía + prompt)
 cuentas/        ejemplo/cuenta.yaml (documentado) y una carpeta por cuenta (solo el yaml y textos)
-nueva-cuenta.sh crea la cuenta, el env (solo nombres), los plist y la lista de pasos
+nueva_cuenta.py  crea la cuenta, el env (solo nombres), la programación y la lista de pasos
+motor/plataforma.py  lo que cambia entre macOS, Windows y Linux (Python, PATH, Chrome, fuentes, reposo, voz de prueba)
 .claude/skills/fabrica/SKILL.md   la skill para manejarlo con Claude Code
 ```
 
@@ -212,9 +213,25 @@ Cada día llega un correo con lo que se va a publicar; si no se contesta, sale t
 - **Los captions van sin hashtags.** El prompt y `verificar-magnet.mjs` los rechazan. `zernio.validar_caption` y el
   aviso lo señalan.
 
-## Programación en launchd (motor/plist.py)
+## Programación (motor/plist.py)
 
-`python3 -m motor.plist --cuenta <c> [--salida <carpeta>]` genera (sin instalarlos) cuatro trabajos por cuenta, con
-la etiqueta `com.fabrica.reels.<nombre>.<trabajo>`: `semana` (la tanda), `diario` (lo publicado), `aviso` (el aviso
-del día) y `respuestas`. Los logs van a `~/Library/Logs/fabrica/`. launchd usa la hora local del Mac: si
-`publicacion.zona` no es la del Mac, se avisa.
+`python -m motor.plist --cuenta <c> [--salida <carpeta>] [--sistema darwin|win32|linux]` genera (sin instalarlos)
+cuatro trabajos por cuenta con el mismo horario: `semana` (la tanda), `diario` (lo publicado), `aviso` (el aviso del
+día) y `respuestas`.
+
+- **Mac:** plist de launchd `com.fabrica.reels.<nombre>.<trabajo>.plist`; logs en `~/Library/Logs/fabrica/`.
+- **Windows:** un `.xml` del Programador de tareas por trabajo (UTF-16, `schtasks /Create /XML`), más
+  `instalar-tareas.cmd` y `quitar-tareas.cmd`; tareas `fabrica-reels\<nombre>-<trabajo>`, logs en
+  `%LOCALAPPDATA%\fabrica\logs\`. Python va con `-X utf8`.
+- **Linux:** `crontab.txt`.
+
+La programación usa la hora local del equipo: si `publicacion.zona` no es la del equipo, se avisa.
+
+## Multiplataforma (motor/plataforma.py y plantillas/kit/)
+
+Nada del motor pregunta por el sistema: usa `motor/plataforma.py` (Python, PATH con `os.pathsep`, ejecutables
+resueltos con `shutil.which` para que Windows encuentre `npx.cmd`, Chrome, fuentes, impedir el reposo, estado de la
+batería, procesos vivos, carpeta temporal, voz de prueba del sistema, entornos `~/venvs`). Los scripts del kit son
+Python sin dependencias: `cola_gpu.py` (cola con turno de la GPU), `con_render.py` (huecos de render), `exportar.py`
+(música y -9 LUFS) y `guias.py`. Los candados van en la carpeta temporal del sistema. Las voces eligen `mps`, `cuda`
+o `cpu`, por ese orden.

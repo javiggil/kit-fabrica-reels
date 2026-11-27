@@ -107,7 +107,7 @@ def transcribe(wav, destino, forzar=False):
         return json.load(open(destino))
     carpeta = os.path.join(os.path.dirname(destino), '_t'); os.makedirs(carpeta, exist_ok=True)
     print('transcribiendo con HyperFrames + Parakeet (la primera vez baja el modelo, ~640 MB)...')
-    subprocess.run(['npx', '--yes', 'hyperframes@0.8.142', 'transcribe', os.path.abspath(wav), '--engine', 'parakeet', '--language', IDIOMA, '--dir', carpeta], check=True)
+    subprocess.run([shutil.which('npx') or 'npx', '--yes', 'hyperframes@0.8.142', 'transcribe', os.path.abspath(wav), '--engine', 'parakeet', '--language', IDIOMA, '--dir', carpeta], check=True)
     os.replace(os.path.join(carpeta, 'transcript.json'), destino); os.rmdir(carpeta)
     # las cifras pegadas («30%.», «0,6.») se parten en sus palabras (motor/cifras.py, 3-nov-2026)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

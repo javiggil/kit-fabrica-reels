@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """LA RUTINA DE LA FÁBRICA (común a todas las cuentas; 4-nov-2026). Corre sola en el Mac
-(launchd, motor/plist.py), no en la nube. Todo lo de la cuenta sale de cuentas/<nombre>/cuenta.yaml (motor/cuenta.py).
+(launchd en Mac, Programador de tareas en Windows: motor/plist.py), no en la nube. Todo lo de la cuenta sale de cuentas/<nombre>/cuenta.yaml (motor/cuenta.py).
 
     python3 -m motor.rutina --cuenta ejemplo --semana [--dry-run]
 
@@ -57,7 +57,7 @@
 
 Estado: los manifiestos de rutas.manifiestos (uno por vídeo: final, palabra, magnet, portada, caption, post de Zernio)
 y <rutas.datos>/rutina.json (calendario del ritmo por semana, el ritmo vigente e historial de la regla). La producción
-de cada vídeo guarda su estado en <rutas.datos>/<fecha>/<NN>/. Estructura: lock con caducidad, caffeinate, preflight, bitácora y aviso por correo; los
+de cada vídeo guarda su estado en <rutas.datos>/<fecha>/<NN>/. Estructura: lock con caducidad, sin reposo (motor/plataforma.py), preflight, bitácora y aviso por correo; los
 `claude -p` van por motor/claude_headless.py (espera al límite y relevo).
 """
 import argparse
@@ -88,11 +88,11 @@ from motor import preflight as _preflight  # noqa: E402
 from motor import ritmo  # noqa: E402
 from motor import web  # noqa: E402
 from motor import zernio  # noqa: E402
+from motor import plataforma  # noqa: E402
 
 HOME = Path.home()
 LOCK_HORAS = 20            # la tanda entera ronda las 8-10 h de voces y render, más las esperas al límite del plan
-PY = '/Library/Frameworks/Python.framework/Versions/3.11/bin/python3'   # el de numpy y Pillow (motor y miniaturas)
-if not os.path.exists(PY): PY = sys.executable
+PY = plataforma.python()   # el de numpy y Pillow (motor y miniaturas)
 PORTADA = RAIZ / 'miniaturas' / 'portada.py'
 ESTADOS_LISTOS = ('contenido_ok', 'recurso_publicado')
 SIN_PROGRAMAR = ('final', 'contenido_ok', 'recurso_publicado', 'aplazado')
@@ -139,7 +139,7 @@ def por_dia_vigente(est):
     return int(C.por_dia)
 
 ENV = dict(os.environ)
-ENV['PATH'] = ':'.join([str(HOME / '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin', ENV.get('PATH', '/usr/bin:/bin')])
+ENV = plataforma.con_path(ENV)
 
 
 DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
@@ -157,8 +157,9 @@ def log(*a):
 
 def sh(cmd, timeout=600, **kw):
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=ENV, cwd=str(RAIZ), **kw)
-    except FileNotFoundError as x:            # launchd sin PATH: que lo diga el preflight, no un traceback
+        p = subprocess.run(plataforma.orden(cmd, ENV) if isinstance(cmd, list) else cmd, capture_output=True, text=True,
+                           timeout=timeout, env=ENV, cwd=str(RAIZ), **kw)
+    except FileNotFoundError as x:            # sin el programa en el PATH: que lo diga el preflight, no un traceback
         return 127, '', str(x)
     except subprocess.TimeoutExpired:
         return 124, '', f'timeout ({timeout}s)'
@@ -828,12 +829,10 @@ def programar(inf, est, dry, solo=None, hoy=None):
 
 def pid_vivo(pid, contiene):
     """¿Sigue vivo ese pid y es el programa que dice (para que un pid reciclado no cuente)?"""
-    try:
-        os.kill(int(pid), 0)
-    except (OSError, ValueError, TypeError):
+    if not plataforma.pid_vivo(pid):
         return False
-    rc, out, _ = sh(['ps', '-p', str(int(pid)), '-o', 'command='], timeout=20)
-    return rc == 0 and contiene in out
+    linea = plataforma.linea_de_orden(pid)
+    return True if linea is None else contiene in linea      # en Windows no se mira la línea de orden
 
 
 def en_marcha(d):
@@ -1571,8 +1570,10 @@ def main():
             log('otra rutina de la fábrica de esta cuenta sigue en marcha; salgo'); return
         if FABRICA.exists():
             LOCK.write_text(str(os.getpid()))
-    # que el Mac no se duerma mientras corre (-s solo cuenta enchufado); en dry-run no hace falta
-    cafe = None if dry else subprocess.Popen(['caffeinate', '-i', '-s', '-w', str(os.getpid())])
+    # que el equipo no se duerma mientras corre (caffeinate en Mac, SetThreadExecutionState en Windows); en dry-run no
+    cafe = None if dry else plataforma.despierto()
+    if cafe:
+        cafe.__enter__()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     mandar = ('semana' in modos or args.correo) and not args.sin_correo
     reanudar = f'cd {RAIZ} && python3 -m motor.rutina --cuenta {C.nombre}'
@@ -1658,7 +1659,7 @@ def main():
             except OSError:
                 pass
         if cafe:
-            cafe.terminate()
+            cafe.__exit__(None, None, None)
 
 
 if __name__ == '__main__':

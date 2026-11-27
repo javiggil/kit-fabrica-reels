@@ -20,7 +20,7 @@
   height: 190px;
 }
 
-/* Guías para revisar: solo se ven con la clase «con-guias» en #root (kit/guias.sh). Nunca en el render final. */
+/* Guías para revisar: solo se ven con la clase «con-guias» en #root (kit/guias.py). Nunca en el render final. */
 .guias { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 99; }
 .con-guias .guias { display: block; }
 .guias i { position: absolute; background: rgba(220, 30, 30, .28); outline: 3px dashed #c00; }

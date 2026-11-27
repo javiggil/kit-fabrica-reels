@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-FF = shutil.which('ffmpeg') or '/opt/homebrew/bin/ffmpeg'
+FF = shutil.which('ffmpeg') or 'ffmpeg'
 FUENTE = RAIZ / 'plantillas' / 'dupla' / 'motor' / 'fuentes' / 'montserrat-latin.woff2'
 PLEX = RAIZ / 'plantillas' / 'dupla' / 'motor' / 'fuentes' / 'plexmono-700-latin.woff2'
 W, H, FPS, NIVEL = 1080, 1920, 60, -9.0
@@ -146,7 +146,7 @@ def construir(spec, dir_, log=print, aviso=None):
     cmd += ['-filter_complex', v + ';' + a, '-map', '[vout]', '-map', '[aout]', '-t', f'{dur:.3f}',
             '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', crudo]
     _sh(cmd, timeout=900)
-    # el audio, al mismo nivel que el reel (exportar.sh deja -9 LUFS)
+    # el audio, al mismo nivel que el reel (kit/exportar.py deja -9 LUFS)
     medido = lufs(crudo)
     intro = dir_ / 'intro.mp4'
     gan = (NIVEL - medido) if medido is not None else 0

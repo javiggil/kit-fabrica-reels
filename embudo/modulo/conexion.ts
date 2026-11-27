@@ -1,8 +1,8 @@
 // El enchufe del embudo con la app (ver dependencias.ts): la base, el after() y el registro. Es el ÚNICO archivo de
-// lib/embudo/ que es de la app: instalar-en.sh lo crea si no está y no lo vuelve a tocar nunca.
+// lib/embudo/ que es de la app: instalar_en.py lo crea si no está y no lo vuelve a tocar nunca.
 // Esta es la versión por defecto, para una app que no tiene los suyos: Neon con DATABASE_URL y el registro en la
 // tabla embudo_registro (y en la consola, que se ve en los logs de Vercel). Si la app ya tiene su `sql` y su
-// `registrar` (como un lib/db.ts propio), instalar-en.sh pone en su lugar plantillas/conexion-db-propia.ts.
+// `registrar` (como un lib/db.ts propio), instalar_en.py pone en su lugar plantillas/conexion-db-propia.ts.
 import { neon } from '@neondatabase/serverless'
 import { after as despues } from 'next/server'
 import type { Dependencias, Fila } from './dependencias'

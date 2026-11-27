@@ -201,7 +201,7 @@ def main():
         if not a.dry_run:
             f()
     if not a.dry_run:
-        print('listo. Ahora: la voz (motor/voz.py guion/guion.md, con kit/con-gpu.sh) y el reel (motor/hacer-reel.py guion/guion.md voz/voz.wav).')
+        print('listo. Ahora: la voz (motor/voz.py guion/guion.md, con kit/cola_gpu.py) y el reel (motor/hacer-reel.py guion/guion.md voz/voz.wav).')
 
 
 if __name__ == '__main__':

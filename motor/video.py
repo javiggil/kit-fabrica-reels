@@ -22,15 +22,15 @@ lo que pide juicio: dibujar escenas, mirar los fotogramas y arreglar. Las fases,
                fabrica-cuenta.json y su gancho si lo trae (proyecto.py, motor/proyecto.py, motor/preparar-cuenta.py o
                plantilla.json «preparar») con FABRICA_CUENTA, FABRICA_RAIZ, FABRICA_CUENTA_JSON y FABRICA_PROYECTO
   voz_lanzada  la voz buena en segundo plano, con nohup y por la cola de la GPU:
-               <kit>/con-gpu.sh env PYTORCH_ENABLE_MPS_FALLBACK=1 <python_voz> motor/voz.py guion/guion.md
-  prueba       mientras espera: voz de prueba con `say`, una frase por fila → voz/prueba.wav
+               <python> <kit>/cola_gpu.py --log voz-log.txt --hecha voz-hecha -- <python_voz> motor/voz.py guion/guion.md
+  prueba       mientras espera: voz de prueba del sistema (`say` en Mac, System.Speech en Windows), una frase por fila → voz/prueba.wav
   reel_prueba  python3 motor/hacer-reel.py guion/guion.md voz/prueba.wav → lista de HAY QUE DIBUJAR
   hook_original  motor/hook_original.py: baja el reel de la «Referencia» y apunta qué texto e imagen enseña en el hook
                (decisión 18-nov-2026); se lo pasa a escenas y al QA con {{HOOK_ORIGINAL}}. Y motor/movimiento.py mide el
                original entero y lo alinea por frase (19-nov-2026): <proyecto>/original/movimiento.json, del que la
                plantilla saca los golpes (solo donde se mueve el original); a escenas va con {{ORIGINAL_TRAMOS}}
   escenas      si hay algo que dibujar: claude -p prompts/escenas.md (permisos auto; como mucho 2 a la vez en el Mac
-               entero, con candados /tmp/fabrica-reels-claude-N.lock)
+               entero, con candados fabrica-reels-claude-N.lock en la carpeta temporal)
   voz          espera a voz-hecha (si la voz murió sin acabar, se relanza una vez: la caché por texto aprovecha lo hecho)
   revisa_voz   <python_voz> motor/revisa_voz.py y UNA ronda de retoques: --solo N,M --intentos 6
   reel         python3 motor/hacer-reel.py guion/guion.md voz/voz.wav --retranscribir; en una dupla, si el otro personaje
@@ -38,10 +38,10 @@ lo que pide juicio: dibujar escenas, mirar los fotogramas y arreglar. Las fases,
   cifras       motor/cifras_voz.py: cifras, «no» y nombres de la columna VOZ contra voz/transcript.json. Si falla,
                esa fila se regenera una vez (con otra semilla) y, si sigue mal, CUARENTENA
   check        npx <hf> check («passed») y una hoja de snapshots (motor/hoja.py)
-  render       <kit>/con-render.sh npx <hf> render --quality looks --fps <estilo.fps> --no-browser-gpu --output reel.mp4
+  render       <python> <kit>/con_render.py -- npx <hf> render --quality looks --fps <estilo.fps> --no-browser-gpu --output reel.mp4
                (estilo.fps de la cuenta, 30 por defecto; 60 da un movimiento más fluido)
   verificar    python3 motor/verificar.py reel.mp4 voz/voz.wav
-  exportar     <kit>/exportar.sh reel.mp4 <estilo.musica> <estilo.musica_db> → reel-final.mp4; si dura más de
+  exportar     <python> <kit>/exportar.py reel.mp4 <estilo.musica> <estilo.musica_db> → reel-final.mp4; si dura más de
                estilo.duracion_max_s, aviso (no bloquea)
   qa           fotogramas cada 2,5 s con ffmpeg, el lado a lado con el original (motor/movimiento.py: lado-a-lado.mp4 y
                hojas de pares cada 0,5 s) y claude -p prompts/qa.md (independiente, sin voz) → resultado.json
@@ -62,7 +62,7 @@ LO QUE ESPERA DE LA PLANTILLA (plantillas/<p>/ con plantillas/nuevo-proyecto.py,
                         FABRICA_PROYECTO en el entorno; idempotente; código distinto de 0 = la fase falla (se retoma)
   plantilla.json (opcional): {"python_voz": "~/venvs/voz/bin/python", "hf": "hyperframes@0.8.142", "kit": "kit",
                               "personajes_glob": ["motor/rig-*.js", …], "preparar": "proyecto.py"}
-  el kit (con-gpu.sh, con-render.sh, exportar.sh): estilo.kit, <plantilla>/kit, plantillas/kit o <raíz>/kit
+  el kit (cola_gpu.py, con_render.py, exportar.py): estilo.kit, <plantilla>/kit, plantillas/kit o <raíz>/kit
   con las plantillas del repo, la cuenta le llega por --cuenta a nuevo-proyecto.py → motor/proyecto.py (copia los .js
   del rig a personajes/<id>/, el fondo y el kit, y escribe config.json y fabrica.json); las órdenes del proyecto
   llevan además FABRICA_CUENTA y FABRICA_RAIZ / FABRICA_DIR en el entorno
@@ -102,19 +102,16 @@ from motor import claude_headless  # noqa: E402
 from motor import cuenta as _cuenta  # noqa: E402
 from motor import hook_original  # noqa: E402
 from motor import movimiento  # noqa: E402
+from motor import plataforma  # noqa: E402
 
 HOME = Path.home()
 PROMPTS = MOTOR / 'prompts'
-PY = '/Library/Frameworks/Python.framework/Versions/3.11/bin/python3'   # el de numpy y Pillow (el motor lo necesita)
-if not os.path.exists(PY): PY = sys.executable
+PY = plataforma.python()   # el de numpy y Pillow (el motor lo necesita)
 CADA_FOTOGRAMA = 2.5       # segundos entre fotogramas del QA
 SOLO_EXPLICA_S = 10.0      # los primeros segundos, solo el que dice el hook (decisión 19-nov-2026)
 FOTOGRAMAS_POR_HOJA = 10
 HUECOS_CLAUDE = 2          # escenas y arreglos de claude -p a la vez en todo el Mac (todas las cuentas)
 ESPERA_VOZ = 12 * 3600     # la cola de la GPU puede tener una tanda entera delante (unos 35 min por voz)
-# la voz de prueba de `say` según el idioma de la cuenta (solo para montar mientras llega la buena)
-VOZ_SAY = {'es-ES': 'Monica', 'es-MX': 'Paulina', 'es-AR': 'Paulina', 'es-CO': 'Paulina', 'en-US': 'Samantha',
-           'en-GB': 'Daniel', 'pt-BR': 'Luciana', 'pt-PT': 'Joana'}
 
 def C():
     return _cuenta.actual()
@@ -129,8 +126,7 @@ NECESITAN_VOZ = 'voz'      # con --sin-gpu se para antes de esta fase
 PERSONAJES_GLOB = ['motor/rig-*.js', 'motor/cara-*.js', 'motor/dupla.js', 'personaje*.svg', 'personajes/*/*.js',
                    'personajes/*/rig/*.js', 'personajes/*/*.svg']
 
-ENV = dict(os.environ)
-ENV['PATH'] = ':'.join([str(HOME / '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin', ENV.get('PATH', '/usr/bin:/bin')])
+ENV = plataforma.con_path()
 
 H_QA = ['Read', 'Write', 'Glob', 'Grep', 'Bash(ffmpeg:*)', 'Bash(ffprobe:*)', f'Bash({PY}:*)', 'Bash(python3:*)', 'Bash(ls:*)']
 
@@ -146,13 +142,13 @@ def plantilla(c=None):
     except (OSError, json.JSONDecodeError):
         info = {}
     candidatos = [c.kit, d / str(info.get('kit') or 'kit'), RAIZ / 'plantillas' / 'kit', RAIZ / 'kit']
-    kit = next((Path(k) for k in candidatos if k and (Path(k) / 'con-gpu.sh').exists()), None)
+    kit = next((Path(k) for k in candidatos if k and (Path(k) / 'cola_gpu.py').exists()), None)
     falta = []
     if not (d / 'motor' / 'hacer-reel.py').exists():
         falta.append(f'la plantilla {d} (sin motor/hacer-reel.py)')
     if kit is None:
-        falta.append('el kit (con-gpu.sh, con-render.sh, exportar.sh) en estilo.kit, la plantilla, plantillas/kit o kit/')
-    return {'dir': d, 'python_voz': Path(os.path.expanduser(str(info.get('python_voz') or os.environ.get('FABRICA_PYTHON_VOZ') or '~/venvs/voz/bin/python'))),
+        falta.append('el kit (cola_gpu.py, con_render.py, exportar.py) en estilo.kit, la plantilla, plantillas/kit o kit/')
+    return {'dir': d, 'python_voz': Path(os.path.expanduser(str(info.get('python_voz') or os.environ.get('FABRICA_PYTHON_VOZ') or plataforma.venv_python('voz')))),
             'hf': str(info.get('hf') or 'hyperframes@0.8.142'), 'kit': kit or d / 'kit',
             'personajes_glob': list(info.get('personajes_glob') or PERSONAJES_GLOB),
             'preparar': [str(info['preparar'])] if info.get('preparar') else list(GANCHOS), 'falta': falta}
@@ -257,19 +253,15 @@ def huellas_personajes(base, globs=None):
 
 
 def vivo(pid, contiene=None):
-    if not pid: return False
-    try:
-        os.kill(int(pid), 0)
-    except (OSError, ValueError):
-        return False
+    if not pid or not plataforma.pid_vivo(pid): return False
     if contiene:
-        p = subprocess.run(['ps', '-p', str(pid), '-o', 'command='], capture_output=True, text=True)
-        return contiene in p.stdout
+        linea = plataforma.linea_de_orden(pid)
+        return True if linea is None else contiene in linea      # en Windows no se mira la línea de orden
     return True
 
 
 class Hueco:
-    """Uno de HUECOS_CLAUDE candados /tmp/fabrica-reels-claude-N.lock (mkdir es atómico, como kit/con-render.sh): como
+    """Uno de HUECOS_CLAUDE candados fabrica-reels-claude-N.lock en la carpeta temporal (mkdir es atómico, como kit/con_render.py): como
     mucho dos claude -p pesados a la vez aunque la rutina lance varios vídeos. Un candado de un proceso muerto se tira."""
 
     def __init__(self, log, dry=False):
@@ -280,7 +272,7 @@ class Hueco:
         avisado = False
         while True:
             for i in range(1, HUECOS_CLAUDE + 1):
-                L = Path(f'/tmp/fabrica-reels-claude-{i}.lock')
+                L = plataforma.temporal() / f'fabrica-reels-claude-{i}.lock'
                 try:
                     L.mkdir()
                 except FileExistsError:
@@ -365,7 +357,9 @@ class Produccion:
             return 0, ''
         self.log('$', txt[:300])
         try:
-            p = subprocess.run(cmd if isinstance(cmd, list) else ['/bin/sh', '-c', cmd], cwd=str(cwd), env=env or self.env(),
+            e = env or self.env()
+            p = subprocess.run(plataforma.orden(cmd, e) if isinstance(cmd, list) else cmd, shell=not isinstance(cmd, list),
+                               cwd=str(cwd), env=e,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
             rc, out = p.returncode, p.stdout or ''
         except subprocess.TimeoutExpired as x:
@@ -688,44 +682,46 @@ class Produccion:
             self.aviso('nombres que parecen en inglés y no están en voz.pronunciacion: ' + ', '.join(sorted(raros)))
 
     # ---------------------------------------------------------------- 2. voz buena, en segundo plano
-    def orden_voz(self, extra=''):
-        return (f'nohup {shlex.quote(str(self.KIT / "con-gpu.sh"))} env PYTORCH_ENABLE_MPS_FALLBACK=1 '
-                f'{shlex.quote(str(self.PYVOZ))} motor/voz.py guion/guion.md{extra} > voz-log.txt 2>&1; echo $? > voz-hecha')
+    def orden_voz(self, extra=()):
+        """La voz entera por la cola de la GPU, en segundo plano: la salida a voz-log.txt y el código a voz-hecha."""
+        return [PY, str(self.KIT / 'cola_gpu.py'), '--log', 'voz-log.txt', '--hecha', 'voz-hecha', '--',
+                str(self.PYVOZ), 'motor/voz.py', 'guion/guion.md', *extra]
 
     def f_voz_lanzada(self):
         fx = self.fase('voz_lanzada')
         if self.dry:
-            print(f'$ cd {self.P} && ( {self.orden_voz()} ) &   # en segundo plano'); return
+            print(f'$ cd {self.P} && ' + ' '.join(shlex.quote(x) for x in self.orden_voz()) + ' &   # en segundo plano'); return
         if (self.P / 'voz-hecha').exists():
             self.log('la voz ya estaba hecha'); return
-        if vivo(fx.get('pid'), 'con-gpu.sh'):
+        if vivo(fx.get('pid'), 'cola_gpu'):
             self.log('la voz ya está en marcha (pid', fx['pid'], ')'); return
         self.lanzar_voz()
 
     def lanzar_voz(self):
         (self.P / 'voz-hecha').unlink(missing_ok=True)
-        p = subprocess.Popen(['/bin/sh', '-c', self.orden_voz()], cwd=str(self.P), env=self.env(), start_new_session=True,
-                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p = subprocess.Popen(self.orden_voz(), cwd=str(self.P), env=self.env(), stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **plataforma.separar())
         fx = self.fase('voz_lanzada')
         fx.update({'pid': p.pid, 'lanzada': ahora()})
         self.guardar()
         self.log('voz lanzada en segundo plano (pid', p.pid, '), por la cola de la GPU')
 
-    # ---------------------------------------------------------------- 3. voz de prueba con say
+    # ---------------------------------------------------------------- 3. voz de prueba del sistema (say, System.Speech…)
     def f_prueba(self):
         filas = cifras_voz.frases(self.P / 'guion' / 'guion.md') if not self.dry or self.P.exists() else \
             cifras_voz.frases(self.guion)
         tmp = self.P / 'voz' / '_prueba'
-        voz_say = VOZ_SAY.get(self.c.idioma, 'Monica')
+        ext = plataforma.extension_voz_sistema()
         if self.dry:
-            print(f'$ say -v {voz_say} -f fila.txt -o {tmp}/NN.aiff && ffmpeg -i NN.aiff -ar 24000 -ac 1 -c:a pcm_s16le NN.wav'
+            o = plataforma.orden_voz_sistema('fila.txt', f'{tmp}/NN{ext}', idioma=self.c.idioma)
+            print(f'$ {" ".join(shlex.quote(x) for x in o)[:200]} && ffmpeg -i NN{ext} -ar 24000 -ac 1 -c:a pcm_s16le NN.wav'
                   f'   # × {len(filas)} filas, juntas con 0,14 s → voz/prueba.wav'); return
         tmp.mkdir(parents=True, exist_ok=True)
         trozos = []
         for i, (_, f) in enumerate(filas, 1):
             (tmp / f'{i:02d}.txt').write_text(f, encoding='utf-8')
-            self.sh(['say', '-v', voz_say, '-f', str(tmp / f'{i:02d}.txt'), '-o', str(tmp / f'{i:02d}.aiff')], timeout=120)
-            self.sh(['ffmpeg', '-v', 'error', '-y', '-i', str(tmp / f'{i:02d}.aiff'), '-ar', '24000', '-ac', '1',
+            self.sh(plataforma.orden_voz_sistema(tmp / f'{i:02d}.txt', tmp / f'{i:02d}{ext}', idioma=self.c.idioma), timeout=120)
+            self.sh(['ffmpeg', '-v', 'error', '-y', '-i', str(tmp / f'{i:02d}{ext}'), '-ar', '24000', '-ac', '1',
                      '-c:a', 'pcm_s16le', str(tmp / f'{i:02d}.wav')], timeout=120)
             trozos.append(tmp / f'{i:02d}.wav')
         with wave.open(str(self.P / 'voz' / 'prueba.wav'), 'wb') as out:
@@ -872,13 +868,13 @@ class Produccion:
         if self.dry:
             print(f'# espera a que exista {hecha} (máx. {ESPERA_VOZ // 3600} h); si la voz murió, se relanza una vez'); return
         fx = self.fase('voz_lanzada')
-        if not hecha.exists() and not vivo(fx.get('pid'), 'con-gpu.sh'):
+        if not hecha.exists() and not vivo(fx.get('pid'), 'cola_gpu'):
             self.log('la voz no está en marcha ni hecha: la lanzo'); self.lanzar_voz()
         fin, ultimo = time.time() + ESPERA_VOZ, 0
         while not hecha.exists():
             if time.time() > fin:
                 raise FaseError(f'la voz no ha acabado en {ESPERA_VOZ // 3600} h (¿la cola de la GPU está atascada?)')
-            if not vivo(self.fase('voz_lanzada').get('pid'), 'con-gpu.sh') and not hecha.exists():
+            if not vivo(self.fase('voz_lanzada').get('pid'), 'cola_gpu') and not hecha.exists():
                 time.sleep(5)
                 if hecha.exists(): break
                 raise FaseError('el proceso de la voz ha muerto sin dejar voz-hecha')
@@ -907,7 +903,7 @@ class Produccion:
         otra_semilla: con --solo repite la misma semilla, así que para una segunda vuelta se sube voz.semilla (y la de
         cada subclave de voz que tenga la suya, la del otro personaje) y voz.parecido_minimo a 0,95 solo para esa
         pasada, y el config.json se deja como estaba."""
-        orden = [str(self.KIT / 'con-gpu.sh'), 'env', 'PYTORCH_ENABLE_MPS_FALLBACK=1', str(self.PYVOZ), 'motor/voz.py', 'guion/guion.md',
+        orden = [PY, str(self.KIT / 'cola_gpu.py'), '--', str(self.PYVOZ), 'motor/voz.py', 'guion/guion.md',
                  '--solo', ','.join(map(str, filas)), '--intentos', '6']
         cfg_ruta = self.P / 'config.json'
         original = None if self.dry else cfg_ruta.read_text(encoding='utf-8')
@@ -1059,7 +1055,7 @@ class Produccion:
         self.vigilar_personajes('antes del render')
         mp4 = self.P / 'reel.mp4'
         antes = mp4.stat().st_mtime if mp4.exists() else 0
-        self.sh([str(self.KIT / 'con-render.sh'), 'npx', '--yes', self.HF, 'render', '--quality', 'looks', '--fps', str(getattr(self.c, 'fps', 30)), '--no-browser-gpu',
+        self.sh([PY, str(self.KIT / 'con_render.py'), '--', 'npx', '--yes', self.HF, 'render', '--quality', 'looks', '--fps', str(getattr(self.c, 'fps', 30)), '--no-browser-gpu',
                  '--output', 'reel.mp4'], salida=self.dir / 'logs' / 'render.txt', timeout=4 * 3600)
         if not self.dry and (not mp4.exists() or mp4.stat().st_mtime <= antes):
             raise FaseError('el render no ha dejado un reel.mp4 nuevo')
@@ -1098,13 +1094,13 @@ class Produccion:
                 env = {**self.env(), 'DUCK': '0'}
             else:
                 self.aviso('la música del original no se ha podido separar: va la de la cuenta')
-        orden = [str(self.KIT / 'exportar.sh'), 'reel.mp4'] + ([str(mus), f'{db:g}'] if mus else [])
+        orden = [PY, str(self.KIT / 'exportar.py'), 'reel.mp4'] + ([str(mus), f'{db:g}'] if mus else [])
         if mus and not Path(mus).exists() and not self.dry:
             raise FaseError(f'no está la música: {mus}')
         self.sh(orden, salida=self.dir / 'logs' / 'exportar.txt', timeout=1800, env=env)
         if self.dry: return
         final = self.P / 'reel-final.mp4'
-        if not final.exists(): raise FaseError('exportar.sh no ha dejado reel-final.mp4')
+        if not final.exists(): raise FaseError('exportar.py no ha dejado reel-final.mp4')
         # Decisión 23-nov-2026: si la ficha pide «Intro original», el vídeo arranca con el clip real (su voz y subtítulos en
         # español) y después entra el personaje (motor/intro_original.py)
         from motor import intro_original
@@ -1302,14 +1298,11 @@ def main():
     ap.add_argument('--modelo', default='opus')
     a = ap.parse_args()
     _cuenta.cargar_o_salir(a.cuenta)
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))   # que launchd al matar deje el estado guardado
-    if not a.dry_run and shutil.which('caffeinate'):
-        # su propio caffeinate: el de rutina.py va atado al pid de la rutina y, si esta se cae, el Mac se dormiría
-        # con este vídeo a medias (-w: se va solo cuando acaba este proceso)
-        subprocess.Popen(['caffeinate', '-i', '-s', '-w', str(os.getpid())], stdin=subprocess.DEVNULL,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    est = producir(a.guion, a.nn, a.slug, a.estado, retomar=a.retomar, dry_run=a.dry_run, proyectos=a.proyectos,
-                   sin_gpu=a.sin_gpu, hasta=a.hasta, copiar_finales=not a.sin_finales, modelo=a.modelo)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))   # que el programador de tareas al matar deje el estado guardado
+    # que el equipo no se duerma con este vídeo a medias (el de rutina.py va atado a la rutina y esta puede caerse)
+    with plataforma.despierto(not a.dry_run):
+        est = producir(a.guion, a.nn, a.slug, a.estado, retomar=a.retomar, dry_run=a.dry_run, proyectos=a.proyectos,
+                       sin_gpu=a.sin_gpu, hasta=a.hasta, copiar_finales=not a.sin_finales, modelo=a.modelo)
     if not a.dry_run:
         print(json.dumps({k: est.get(k) for k in ('vid', 'resultado', 'proyecto', 'mp4', 'duracion_s', 'palabra', 'avisos',
                                                   'cuarentena')}, ensure_ascii=False, indent=1))

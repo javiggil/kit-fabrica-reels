@@ -32,6 +32,17 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 HOME = Path.home()
+
+
+def _con_path(env):
+    """El PATH con ~/.local/bin y Homebrew delante (si existen), con el separador del sistema (motor/plataforma.py)."""
+    try:
+        from motor import plataforma
+    except ImportError:
+        return env
+    return plataforma.con_path(env)
+
+
 # el binario de Claude Code: FABRICA_CLAUDE (p. ej. un envoltorio con un token de larga duración) o `claude` del PATH
 CLAUDE = Path(os.environ.get('FABRICA_CLAUDE') or shutil.which('claude') or 'claude')
 MODELO = 'opus'
@@ -189,7 +200,7 @@ def ejecutar(prompt_path, placeholders, cwd, add_dirs=(), modelo=MODELO, permiso
     rc, err, esperas, pedida_salida = 1, '', 0, False
     # sin esto, `claude -p` mata a los subagentes en segundo plano a los 10 min sin turno
     env = {**os.environ, 'CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS': '0', **(env_extra or {})}
-    env['PATH'] = ':'.join([str(HOME / '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin', env.get('PATH', '/usr/bin:/bin')])
+    env = _con_path(env)
     sesion = retomar
     for intento in range(REANUDACIONES + 2):
         if time.time() >= fin: err = f'timeout ({timeout}s)'; rc = 124; break

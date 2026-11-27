@@ -9,12 +9,12 @@ Hace falta Python 3 (numpy, Pillow, PyYAML), Node (npx) y ffmpeg. La voz de verd
 ## Para cada vídeo
 
 1. **Proyecto:** `python3 <repo>/plantillas/nuevo-proyecto.py --cuenta <nombre> --destino <proyectos>/NNN-tema --guion <guion.md>`. Copia esta carpeta y ejecuta `motor/proyecto.py`, que deja en el proyecto `personajes/<id>/` (los rigs), `fondo/` (el de la cuenta), `kit/` y `config.json` (generado: no se edita a mano).
-2. **La voz, lo primero y con `nohup`** (es el cuello de botella): `nohup kit/con-gpu.sh ~/venvs/voz/bin/python motor/voz.py guion/guion.md &`. Mientras, se puede montar con una voz de prueba (`say`) y dibujar las escenas.
+2. **La voz, lo primero y con `nohup`** (es el cuello de botella): `python kit/cola_gpu.py --log voz.log -- ~/venvs/voz/bin/python motor/voz.py guion/guion.md   # (en segundo plano: nohup … & en Mac, start /b en Windows)`. Mientras, se puede montar con una voz de prueba (`say`) y dibujar las escenas.
 3. **Revisar la voz:** `~/venvs/voz/bin/python motor/revisa_voz.py guion/guion.md` (cortes, palabras de más, tartamudeos, parecido bajo, frases F5 que empiezan por «Y»). Lo que haya que repetir, todo de una vez: `motor/voz.py guion/guion.md --solo 1,8 --intentos 6`.
 4. **El reel:** `python3 motor/hacer-reel.py guion/guion.md voz/voz.wav --keyword PALABRA [--retranscribir]`. Si sale **HAY QUE DIBUJAR**, se dibujan esas escenas en `motor/escenas/` (HTML + GSAP; mira una de la biblioteca y `motor/ayudas.js`), se añaden a `motor/escenas/catalogo.json` y se repite.
 5. **Antes de renderizar:** `npx hyperframes@0.8.142 check` tiene que dar «passed». Snapshots (`npx hyperframes@0.8.142 snapshot --at 1,8,16,27`) y `python3 motor/hoja.py snapshots hoja.png 5` para revisarlos con la zona de Instagram marcada.
-6. **Render (de dos en dos):** `kit/con-render.sh npx hyperframes@0.8.142 render --quality looks --fps 30 --no-browser-gpu --output reel.mp4`; `python3 motor/verificar.py reel.mp4 voz/voz.wav` (movimiento y audio).
-7. **Música y nivel:** `kit/exportar.sh reel.mp4 <config.json → ritmo.musica.archivo> <volumen_db>` → `reel-final.mp4` (música bajo la voz con sidechain y todo a -9 LUFS: decisión 8-nov, «el vídeo entero tiene un volumen demasiado bajo»). Para subir el audio de un reel ya renderizado sin volver a renderizar: `kit/remezcla.py <proyecto> --realce-db 5` y después `exportar.sh` sobre `reel-remezcla.mp4`.
+6. **Render (de dos en dos):** `python kit/con_render.py -- npx hyperframes@0.8.142 render --quality looks --fps 30 --no-browser-gpu --output reel.mp4`; `python3 motor/verificar.py reel.mp4 voz/voz.wav` (movimiento y audio).
+7. **Música y nivel:** `python kit/exportar.py reel.mp4 <config.json → ritmo.musica.archivo> <volumen_db>` → `reel-final.mp4` (música bajo la voz con sidechain y todo a -9 LUFS: decisión 8-nov, «el vídeo entero tiene un volumen demasiado bajo»). Para subir el audio de un reel ya renderizado sin volver a renderizar: `kit/remezcla.py <proyecto> --realce-db 5` y después `exportar.sh` sobre `reel-remezcla.mp4`.
 
 ## El guion
 
@@ -68,9 +68,9 @@ En los vídeos de «tanto % a esto y tanto a esto otro», una ventana `Reparto.x
 
 ## Muchos vídeos a la vez
 
-- **La GPU es una y la voz es el cuello de botella:** toda voz pasa por `kit/con-gpu.sh` (cola con turno; los retoques `--solo` van delante de las voces enteras).
+- **La GPU es una y la voz es el cuello de botella:** toda voz pasa por `kit/cola_gpu.py` (cola con turno; los retoques `--solo` van delante de las voces enteras).
 - Escenas con voz de prueba mientras espera; cuando llega la buena, solo quedan `--retranscribir`, el check y el render.
-- Render con `kit/con-render.sh` (2 a la vez, `RENDER_HUECOS`).
+- Render con `kit/con_render.py` (2 a la vez, `RENDER_HUECOS`).
 
 ## Si algo falla
 

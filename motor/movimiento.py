@@ -44,7 +44,21 @@ CADA = 0.5             # segundos entre pares de las hojas del lado a lado
 PARES_POR_HOJA = 20    # 5 × 4: diez segundos por hoja
 WHISPER = Path.home() / '.cache/hyperframes/whisper/models/ggml-medium.bin'
 PROMPT_ALINEAR = RAIZ / 'motor' / 'prompts' / 'alinear-original.md'
-FUENTE = '/System/Library/Fonts/Supplemental/Arial Bold.ttf'
+# una negrita del sistema (Arial Bold en Mac y Windows); sin ninguna, la de Pillow
+FUENTE = None
+
+
+def _letra(n):
+    from PIL import ImageFont
+    global FUENTE
+    if FUENTE is None:
+        sys.path.insert(0, str(RAIZ)) if str(RAIZ) not in sys.path else None
+        from motor import plataforma
+        FUENTE = plataforma.fuente_negrita() or ''
+    try:
+        return ImageFont.truetype(FUENTE, n) if FUENTE else ImageFont.load_default(n)
+    except (OSError, TypeError):
+        return ImageFont.load_default()
 
 
 def corre(orden, timeout=1800, **kw):
@@ -215,7 +229,7 @@ def hojas_original(video, carpeta, dur):
         f.unlink()
     corre(['ffmpeg', '-v', 'error', '-y', '-i', video, '-vf', f'fps={1 / CADA:g},scale=180:320', tmp / 'f%04d.png'])
     fotos = sorted(tmp.glob('f*.png'))
-    letra = ImageFont.truetype(FUENTE, 20)
+    letra = _letra(20)
     hojas = []
     for k in range(0, len(fotos), PARES_POR_HOJA):
         grupo = fotos[k:k + PARES_POR_HOJA]
@@ -334,7 +348,7 @@ def lado_a_lado(proyecto, original, carpeta, mp4=None):
     banda = Image.new('RGB', (2 * W, BANDA), (18, 14, 12))
     db = ImageDraw.Draw(banda)
     for i, t in enumerate(('NUESTRO', 'ORIGINAL (alineado por frase)')):
-        db.text((i * W + W / 2, BANDA / 2), t, font=ImageFont.truetype(FUENTE, 34), fill=(255, 255, 255), anchor='mm')
+        db.text((i * W + W / 2, BANDA / 2), t, font=_letra(34), fill=(255, 255, 255), anchor='mm')
     banda.save(carpeta / 'banda.png')
     lado = carpeta / 'lado-a-lado.mp4'
     fc = (f'[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1[a];'
@@ -353,7 +367,7 @@ def lado_a_lado(proyecto, original, carpeta, mp4=None):
            fotos / 'p%04d.png'])
     golpes = [g['t'] for g in mapa.get('golpes') or []]
     suyos = [e['u'] for e in mapa.get('eventos') or [] if e.get('u') is not None and e['tipo'] != 'corte']
-    letra = ImageFont.truetype(FUENTE, 20)
+    letra = _letra(20)
     hojas, lista = [], sorted(fotos.glob('p*.png'))
     for k in range(0, len(lista), PARES_POR_HOJA):
         hoja = Image.new('RGB', (5 * 372, 4 * 360), (20, 20, 20))

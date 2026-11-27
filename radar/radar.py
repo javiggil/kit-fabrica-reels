@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from guiones import comun  # noqa: E402
+from motor import plataforma  # noqa: E402
 from guiones.comun import (IG_RESEARCH, RAIZ, argumentos_cuenta, cargar_cuenta, inventario, log,  # noqa: E402
                            postids_usados, rellenar)
 
@@ -50,8 +51,12 @@ MIN_ENCAJE = 7
 MAX_POR_TEMA = 2
 CODIGO = {'ok': 0, 'config': 2, 'claude': 10, 'chrome': 20, 'sesion': 21, 'scrape': 22, 'audio': 23, 'ig_research': 24,
           'sin_reels': 30}
-CHROME_CMD = ('/Applications/Google\\ Chrome.app/Contents/MacOS/Google\\ Chrome --remote-debugging-port={puerto} '
-              '--user-data-dir="$HOME/.claude/skills/ig-research/chrome-profile"')
+
+
+def chrome_cmd(puerto):
+    """La orden para abrir el Chrome del radar en este sistema, lista para copiar y pegar en la terminal."""
+    partes = [plataforma.chrome(), f'--remote-debugging-port={puerto}', f'--user-data-dir={IG_RESEARCH / "chrome-profile"}']
+    return subprocess.list2cmdline(partes) if plataforma.ES_WIN else ' '.join(shlex.quote(p) for p in partes)
 HERR_BUSCAR = ['Read', 'Write', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Agent', 'Task']
 HERR_FICHAS = ['Read', 'Write', 'Glob', 'Grep', 'Agent', 'Task', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(head:*)', 'Bash(wc:*)']
 
@@ -88,7 +93,7 @@ def preflight(marca='la cuenta'):
         return False, 'ig_research', f'Falta la instalación de ig-research ({info.get("detalle")}).', info
     return False, 'chrome', (
         f'El radar de {marca} no ha bajado reels: no hay un Chrome abierto con la depuración remota en el puerto '
-        f'{puerto}. Ábrelo con:\n  {CHROME_CMD.format(puerto=puerto)}\nentra en instagram.com con la sesión iniciada, '
+        f'{puerto}. Ábrelo con:\n  {chrome_cmd(puerto)}\nentra en instagram.com con la sesión iniciada, '
         'deja la pestaña de Instagram visible y relanza el radar.'), info
 
 
@@ -210,7 +215,7 @@ def node(args, log_path, timeout):
             p = subprocess.run(['node', *args], cwd=str(IG_RESEARCH), stdout=fo, stderr=subprocess.STDOUT,
                                stdin=subprocess.DEVNULL, timeout=timeout,
                                env={**os.environ, 'IG_RESEARCH_DIR': str(IG_RESEARCH),
-                                    'PATH': ':'.join(['/opt/homebrew/bin', '/usr/local/bin', os.environ.get('PATH', '')])})
+                                    **{k: v for k, v in plataforma.con_path().items() if k.upper() == 'PATH'}})
             return p.returncode
         except subprocess.TimeoutExpired:
             fo.write(f'\nTIMEOUT ({timeout}s)\n')
@@ -358,9 +363,10 @@ def ejecutar_radar(cuenta, dry_run=False, forzar_cuentas=False, desde_proyecto=N
     estado = {'cuenta': cuenta.nombre, 'fecha': hoy, 'ok': False, 'codigo': 0, 'motivo': '', 'mensaje_correo': '',
               'fichas': None}
     try:
-        vol = re.match(r'^(/Volumes/[^/]+)', str(cuenta.datos))
-        if vol and not Path(vol.group(1)).exists():
-            raise Parada('config', f'El disco de los datos de {cuenta.marca} ({vol.group(1)}) no está montado.')
+        from motor.preflight import volumen_de
+        vol = volumen_de(cuenta.datos)
+        if vol and not Path(vol).exists():
+            raise Parada('config', f'El disco de los datos de {cuenta.marca} ({vol}) no está montado.')
         if not dry_run:
             (dir_dia / 'trazas').mkdir(parents=True, exist_ok=True)
         n = n or int(cuenta.radar.get('reels_por_tanda') or 20)

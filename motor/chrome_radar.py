@@ -7,11 +7,14 @@ con el perfil de ig-research (IG_RESEARCH_DIR, por defecto ~/.claude/skills/ig-r
 import os
 import subprocess
 import time
+import sys
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from motor import plataforma  # noqa: E402
+
 IG = Path(os.environ.get('IG_RESEARCH_DIR') or Path.home() / '.claude/skills/ig-research')
-CHROME = os.environ.get('FABRICA_CHROME') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 
 def chrome_listo():
@@ -26,9 +29,9 @@ def asegurar_chrome():
     if chrome_listo():
         return True
     print('abro el Chrome del radar (9222)', flush=True)
-    subprocess.Popen([CHROME, '--remote-debugging-port=9222', f'--user-data-dir={IG / "chrome-profile"}', '--no-first-run',
+    subprocess.Popen([plataforma.chrome(), '--remote-debugging-port=9222', f'--user-data-dir={IG / "chrome-profile"}', '--no-first-run',
                       '--no-default-browser-check', 'https://www.instagram.com/'],
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **plataforma.separar())
     for _ in range(30):
         time.sleep(2)
         if chrome_listo():

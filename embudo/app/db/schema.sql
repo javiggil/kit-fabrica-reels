@@ -4,7 +4,7 @@
 -- ── embudo:inicio · el embudo de Instagram: lead magnets por DM (fabrica-reels/embudo) ────────────────
 -- Comentario con la PALABRA en un Reel → DM pidiendo el email → enlace a la guía. Solo se captan emails, sin FK con
 -- las tablas de la app: un lead no es un usuario. Los escribe lib/embudo/bot.ts. Lo pone y lo mantiene
--- instalar-en.sh entre embudo:inicio y embudo:fin: no se edita a mano aquí, sino en embudo/modulo/esquema.sql.
+-- instalar_en.py entre embudo:inicio y embudo:fin: no se edita a mano aquí, sino en embudo/modulo/esquema.sql.
 
 -- Un magnet por vídeo. Lo da de alta la fábrica con POST /api/recursos. El código (12 hex) no cambia nunca.
 CREATE TABLE IF NOT EXISTS recursos (
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS zernio_eventos (
   recibido         timestamptz NOT NULL DEFAULT now()
 );
 
--- En qué punto está cada persona por DM: esperando_email | email_no_valido | entregado | baja
+-- En qué punto está cada persona por DM: esperando_boton | esperando_email | recordado | email_no_valido | entregado | baja
 CREATE TABLE IF NOT EXISTS dm_conversaciones (
   subscriber_id    text PRIMARY KEY,
   estado           text NOT NULL,

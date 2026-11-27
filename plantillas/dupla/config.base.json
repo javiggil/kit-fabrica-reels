@@ -119,7 +119,7 @@
     "escalaEscena": 1.0,
     "iconosFondo": 0,
     "musica": {
-      "_ayuda": "La música es de la cuenta (cuenta.yaml estilo.musica, FUERA del repo). proyecto.py pone aquí su ruta; plantillas/kit/exportar.sh la mezcla bajo la voz.",
+      "_ayuda": "La música es de la cuenta (cuenta.yaml estilo.musica, FUERA del repo). proyecto.py pone aquí su ruta; plantillas/python kit/exportar.py la mezcla bajo la voz.",
       "archivo": null,
       "volumen_db": -12,
       "desde": 0

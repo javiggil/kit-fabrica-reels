@@ -1,7 +1,7 @@
 -- ── embudo:inicio · el embudo de Instagram: lead magnets por DM (fabrica-reels/embudo) ────────────────
 -- Comentario con la PALABRA en un Reel → DM pidiendo el email → enlace a la guía. Solo se captan emails, sin FK con
 -- las tablas de la app: un lead no es un usuario. Los escribe lib/embudo/bot.ts. Lo pone y lo mantiene
--- instalar-en.sh entre embudo:inicio y embudo:fin: no se edita a mano aquí, sino en embudo/modulo/esquema.sql.
+-- instalar_en.py entre embudo:inicio y embudo:fin: no se edita a mano aquí, sino en embudo/modulo/esquema.sql.
 
 -- Un magnet por vídeo. Lo da de alta la fábrica con POST /api/recursos. El código (12 hex) no cambia nunca.
 CREATE TABLE IF NOT EXISTS recursos (

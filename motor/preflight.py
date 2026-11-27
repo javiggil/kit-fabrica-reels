@@ -6,7 +6,7 @@
     python3 -m motor.preflight --cuenta ejemplo --repo             # solo que el repo esté limpio
 
 Lo que mira (según los modos; producir vídeo necesita todo):
-  - el disco de rutas.datos montado (si vive en /Volumes/…) y con sitio; el interno con sitio; el Mac enchufado;
+  - el disco de rutas.datos montado (si vive en un disco externo) y con sitio; el interno con sitio; el Mac enchufado;
   - la plantilla de la cuenta y su kit, npx hyperframes, el Python del motor, los venvs de las voces;
   - claude y node; las variables del env de la cuenta (solo si tienen valor, nunca el valor); cómo se manda el correo;
   - las carpetas de los personajes (CARTA.md, rig/, voz/) y el stock de guiones;
@@ -29,30 +29,28 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 from motor import correo  # noqa: E402
 from motor import cuenta as _cuenta  # noqa: E402
+from motor import plataforma  # noqa: E402
 
 HOME = Path.home()
 # el binario de Claude Code: FABRICA_CLAUDE o `claude` del PATH (el mismo que usa motor/claude_headless.py)
 CLAUDE = Path(os.environ.get('FABRICA_CLAUDE') or shutil.which('claude') or 'claude')
-NODE = shutil.which('node') or '/opt/homebrew/bin/node'
-PY = '/Library/Frameworks/Python.framework/Versions/3.11/bin/python3'
-if not os.path.exists(PY):
-    PY = sys.executable
+NODE = plataforma.binario('node')
+PY = plataforma.python()
 LIBRE_DATOS_GB = 30
 LIBRE_INTERNO_GB = 20
-VENV_DE_MOTOR = {'f5': HOME / 'venvs/f5/bin/python', 'chatterbox': HOME / 'venvs/chatterbox/bin/python',
-                 'kokoro': HOME / 'venvs/kokoro/bin/python'}
+VENV_DE_MOTOR = {'f5': plataforma.venv_python('voz'), 'chatterbox': plataforma.venv_python('chatterbox'),
+                 'kokoro': plataforma.venv_python('kokoro')}
 SALTAR_DIRS = {'.git', 'node_modules', '__pycache__', '.next', '.vercel', '.venv', 'venv', '.turbo', '.pytest_cache'}
 AUDIO = {'.wav', '.mp3', '.m4a', '.aiff', '.aif', '.flac', '.ogg', '.opus', '.aac'}
 VIDEO = {'.mp4', '.mov', '.webm', '.mkv', '.avi', '.m4v'}
 TEXTO = {'.py', '.mjs', '.js', '.ts', '.tsx', '.jsx', '.json', '.md', '.yaml', '.yml', '.txt', '.sh', '.html', '.css',
          '.env', '.toml', '.ini', '.cfg', '.sql', '.plist', '.xml', '.csv', ''}
-ENV_ENV = {'PATH': ':'.join([str(HOME / '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin',
-                             os.environ.get('PATH', '/usr/bin:/bin')])}
+ENV_ENV = plataforma.con_path()
 
 
 def sh(cmd, timeout=120):
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env={**os.environ, **ENV_ENV})
+        p = subprocess.run(plataforma.orden(cmd, ENV_ENV), capture_output=True, text=True, timeout=timeout, env=ENV_ENV)
     except FileNotFoundError as x:
         return 127, '', str(x)
     except subprocess.TimeoutExpired:
@@ -61,7 +59,12 @@ def sh(cmd, timeout=120):
 
 
 def volumen_de(ruta):
-    """/Volumes/<disco> si la ruta vive en un disco externo; None si es del interno."""
+    """El disco externo donde vive la ruta (/Volumes/<disco> en Mac; la unidad D:\\, E:\\… en Windows si no es la del
+    sistema); None si es del interno."""
+    if plataforma.ES_WIN:
+        unidad = Path(ruta).drive
+        sistema = os.environ.get('SystemDrive', 'C:')
+        return Path(unidad + os.sep) if unidad and unidad.upper() != sistema.upper() else None
     partes = Path(ruta).parts
     return Path('/', partes[1], partes[2]) if len(partes) > 2 and partes[1] == 'Volumes' else None
 
@@ -189,9 +192,8 @@ def comprobar(c, modos, por_dia=None, repo=True):
         (fallos if pesado else avisos).append(f'el disco interno tiene {g:.0f} GB libres (hacen falta {LIBRE_INTERNO_GB}; '
                                               'cada proyecto ocupa unos 300 MB)')
     if not ligero:
-        rc, out, _ = sh(['pmset', '-g', 'batt'], timeout=20)      # solo lee el estado de la batería
-        if rc == 0 and 'AC Power' not in out:
-            (fallos if pesado else avisos).append('el Mac no está enchufado (caffeinate -s solo aguanta con el cargador)')
+        if plataforma.enchufado() is False:      # solo lee el estado de la batería (None: no se sabe o no hay batería)
+            (fallos if pesado else avisos).append('el equipo no está enchufado (con batería se puede dormir a media tanda)')
 
     # plantilla, render y voces
     if pesado or 'portadas' in modos:

@@ -3,7 +3,7 @@
 FÁBRICA: la voz de cada personaje sale de su carpeta (voz/config.json, ver personajes/CONTRATO.md) y motor/proyecto.py la
 deja en config.json: la del hueco B (derecha, o el único en solo) en la raíz de «voz» y la del hueco X (izquierda) en voz.x.
 Motores: f5 (clona una referencia; licencia NO comercial), chatterbox (clona una referencia; MIT), kokoro (voz de catálogo,
-no clona a nadie) y say (la voz del Mac: para pruebas baratas, sin GPU). Lo que hace cada uno depende del MOTOR, no del
+no clona a nadie) y say (la voz del sistema: say en Mac, System.Speech en Windows; para pruebas baratas, sin GPU). Lo que hace cada uno depende del MOTOR, no del
 personaje: las pausas por comas (trocea_comas) y los huecos largos son cosa de F5; el corte de cola, de Chatterbox.
 
     ~/venvs/voz/bin/python motor/voz.py guion/guion.md            (desde la carpeta del reel)
@@ -34,6 +34,23 @@ import unicodedata
 
 import numpy as np
 import soundfile as sf
+
+# npx es npx.cmd en Windows: subprocess no lo encuentra sin la ruta entera
+NPX = shutil.which('npx') or 'npx'
+# el Python de un entorno ~/venvs/<nombre> (en Windows, Scripts\python.exe)
+VENV_PY = '~/venvs/{}/Scripts/python.exe' if sys.platform == 'win32' else '~/venvs/{}/bin/python'
+
+
+def dispositivo():
+    """'mps' (Mac con Apple Silicon), 'cuda' (NVIDIA) o 'cpu' (avisando: va muy lento)."""
+    import torch
+    if getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available():
+        return 'mps'
+    if torch.cuda.is_available():
+        return 'cuda'
+    print('AVISO: sin GPU (ni MPS ni CUDA): la voz va en CPU y será muy lenta', flush=True)
+    return 'cpu'
+
 
 H = os.path.expanduser('~/.cache/huggingface/hub/models--jpgallegoar--F5-Spanish/snapshots/4765c14ffd01075479c2fde8615831acc0adca9a')
 
@@ -79,9 +96,32 @@ def slot(cfg, quien):
 
 
 def voz_say(texto, destino, c):
-    """La voz del Mac (say): para pruebas sin GPU. c.voz = nombre de la voz (Mónica en es-ES), c.velocidad = 1 normal."""
-    bruto = destino + '.aiff'
-    subprocess.run(['say', '-v', c.get('voz', 'Mónica'), '-r', str(int(175 * c.get('velocidad', 1.0))), '-o', bruto, texto], check=True)
+    """La voz del sistema, para pruebas sin GPU (motor «say»): `say` en Mac, System.Speech (PowerShell) en Windows y
+    espeak-ng en Linux. c.voz = nombre de la voz (Mónica en Mac; en Windows, la del idioma si no se pone),
+    c.velocidad = 1 normal."""
+    vel = c.get('velocidad', 1.0)
+    if sys.platform == 'darwin':
+        bruto = destino + '.aiff'
+        subprocess.run(['say', '-v', c.get('voz', 'Mónica'), '-r', str(int(175 * vel)), '-o', bruto, texto], check=True)
+    else:
+        bruto = destino + '.bruto.wav'
+        txt = destino + '.txt'
+        with open(txt, 'w', encoding='utf-8') as f:
+            f.write(texto)
+        if sys.platform == 'win32':
+            q = lambda s: "'" + str(s).replace("'", "''") + "'"
+            voz = c.get('voz') if c.get('voz') not in (None, 'Mónica', 'Monica') else None
+            idioma = c.get('idioma_sistema', 'es-ES')
+            ps = ('Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; '
+                  + (f'$s.SelectVoice({q(voz)}); ' if voz else
+                     f'$v = $s.GetInstalledVoices() | Where-Object {{ $_.VoiceInfo.Culture.Name -eq {q(idioma)} }} | '
+                     'Select-Object -First 1; if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; ')
+                  + f'$s.Rate = {max(-10, min(10, round((vel - 1) * 10)))}; $s.SetOutputToWaveFile({q(bruto)}); '
+                  f'$s.Speak([IO.File]::ReadAllText({q(txt)}, [Text.Encoding]::UTF8)); $s.Dispose()')
+            subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', ps], check=True)
+        else:
+            subprocess.run(['espeak-ng', '-v', 'es', '-s', str(int(160 * vel)), '-f', txt, '-w', bruto], check=True)
+        os.remove(txt)
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', bruto, '-ar', '24000', '-ac', '1', destino], check=True)
     os.remove(bruto)
 
@@ -89,8 +129,8 @@ def voz_say(texto, destino, c):
 def voz_kokoro(texto, destino, vx):
     """Kokoro (voz de catálogo, no clonada) con su tono y rasp por ffmpeg. vx = config del personaje (voz, velocidad, tono)."""
     bruto = destino + '.bruto.wav'
-    env = dict(os.environ, HYPERFRAMES_PYTHON=os.path.expanduser(vx.get('python', '~/venvs/kokoro/bin/python')))
-    subprocess.run(['npx', '-y', 'hyperframes', 'tts', texto, '-v', vx.get('voz', 'em_alex'), '-l', vx.get('idioma', 'es'), '-s', str(vx.get('velocidad', 1.12)), '-o', bruto],
+    env = dict(os.environ, HYPERFRAMES_PYTHON=os.path.expanduser(vx.get('python', VENV_PY.format('kokoro'))))
+    subprocess.run([NPX, '-y', 'hyperframes', 'tts', texto, '-v', vx.get('voz', 'em_alex'), '-l', vx.get('idioma', 'es'), '-s', str(vx.get('velocidad', 1.12)), '-o', bruto],
                    check=True, capture_output=True, env=env)
     k = vx.get('tono', 0.86)
     filtro = (f'asetrate=24000*{k},aresample=24000,atempo={1 / k:.4f},equalizer=f=180:t=h:w=200:g=3,equalizer=f=3500:t=q:w=1:g=3,'
@@ -115,7 +155,7 @@ def parecido(a, b):
 
 
 def transcribe(wav, tmp, con_tiempos=False):
-    subprocess.run(['npx', '-y', 'hyperframes', 'transcribe', wav, '-l', 'es', '-m', 'small', '--json', '-d', tmp], check=True, capture_output=True)
+    subprocess.run([NPX, '-y', 'hyperframes', 'transcribe', wav, '-l', 'es', '-m', 'small', '--json', '-d', tmp], check=True, capture_output=True)
     ws = json.load(open(os.path.join(tmp, 'transcript.json')))
     texto = ' '.join(w['text'] for w in ws)
     return (texto, ws) if con_tiempos else texto
@@ -337,7 +377,7 @@ def nivela(audio, sr, quien, cfg, tmp, n, texto='', hook=False):
     meta, med = cfg.get('nivel_lufs'), lufs(ent)
     # 8-nov-2026 : cada personaje puede ir por encima del nivel común
     # con su voz.realce_db (el de B en la raíz, el de X en voz.x). Va aquí, antes de apretar, para que los cortes se midan
-    # sobre la voz ya subida; el volumen final del vídeo lo pone kit/exportar.sh (-9 LUFS).
+    # sobre la voz ya subida; el volumen final del vídeo lo pone python kit/exportar.py (-9 LUFS).
     if meta is not None:
         meta += float(c.get('realce_db', 0) or 0)
     filtro = f'volume={meta - med:.2f}dB,alimiter=limit=0.95:level=0' if meta is not None and med is not None and med > -70 else 'anull'
@@ -390,7 +430,7 @@ def pausas_f5(a, sr, texto, cfg, tmp, n):
     if any(s.lower() in texto.lower() for s in cfg.get('sin_pausas', [])): return a
     p = os.path.join(tmp, 'p')
     if not os.path.exists(p):
-        subprocess.run(['npx', '-y', 'hyperframes', 'init', p, '--non-interactive', '--example=blank'], check=True, capture_output=True)
+        subprocess.run([NPX, '-y', 'hyperframes', 'init', p, '--non-interactive', '--example=blank'], check=True, capture_output=True)
     wav = os.path.join(tmp, f'pb-{n}.wav'); sf.write(wav, a, sr, subtype='PCM_16')
     _, ws = transcribe(wav, p, con_tiempos=True)
     toks = texto.split()
@@ -431,7 +471,7 @@ def pausas_f5(a, sr, texto, cfg, tmp, n):
     return np.concatenate(trozos)
 
 
-CHATTERBOX_PY = os.path.expanduser(os.environ.get('FABRICA_CHATTERBOX_PY', '~/venvs/chatterbox/bin/python'))
+CHATTERBOX_PY = os.path.expanduser(os.environ.get('FABRICA_CHATTERBOX_PY') or VENV_PY.format('chatterbox'))
 MOTOR_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -488,7 +528,7 @@ def main():
     tts = None
     if any(A[q]['motor'] == 'f5' for _, q, _ in por_hacer):
         from f5_tts.api import F5TTS
-        tts = F5TTS(model='F5TTS_Base', ckpt_file=H + '/model_1250000.safetensors', vocab_file=H + '/vocab.txt', device='mps')
+        tts = F5TTS(model='F5TTS_Base', ckpt_file=H + '/model_1250000.safetensors', vocab_file=H + '/vocab.txt', device=dispositivo())
     tmp = tempfile.mkdtemp(prefix='voz-')
     extra = 100 if solo else 0
     def trabajo(i, q, f, k):
@@ -497,7 +537,7 @@ def main():
                 'exaggeration': a['cb'].get('exaggeration', 0.5), 'cfg_weight': a['cb'].get('cfg_weight', 0.5)}
     # Chatterbox: el primer intento de todas sus frases en un solo lote (una carga del modelo)
     chatterbox_lote([trabajo(i, q, f, 0) for i, q, f in por_hacer if A[q]['motor'] == 'chatterbox'], tmp)
-    if por_hacer: subprocess.run(['npx', '-y', 'hyperframes', 'init', os.path.join(tmp, 'p'), '--non-interactive', '--example=blank'], check=True, capture_output=True)
+    if por_hacer: subprocess.run([NPX, '-y', 'hyperframes', 'init', os.path.join(tmp, 'p'), '--non-interactive', '--example=blank'], check=True, capture_output=True)
     trozos, sr = [], 24000
     for i, (quien, f) in enumerate(lista, 1):
         dicha = pronuncia(f, cfg.get('pronunciacion', {}))
@@ -515,7 +555,7 @@ def main():
             elif a['motor'] == 'f5':                 # F5: una oración por llamada (método realista)
                 if not a['ref']: sys.exit('La voz F5 del hueco %s no tiene referencia (voz/config.json del personaje).' % quien)
                 genera(tts, a['ref'], a['ref_txt'], dicha, a['velocidad'], a['semilla'] + k + extra, destino, dict(cfg, **a['conf']) if quien == 'X' else cfg)
-            elif a['motor'] == 'say':                # la voz del Mac: pruebas sin GPU
+            elif a['motor'] == 'say':                # la voz del sistema: pruebas sin GPU
                 voz_say(dicha, destino, a['conf'])
             else:                                    # kokoro: voz de catálogo
                 voz_kokoro(dicha, destino, a['conf'])

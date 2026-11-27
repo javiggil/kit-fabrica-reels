@@ -26,6 +26,7 @@ Uso:
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -38,6 +39,7 @@ ESPERA_MAX = 600
 
 
 def sh(cmd, cwd, entrada=None, ok=True):
+    cmd = [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]       # en Windows, npm es npm.cmd
     r = subprocess.run(cmd, cwd=cwd, input=entrada, capture_output=True, text=True)
     if ok and r.returncode:
         sys.exit(f'falló {" ".join(cmd)}:\n{(r.stdout + r.stderr)[-1500:]}')
@@ -96,7 +98,7 @@ def main():
     repo, web, rama, rutas = config(c)
 
     if a.redeploy:
-        npx = ['npx', '--yes', 'vercel@latest']
+        npx = [shutil.which('npx') or 'npx', '--yes', 'vercel@latest']
         ls = sh(npx + ['ls', '--prod'], web)
         urls = re.findall(r'https://[\w.-]+\.vercel\.app', ls.stdout + ls.stderr)
         if not urls:

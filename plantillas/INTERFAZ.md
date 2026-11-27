@@ -8,11 +8,11 @@ Lo que espera recibir una plantilla de vídeo y lo que devuelve. Lo usa `motor/v
 plantillas/
   INTERFAZ.md          esto
   nuevo-proyecto.py    copia plantillas/<p>/ al destino y ejecuta su motor/proyecto.py (lo normal)
-  igualar-motor.sh     copia dupla/motor a solo/motor (son el mismo motor)
+  igualar_motor.py     copia dupla/motor a solo/motor (son el mismo motor)
   dupla/               2 personajes (X a la izquierda, B a la derecha): LEEME.md, CLAUDE.md, config.base.json, ejemplo/, motor/
   solo/                1 personaje (en el hueco B): lo mismo, con su config.base.json
   fondos/<nombre>/     fondo.js (dibuja y mueve el fondo) + fondo.json (paleta recomendada y parámetros): prado-win98, liso
-  kit/                 con-gpu.sh (cola de la GPU), con-render.sh (2 renders a la vez), exportar.sh (música + -9 LUFS), remezcla.py (rehace el audio de un reel ya renderizado), guias.sh, …
+  kit/                 cola_gpu.py (cola de la GPU), con_render.py (2 renders a la vez), exportar.py (música + -9 LUFS), remezcla.py (rehace el audio de un reel ya renderizado), guias.sh, …
 ```
 
 Ninguna plantilla lleva personajes, dibujos, voces ni música: todo eso vive fuera del repo y lo pone la cuenta.
@@ -36,17 +36,17 @@ python3 <repo>/plantillas/nuevo-proyecto.py --cuenta <nombre> --destino <rutas.p
 
 cd <destino>
 # 2. voz (cola de GPU; una voz entera ~30 min con F5/Chatterbox; los retoques --solo van delante)
-nohup kit/con-gpu.sh ~/venvs/voz/bin/python motor/voz.py guion/guion.md > voz.log 2>&1 &
+python kit/cola_gpu.py --log voz.log -- ~/venvs/voz/bin/python motor/voz.py guion/guion.md   # (en segundo plano: nohup … & en Mac, start /b en Windows)
 ~/venvs/voz/bin/python motor/revisa_voz.py guion/guion.md            # → «Regenerar: 3,7» y «Reescribir: …»
-kit/con-gpu.sh ~/venvs/voz/bin/python motor/voz.py guion/guion.md --solo 3,7 --intentos 6
+python kit/cola_gpu.py -- ~/venvs/voz/bin/python motor/voz.py guion/guion.md --solo 3,7 --intentos 6
 # 3. montaje
 python3 motor/hacer-reel.py guion/guion.md voz/voz.wav --keyword PALABRA [--retranscribir]   # «HAY QUE DIBUJAR» → dibujar y repetir
 npx hyperframes@0.8.142 check                                         # tiene que dar «Check passed»
 npx hyperframes@0.8.142 snapshot --at 1,8,16,27 && python3 motor/hoja.py snapshots hoja.png 5
 # 4. render y entrega
-kit/con-render.sh npx hyperframes@0.8.142 render --quality looks --fps 30 --no-browser-gpu --output reel.mp4
+python kit/con_render.py -- npx hyperframes@0.8.142 render --quality looks --fps 30 --no-browser-gpu --output reel.mp4
 python3 motor/verificar.py reel.mp4 voz/voz.wav
-kit/exportar.sh reel.mp4 "<config.json → ritmo.musica.archivo>" <ritmo.musica.volumen_db>   # → reel-final.mp4
+python kit/exportar.py reel.mp4 "<config.json → ritmo.musica.archivo>" <ritmo.musica.volumen_db>   # → reel-final.mp4
 ```
 
 `motor/proyecto.py` se puede repetir (por ejemplo, si cambia la cuenta): vuelve a copiar los rigs y a escribir `config.json`; no toca `voz/`, `guion/` ni las escenas dibujadas. Todos los scripts nuevos tienen `--dry-run`.

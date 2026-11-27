@@ -1,5 +1,5 @@
 // Las rutas del embudo, como funciones que reciben un Request y devuelven un Response (sin NextRequest: valen en
-// cualquier app Next). Los archivos route.ts de la app solo las reexportan (plantillas/ los pone instalar-en.sh):
+// cualquier app Next). Los archivos route.ts de la app solo las reexportan (plantillas/ los pone instalar_en.py):
 //   POST /api/zernio/webhook      Zernio: comentarios, DMs y el estado de los Reels (firma ZERNIO_WEBHOOK_SECRET)
 //   POST /api/recursos            la fábrica da de alta un magnet (Bearer RECURSOS_SECRET)
 //   POST /api/publicaciones       la fábrica apunta un Reel programado en Zernio (Bearer FABRICA_SECRET)

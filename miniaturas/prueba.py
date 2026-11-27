@@ -18,6 +18,9 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, os.path.join(RAIZ, 'personajes'))
 import fabrica_personajes as FP  # noqa: E402
+sys.path.insert(0, RAIZ)
+from motor.plataforma import fuentes_negrita  # noqa: E402
+FUENTES_NEGRITA = fuentes_negrita()
 
 
 def proyecto_de(final, finales, proyectos):
@@ -30,7 +33,7 @@ def proyecto_de(final, finales, proyectos):
 
 def hoja(salida, filas, estilos, G, titulo):
     from PIL import Image, ImageDraw, ImageFont
-    fnt = lambda n: next((ImageFont.truetype(f, n) for f in ('/System/Library/Fonts/Supplemental/Arial Bold.ttf', '/System/Library/Fonts/Helvetica.ttc') if os.path.exists(f)), ImageFont.load_default())
+    fnt = lambda n: next((ImageFont.truetype(f, n) for f in FUENTES_NEGRITA if os.path.exists(f)), ImageFont.load_default())
     f1, f2 = fnt(30), fnt(20)
     W, H = 300, 533                       # portada entera
     CW, CH = 300, 375                     # recorte 4:5 (1080 x 1350, y 285-1635)

@@ -37,7 +37,7 @@ def main():
     tmp = os.path.join(P, '.revisa-voz')
     if not os.path.exists(tmp):
         import subprocess
-        subprocess.run(['npx', '-y', 'hyperframes', 'init', tmp, '--non-interactive', '--example=blank'], check=True, capture_output=True)
+        subprocess.run([voz.NPX, '-y', 'hyperframes', 'init', tmp, '--non-interactive', '--example=blank'], check=True, capture_output=True)
     rehacer, reescribir = [], []
     for i, (q, f) in enumerate(voz.frases(guion), 1):
         w = os.path.join(P, 'voz', 'lineas', f'{i:02d}.wav')

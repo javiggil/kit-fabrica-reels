@@ -29,7 +29,7 @@ MOTOR = os.path.join(RAIZ, 'plantillas', 'dupla', 'motor')    # gsap, dupla.js y
 CONFIG_BASE = os.path.join(RAIZ, 'plantillas', 'dupla', 'config.base.json')
 sys.path.insert(0, os.path.join(RAIZ, 'personajes'))
 import fabrica_personajes as FP  # noqa: E402
-HF = ['npx', '--yes', 'hyperframes@0.8.142']
+HF = [shutil.which('npx') or 'npx', '--yes', 'hyperframes@0.8.142']
 ANCHO, ALTO = 1080, 1920
 MAX_BYTES = 10 * 1024 * 1024
 # lo del motor que necesita la portada (los rigs vienen de la carpeta de cada personaje, tal cual)

@@ -8,11 +8,11 @@
     "tipos": "tsc --noEmit",
     "probar:bot": "node --experimental-strip-types --no-warnings lib/embudo/pruebas/probar.mjs",
     "db:migrate": "node scripts/migrate.mjs",
-    "sincronizar": "bash ../instalar-en.sh .",
-    "predev": "[ ! -f ../instalar-en.sh ] || bash ../instalar-en.sh .",
-    "prebuild": "[ ! -f ../instalar-en.sh ] || bash ../instalar-en.sh .",
-    "pretipos": "[ ! -f ../instalar-en.sh ] || bash ../instalar-en.sh .",
-    "preprobar:bot": "[ ! -f ../instalar-en.sh ] || bash ../instalar-en.sh ."
+    "sincronizar": "node scripts/sincronizar.mjs",
+    "predev": "node scripts/sincronizar.mjs",
+    "prebuild": "node scripts/sincronizar.mjs",
+    "pretipos": "node scripts/sincronizar.mjs",
+    "preprobar:bot": "node scripts/sincronizar.mjs"
   },
   "engines": {
     "node": ">=22.6"

@@ -41,7 +41,9 @@ RIG_DEFECTO = {
     'alias': [],              # otras palabras con las que el guion lo nombra en PLANO:
     'pix': None,              # pix.js opcional: su icono pixel, su cara pixel y su mini (escenas y barra de tareas)
 }
-VOZ_DEFECTO = {'motor': 'say', 'voz': 'Mónica', 'velocidad': 1.0}
+# la voz de prueba del sistema: say (Mónica) en Mac; en Windows, System.Speech con la voz instalada del idioma
+VOZ_DEFECTO = ({'motor': 'say', 'voz': 'Mónica', 'velocidad': 1.0} if sys.platform == 'darwin'
+               else {'motor': 'say', 'velocidad': 1.0})
 
 
 class ErrorCuenta(Exception):
@@ -62,7 +64,8 @@ def _expande(v, datos=None):
         return v
     if datos and '<datos>' in v:
         v = v.replace('<datos>', datos)
-    return os.path.abspath(os.path.expanduser(v)) if (v.startswith('~') or v.startswith('/') or v.startswith('.')) else v
+    # rutas: ~, absolutas (también C:\… en Windows) o relativas con ./
+    return os.path.abspath(os.path.expanduser(v)) if (v.startswith(('~', '.')) or os.path.isabs(v)) else v
 
 
 def _fusiona(base, extra):
@@ -186,7 +189,7 @@ def carga_personaje(entrada, dir_personajes, hueco=None):
     if entrada.get('voz'):
         voz = _fusiona(voz or {}, entrada['voz'])
     if voz is None:
-        avisos.append('sin voz/config.json: voz de prueba con «say» (Mónica)')
+        avisos.append('sin voz/config.json: voz de prueba del sistema (say en Mac, System.Speech en Windows)')
         voz = copy.deepcopy(VOZ_DEFECTO)
     voz = {k: v for k, v in voz.items() if not k.startswith('_')}
     if voz.get('motor', 'chatterbox') not in MOTORES_VOZ:

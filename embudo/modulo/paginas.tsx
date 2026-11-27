@@ -1,5 +1,5 @@
 // Las dos páginas del embudo: la guía de un vídeo (el lead magnet, <ruta-guia>/<12 hex>) y la privacidad. Los
-// page.tsx de la app solo las reexportan (plantillas/ los pone instalar-en.sh). Sin piezas de la app: su propio
+// page.tsx de la app solo las reexportan (plantillas/ los pone instalar_en.py). Sin piezas de la app: su propio
 // markdown (Cuerpo.tsx) y su propio estilo (embudo.module.css). La marca, el aviso legal y los colores, de config.ts.
 // Con EMBUDO_TEMA=win98, las dos se pintan con el tema de los vídeos (Win98.tsx); los gráficos salen con los dos.
 import type { Metadata } from 'next'

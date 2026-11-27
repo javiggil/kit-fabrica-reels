@@ -2,7 +2,7 @@
 
 La app de `embudo/app/` es una web Next 15 entera: la guía de cada magnet (`/guia/<codigo>`), la privacidad, el webhook de Zernio, las rutas de la fábrica (`/api/recursos`, `/api/publicaciones`, `/api/leads/recuento`) y el vigilante (cron cada 10 min). Cada cuenta tiene **su propio proyecto de Vercel y su propia base Neon**. El código es el mismo para todas; lo que cambia va en las variables.
 
-Si la cuenta ya tiene una web Next, no hace falta esta app: `embudo/instalar-en.sh <ruta-de-su-web>` mete el embudo dentro (ver la cabecera del script).
+Si la cuenta ya tiene una web Next, no hace falta esta app: `python embudo/instalar_en.py <ruta-de-su-web>` mete el embudo dentro (ver la cabecera del script).
 
 ## Antes
 
@@ -100,7 +100,7 @@ curl -s  -o /dev/null -w '%{http_code}\n' $WEB/privacidad          # 200, sin [R
 
 ## Mantenerla al día
 
-`app/lib/embudo/` (salvo `conexion.ts`, que es de la app) y las rutas de `app/app/` (`api/`, `guia/`, `privacidad/`) son una copia de `embudo/modulo/`: no se editan a mano y **no están en git** (`.gitignore` de la raíz). En un clon nuevo los pone `npm run sincronizar`, y también solos `npm run dev`, `build`, `tipos` y `probar:bot` (sus `pre*` llaman a `../instalar-en.sh .`; si el módulo cambió y la copia es distinta, paran y enseñan el diff). `vercel deploy` sube la carpeta con las copias (el `.gitignore` de la raíz no cuenta para Vercel), y allí el `prebuild` se salta porque no hay `../instalar-en.sh`. Si algún día se despliega desde GitHub (no desde la CLI), esas copias tienen que salir del `.gitignore`. Cuando cambia el módulo:
+`app/lib/embudo/` (salvo `conexion.ts`, que es de la app) y las rutas de `app/app/` (`api/`, `guia/`, `privacidad/`) son una copia de `embudo/modulo/`: no se editan a mano y **no están en git** (`.gitignore` de la raíz). En un clon nuevo los pone `npm run sincronizar`, y también solos `npm run dev`, `build`, `tipos` y `probar:bot` (sus `pre*` llaman a `../instalar_en.py .`; si el módulo cambió y la copia es distinta, paran y enseñan el diff). `vercel deploy` sube la carpeta con las copias (el `.gitignore` de la raíz no cuenta para Vercel), y allí el `prebuild` se salta porque no hay `../instalar_en.py`. Si algún día se despliega desde GitHub (no desde la CLI), esas copias tienen que salir del `.gitignore`. Cuando cambia el módulo:
 - `npm run sincronizar` lo vuelve a copiar; enseña el diff y no pisa nada sin `--forzar`;
 - luego `npm run tipos && npm run probar:bot && npm run build`;
 - y `vercel link --yes --project <cuenta>-embudo && vercel deploy --prod` en cada cuenta.

@@ -20,16 +20,16 @@ Todas las órdenes se lanzan desde la raíz del repo, con `--cuenta <nombre>`. L
 - **Nunca se imprimen secretos ni emails.** El env (`~/.config/fabrica/<nombre>.env`) no se lee en voz alta: solo se dice si cada variable tiene valor (`python3 -m motor.cuenta --cuenta <nombre>`).
 - **Los personajes no se tocan.** Ni su dibujo, ni su rig, ni su voz, ni sus archivos, salvo que el dueño lo pida. Sus carpetas viven fuera del repo y no se escribe en ellas: lo que falte (rig, voz) va en línea en `cuenta.yaml`.
 - **En el repo no entran** personajes, voces, medios, secretos ni datos de cuentas. Antes de un commit, comprueba `python3 -m motor.preflight --cuenta <nombre> --repo` y `git status`.
-- **Los plist no se instalan sin permiso.** Se generan con `python3 -m motor.plist` y son cuatro: semana, diario, aviso y respuestas.
+- **La programación no se instala sin permiso.** Se genera con `python3 -m motor.plist` y son cuatro: semana, diario, aviso y respuestas (plist en Mac, tareas en Windows).
 - **Se escribe en castellano de España, con comentarios en español.**
 
 ## Nueva cuenta
 
-1. `./nueva-cuenta.sh <nombre>` crea la cuenta, el env (solo nombres) y los plist sin instalar, e imprime los pasos.
+1. `python nueva_cuenta.py <nombre>` crea la cuenta, el env (solo nombres) y la programación sin instalar, e imprime los pasos.
 2. Rellena `cuentas/<nombre>/cuenta.yaml` con el dueño, campo a campo. `cuentas/ejemplo/cuenta.yaml` documenta cada uno. Valida con `python3 -m motor.cuenta --cuenta <nombre>`.
 3. Sigue los pasos que imprime el script, en orden (están también en el README, «Montar una cuenta nueva en 10 pasos»):
    - Zernio, con Instagram profesional y acceso a los mensajes;
-   - el embudo: `embudo/DESPLEGAR.md` o `embudo/instalar-en.sh`;
+   - el embudo: `embudo/DESPLEGAR.md` o `python embudo/instalar_en.py`;
    - el webhook y el correo;
    - los personajes;
    - la prueba de portadas;
@@ -56,7 +56,7 @@ Haz esto y resume en pocas líneas:
 ## Lanzar la tanda (a mano)
 
 1. `python3 -m motor.rutina --cuenta <nombre> --semana --dry-run`. Enséñale el resumen al dueño.
-2. Con su OK: `python3 -m motor.rutina --cuenta <nombre> --semana`. Es lo mismo que hace launchd y tarda horas: lánzalo en segundo plano.
+2. Con su OK: `python3 -m motor.rutina --cuenta <nombre> --semana`. Es lo mismo que hace la tarea programada y tarda horas: lánzalo en segundo plano.
 3. Para partes sueltas:
    - `--videos [--solo NN,MM | --n N]`;
    - `--magnets`, `--portadas`, `--programar`;
@@ -114,4 +114,4 @@ Si no contesta, sale tal cual. Si contesta, `--respuestas` (cada 15 minutos) lo 
 - Lee el log de la fase: `<rutas.datos>/<fecha>/<NN>/logs/` y `video.log`.
 - Una producción en «error» se retoma con `--retomar NN`.
 - Una en cuarentena se mira y se arregla a mano. Después se retoma.
-- Un cambio en el motor de vídeo se hace en `plantillas/dupla/motor/` y se iguala con `plantillas/igualar-motor.sh`.
+- Un cambio en el motor de vídeo se hace en `plantillas/dupla/motor/` y se iguala con `plantillas/igualar_motor.py`.

@@ -2,7 +2,7 @@
 """Rehace el audio de un reel YA renderizado sin volver a renderizar (8-nov-2026).
 
 Uso:  python3 kit/remezcla.py <proyecto> [--realce-db 5] [--comprobar]
-      → <proyecto>/reel-remezcla.mp4 (vídeo de reel.mp4 tal cual, audio nuevo); después kit/exportar.sh sobre él.
+      → <proyecto>/reel-remezcla.mp4 (vídeo de reel.mp4 tal cual, audio nuevo); después python kit/exportar.py sobre él.
 
 - Reconstruye la mezcla del render con las mismas <audio> del index.html (voz/voz.wav y los sonidos, con su inicio, su
   duración y su volumen), igual que la hace HyperFrames.

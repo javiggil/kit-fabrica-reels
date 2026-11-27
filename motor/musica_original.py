@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-FF = shutil.which('ffmpeg') or '/opt/homebrew/bin/ffmpeg'
+FF = shutil.which('ffmpeg') or 'ffmpeg'
 DEMUCS = Path(os.environ.get('FABRICA_DEMUCS') or shutil.which('demucs') or '~/.venv-demucs/bin/demucs').expanduser()
 SIN_MUSICA = -45.0    # LUFS de la pista sin voz por debajo de los cuales el original no lleva música (ruido de separar)
 TOPE = (-40.0, -6.0)  # la música nunca por debajo ni por encima de esto (LUFS), por si una medida sale rara

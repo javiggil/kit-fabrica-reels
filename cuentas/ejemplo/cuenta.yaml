@@ -56,7 +56,7 @@ voz:
 estilo:
   plantilla: solo                 # solo | dupla (sale de len(personajes.lista) si no se pone): plantillas/<plantilla>/
   # plantilla_dir: /ruta/a/otra/plantilla   # opcional: usar otra carpeta como plantilla (pruebas)
-  # kit: /ruta/al/kit                       # opcional: con-gpu.sh, con-render.sh, exportar.sh (si la plantilla no lo trae)
+  # kit: /ruta/al/kit                       # opcional: cola_gpu.py, con_render.py, exportar.py (si la plantilla no lo trae)
   fondo: prado-win98              # fondos de plantillas/fondos/
   musica: ~/musica-de-mi-cuenta/pista.mp3   # FUERA del repo (licencia de la cuenta); sin música, se exporta sin ella
   musica_db: -12
@@ -72,7 +72,7 @@ portada:
 
 publicacion:
   zona: Europe/Madrid
-  tanda: {dia: miercoles, hora: "00:30"}    # la rutina semanal (launchd: python3 -m motor.plist)
+  tanda: {dia: miercoles, hora: "00:30"}    # la rutina semanal (launchd o Programador de tareas: python -m motor.plist)
   aviso_manana: "10:00"           # el aviso del día: un correo por Reel de hoy (vídeo, PALABRA, guía, caption y portada);
                                   # si el dueño no contesta, sale tal cual; si contesta, se aplica (null: sin aviso ni veto)
   respuestas_cada_min: 15         # cada cuánto se miran las respuestas a esos correos (del aviso a la última franja + 2 h)

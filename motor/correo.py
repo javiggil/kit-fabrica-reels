@@ -45,9 +45,8 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 from motor import cuenta as _cuenta  # noqa: E402
 
-PY = '/Library/Frameworks/Python.framework/Versions/3.11/bin/python3'
-if not os.path.exists(PY):
-    PY = sys.executable
+from motor import plataforma  # noqa: E402
+PY = plataforma.python()
 
 
 def remitente(c=None):

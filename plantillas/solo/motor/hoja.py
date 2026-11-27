@@ -7,7 +7,10 @@ cols = int(sys.argv[3]) if len(sys.argv) > 3 else 7
 archivos = sorted(glob.glob(os.path.join(carpeta, 'frame-*.png')))
 W, H = 270, 480; esc = W / 1080
 fuente = None
-for f in ('/System/Library/Fonts/Supplemental/Arial Bold.ttf', '/System/Library/Fonts/Helvetica.ttc'):
+# una negrita del sistema: Mac, Windows o Linux (sin ninguna, la de Pillow)
+for f in ('/System/Library/Fonts/Supplemental/Arial Bold.ttf', '/System/Library/Fonts/Helvetica.ttc',
+          os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts', 'arialbd.ttf'),
+          '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'):
     if os.path.exists(f):
         fuente = ImageFont.truetype(f, 18); break
 filas = (len(archivos) + cols - 1) // cols
