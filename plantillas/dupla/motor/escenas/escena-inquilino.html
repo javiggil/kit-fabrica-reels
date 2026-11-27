@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (008, guion 05 v3): «Pues al que vive de alquiler no se lo cuentan, se lo cobran.» La puerta
+           de un piso con el cartel SE ALQUILA («alquiler») y, al lado, el recibo del alquiler que entra con el sello COBRADO
+           («cobran»). Filas siguientes (los dos se dan la razón a regañadientes): un marcador X-{{PJ_B}} que suma un punto a X con
+           «razón» y otro a {{PJ_B}} con «impuestos».
+           v4 (4-nov-2026): el recibo dice lo que pasa sin voz: CUENTA COMO GASTO ✓ y SE PAGA ✓ (al lado, en la casa pagada, era ✗).
+           La segunda vez que sale (pique final, «En lo del inquilino tienes razón…») ya está todo puesto, salta un visto verde
+           grande encima de la puerta y el marcador le suma el punto a X. */
+        #iq-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #iq-win { left: 40px; top: 330px; width: 920px; height: 680px; }
+        #iq-c { height: 584px; background: var(--crema); }
+        #iq-pared { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: var(--marron); border-top: 5px solid var(--tinta); }
+        #iq-marco { position: absolute; left: 60px; top: 60px; }
+        #iq-hoja { position: absolute; left: 92px; top: 92px; }
+        #iq-cartel { left: 104px; top: 230px; font: 700 40px "Pixel", monospace; transform: rotate(-4deg); opacity: 0; }
+        #iq-rec { position: absolute; left: 470px; top: 60px; width: 380px; height: 330px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 10px 10px 0 rgba(var(--tinta-rgb), 0.3); opacity: 0; }
+        #iq-rec h3 { margin: 22px 0 0 24px; font: 700 34px "Plex", monospace; line-height: 1.15; }
+        #iq-sello { left: 520px; top: 300px; font: 700 44px "Pixel", monospace; transform: rotate(-8deg); opacity: 0; }
+        #iq-marc { left: 60px; top: 745px; width: 380px; height: 230px; opacity: 0; z-index: 20; }
+        #iq-marc .w95-gris { height: 142px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 24px; }
+        .iq-fil { display: flex; align-items: center; gap: 16px; font: 700 40px "Plex", monospace; }
+        .iq-fil b { margin-left: auto; font: 700 44px "Pixel", monospace; }
+        #iq-px, #iq-pb { display: none; }
+        .iq-rl { position: absolute; left: 24px; display: flex; align-items: center; gap: 12px; font: 700 24px "Plex", monospace; white-space: nowrap; }
+        .iq-rl .si { opacity: 0; }
+        #iq-ok { position: absolute; left: 120px; top: 120px; opacity: 0; z-index: 8; filter: drop-shadow(6px 6px 0 rgba(var(--tinta-rgb), 0.35)); }
+      </style>
+      <div id="root" data-composition-id="escena-inquilino" data-width="1080" data-height="1920">
+        <div id="iq-capa">
+          <div class="w95" id="iq-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Piso de alquiler<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="iq-c">
+              <div id="iq-pared"></div>
+              <span id="iq-marco" data-art="puertaMarco" data-px="7"></span>
+              <span id="iq-hoja" data-art="puertaHoja" data-px="6.5"></span>
+              <div class="pildora alarma" id="iq-cartel">SE ALQUILA</div>
+              <div id="iq-rec"><h3>RECIBO DE<br />ALQUILER</h3><div class="iq-rl" style="top: 128px">CUENTA COMO GASTO <span data-pix="check" data-px="3"></span></div><div class="iq-rl" style="top: 178px">SE PAGA <span class="si" id="iq-si" data-pix="check" data-px="3"></span></div></div>
+              <span id="iq-ok" data-pix="check" data-px="16"></span>
+              <div class="pildora alarma" id="iq-sello">COBRADO</div>
+            </div>
+          </div>
+          <div class="w95" id="iq-marc">
+            <div class="w95-tit"><span data-pix="tick" data-px="5"></span>Marcador</div>
+            <div class="w95-gris">
+              <div class="iq-fil"><span data-pix="pjX" data-px="3"></span>X<b><span id="iq-px0">0</span><span id="iq-px">1</span></b></div>
+              <div class="iq-fil"><span data-pix="pjB" data-px="3"></span>{{PJ_B}}<b><span id="iq-pb0">0</span><span id="iq-pb">1</span></b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-inquilino");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("iq-capa"));
+          const A = ANIM95(tl);
+          if (E.n > 1) {
+            // pique final: la puerta del inquilino ya con todo; visto verde grande y el punto para X en el marcador
+            ["#iq-cartel", "#iq-rec", "#iq-sello", "#iq-si"].forEach((s) => gsap.set(s, { opacity: 1 }));
+            A.abre($("iq-win"), 0, 0.14);
+            const tv = Math.max(0.3, E.ancla("inquilino", 0.2) - 0.05);
+            A.salta($("iq-ok"), tv, -6);
+            A.abre($("iq-marc"), 0.15, 0.14);
+            const tr = Math.max(tv + 0.3, E.ancla("razon", 0.5) - 0.05);
+            tl.set("#iq-px0", { display: "none" }, tr); tl.set("#iq-px", { display: "inline-block" }, tr);
+            tl.fromTo("#iq-px", { scale: 2 }, { scale: 1, duration: 0.2, ease: "back.out(2)", transformOrigin: "50% 50%", immediateRender: false }, tr);
+            window.__timelines["escena-inquilino"] = tl;
+            return;
+          }
+          A.abreDesde($("iq-win"), [540, 1880], 0, 0.22);
+          // «al que vive de alquiler»: el cartel SE ALQUILA en la puerta
+          const ta = Math.max(0.3, E.ancla("alquiler", 0.2) - 0.1);
+          A.salta($("iq-cartel"), ta, -4);
+          // «no se lo cuentan, se lo cobran»: el recibo entra y cae el sello COBRADO
+          const tc = Math.max(ta + 0.3, E.ancla("cuentan", 0.3) - 0.1);
+          tl.set("#iq-rec", { opacity: 1 }, tc);
+          tl.fromTo("#iq-rec", { x: 520 }, { x: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, tc);
+          const tb = Math.max(tc + 0.4, E.ancla("cobran", 0.4) - 0.05);
+          tl.fromTo("#iq-sello", { scale: 2.4, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: -8, duration: 0.16, ease: "steps(4)", transformOrigin: "50% 50%", immediateRender: false }, tb);
+          A.tiembla($("iq-rec"), tb + 0.16);
+          A.salta($("iq-si"), tb + 0.2, 0);
+          // los dos se dan la razón: «En eso tienes razón» (punto para X) · «Y tú en lo de los impuestos» (punto para {{PJ_B}})
+          if (E.tiene("razon")) {
+            const tr = Math.max(tb + 0.5, E.ancla("razon", 0.6) - 0.1);
+            A.abre($("iq-marc"), Math.max(tb + 0.3, E.filas[1] ? E.filas[1].ls + 0.05 : tr - 0.3), 0.16);
+            tl.set("#iq-px0", { display: "none" }, tr); tl.set("#iq-px", { display: "inline-block" }, tr);
+            tl.fromTo("#iq-px", { scale: 2 }, { scale: 1, duration: 0.2, ease: "back.out(2)", transformOrigin: "50% 50%", immediateRender: false }, tr);
+          }
+          if (E.tiene("impuestos")) {
+            const ti = Math.max(0.5, E.ancla("impuestos", 0.85) - 0.05);
+            tl.set("#iq-pb0", { display: "none" }, ti); tl.set("#iq-pb", { display: "inline-block" }, ti);
+            tl.fromTo("#iq-pb", { scale: 2 }, { scale: 1, duration: 0.2, ease: "back.out(2)", transformOrigin: "50% 50%", immediateRender: false }, ti);
+          }
+          window.__timelines["escena-inquilino"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

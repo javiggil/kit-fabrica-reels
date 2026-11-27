@@ -1,0 +1,89 @@
+# fabrica-reels · lo que NO entra nunca en el repo (ESPEC.md, «Qué entra en el repo y qué no»).
+# Lo comprueba también python3 -m motor.preflight --cuenta <nombre> --repo, que mira los archivos de verdad.
+
+# ── secretos y entornos (los de cada cuenta viven en ~/.config/fabrica/<nombre>.env) ─────────────────
+.env
+.env.*
+*.env
+!*.env.ejemplo
+!.env.ejemplo
+*.pem
+*.key
+
+# ── personajes: rigs, dibujos, cartas y voces viven FUERA (cuenta.yaml → personajes.dir) ──────────────
+# en el repo solo están personajes/CONTRATO.md, crear-personaje.md y las herramientas (validar, sonda, fabrica_personajes)
+personajes/*/
+CARTA.md
+!personajes/CONTRATO.md
+rig/
+voz/
+voces/
+voz-referencia/
+referencia/
+grabaciones/
+
+# ── medios: vídeos, audio e imágenes de datos (finales, proyectos, portadas, pruebas) ────────────────
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.m4v
+*.mp3
+*.m4a
+*.aiff
+*.aif
+*.flac
+*.ogg
+*.wav
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.heic
+*.webp
+*.psd
+# los tres efectos del kit sí van (licencia pendiente de confirmar: LICENCIAS.md)
+!plantillas/*/motor/sonidos/*.wav
+musica/
+música/
+
+# ── datos de las cuentas: viven en rutas.datos (estado, manifiestos, proyectos, finales, logs) ──────
+cuentas/*/*
+!cuentas/*/cuenta.yaml
+!cuentas/*/textos/
+!cuentas/*/LEEME.md
+cuentas/*/launchd/
+proyectos/
+finales/
+manifiestos/
+datos/
+logs/
+*.log
+estado.json
+rutina.json
+.obra/
+snapshots/
+portadas-prueba/
+
+# ── embudo: copias del módulo que pone instalar-en.sh (npm run sincronizar; ver embudo/DESPLEGAR.md) ──
+embudo/app/lib/embudo/*
+!embudo/app/lib/embudo/conexion.ts
+embudo/app/app/api/
+embudo/app/app/guia/
+embudo/app/app/privacidad/
+
+# ── generados y de herramientas ──────────────────────────────────────────────────────────────────
+node_modules/
+.next/
+.vercel/
+.turbo/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+*.swp
+*.tmp
+*.tmp-*

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: la hucha de la jubilación. Un calendario pasa sus hojas del año 1 al 25 y de la
+           hucha sale, año a año, una moneda con el 4 %. Fuente abajo: Bengen, 1994 */
+        #cu-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #cu-win { left: 50px; top: 320px; width: 980px; height: 670px; }
+        #cu-cuerpo { height: 574px; }
+        #cu-hucha { position: absolute; left: 24px; top: 104px; }
+        #cu-cal { position: absolute; left: 610px; top: 26px; width: 320px; height: 300px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 10px 10px 0 rgba(var(--tinta-rgb), 0.3); }
+        #cu-calt { height: 64px; background: var(--acento); color: var(--papel); font: 700 38px "Plex", monospace; display: flex; align-items: center; justify-content: center; border-bottom: 5px solid var(--tinta); }
+        #cu-num { position: absolute; left: 0; right: 0; top: 64px; height: 226px; display: flex; align-items: center; justify-content: center; }
+        #cu-num span { position: absolute; font: 400 200px "Terminal", monospace; line-height: 1; opacity: 0; }
+        #cu-apunta { left: 24px; top: 16px; font-size: 32px; }
+        /* QA 4-nov-2026 (que se entienda sin la voz): la cuenta del 300, grande y desde el principio de la fila
+           (contesta al «¿POR QUÉ 300?» de {{PJ_B}}); las monedas del 4 % en letra normal, en columna, sin taparse;
+           y la píldora SACAS UN 4 % AL AÑO bajo la hucha */
+        .cu-mon { position: absolute; left: 372px; display: flex; align-items: center; gap: 10px; opacity: 0; }
+        .cu-mon b { font: 700 36px "Plex", monospace; background: var(--carpeta); border: 4px solid var(--tinta); padding: 0 12px 2px; }
+        #cu-saca { left: 24px; top: 356px; font: 700 34px "Plex", monospace; padding: 6px 16px 8px; }
+        #cu-cuenta { left: 24px; top: 432px; width: 904px; height: 82px; justify-content: center; gap: 0; font: 700 50px "Plex", monospace; padding: 0; }
+        #cu-cuenta span { opacity: 0; white-space: pre; }
+        #cu-c3 { color: var(--apoyo2); }
+      </style>
+      <div id="root" data-composition-id="escena-cuatro" data-width="1080" data-height="1920">
+        <div id="cu-capa">
+          <div class="w95" id="cu-win">
+            <div class="w95-tit"><span data-pix="hucha" data-px="3"></span>Jubilación.exe<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cu-cuerpo">
+              <span id="cu-hucha" data-art="hucha" data-px="6"></span>
+              <div id="cu-monedas"></div>
+              <div id="cu-cal"><div id="cu-calt">AÑO</div><div id="cu-num"></div></div>
+              <div class="pildora alarma" id="cu-saca">SACAS UN 4 % AL AÑO</div>
+              <div class="pildora oro" id="cu-cuenta"><span id="cu-c1">25 AÑOS</span><span id="cu-c2"> × 12 MESES</span><span id="cu-c3"> = 300</span></div>
+              <div class="pildora clara" id="cu-apunta"><span data-pix="lapiz" data-px="3"></span>apunta</div>
+              <div class="fuente95">Fuente: Bengen, Journal of Financial Planning, 1994</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-cuatro");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const nums = [];
+          for (let a = 1; a <= 25; a++) { const s = document.createElement("span"); s.textContent = a; $("cu-num").appendChild(s); nums.push(s); }
+          const mons = [0, 1, 2, 3].map((i) => {
+            const m = document.createElement("div"); m.className = "cu-mon"; m.style.top = 34 + i * 72 + "px";
+            m.innerHTML = '<span data-art="moneda" data-px="3"></span><b>4 %</b>';
+            $("cu-monedas").appendChild(m); return m;
+          });
+          PIXAR($("cu-capa"));
+          const A = ANIM95(tl);
+
+          A.abre($("cu-win"), 0);
+          A.salta($("cu-apunta"), 0.15, -4);
+          tl.set(nums[0], { opacity: 1 }, 0);
+          // QA: la cuenta 25 AÑOS × 12 MESES = 300 entra a trozos al empezar la fila y se queda hasta el final (~3 s)
+          const tc1 = 0.3, tc2 = Math.max(tc1 + 0.3, Math.min(0.75, E.dur * 0.18)), tc3 = tc2 + 0.35;
+          [["#cu-c1", tc1], ["#cu-c2", tc2], ["#cu-c3", tc3]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t));
+          A.abre($("cu-cuenta"), tc1 - 0.12, 0.12);
+          tl.fromTo("#cu-c3", { scale: 1.6 }, { scale: 1, duration: 0.25, ease: "back.out(3)", transformOrigin: "50% 50%" }, tc3);
+          A.tiembla($("cu-cuenta"), tc3 + 0.2);
+          // «veinticinco años»: el calendario pasa las hojas del 1 al 25
+          const tv = Math.max(tc3 + 0.2, E.ancla("veinticinco", 0.3) - 0.05);
+          const tf = Math.max(tv + 0.6, E.anclaFin("gastos", 0.55));
+          for (let i = 1; i < nums.length; i++) {
+            const t = tv + (i / (nums.length - 1)) * (tf - tv);
+            tl.set(nums[i - 1], { opacity: 0 }, t); tl.set(nums[i], { opacity: 1 }, t);
+          }
+          tl.fromTo("#cu-cal", { rotation: 0 }, { keyframes: [{ rotation: -3 }, { rotation: 3 }, { rotation: 0 }], duration: 0.25 }, tf);
+          // «sacando un cuatro por ciento al año»: la píldora y, una detrás de otra, las monedas del 4 % que salen de la hucha
+          gsap.set("#cu-saca", { opacity: 0 });
+          const ts = Math.max(tf + 0.05, E.ancla("sacando", 0.66) - 0.1);
+          A.salta($("cu-saca"), ts, -2);
+          const paso = Math.max(0.12, Math.min(0.24, (E.dur - ts - 0.5) / 4));
+          mons.forEach((m, i) => {
+            const t = ts + 0.1 + i * paso;
+            tl.fromTo(m, { opacity: 0, x: -200, y: 160 - i * 72, scale: 0.4 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.8)" }, t);
+          });
+          tl.fromTo("#cu-hucha", { y: 0 }, { keyframes: [{ y: -14 }, { y: 0 }], duration: 0.16, repeat: 3 }, ts + 0.1);
+          window.__timelines["escena-cuatro"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

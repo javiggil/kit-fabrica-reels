@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (010-deuda-vence, 3-nov-2026): el tipo de interés de la deuda a menos de un año (las letras).
+           «En la pandemia… un cero coma cero cinco por ciento»: calendario de 2021 con la mascarilla colgada y una barra casi
+           pegada al suelo (0,05 %). {{PJ_B}}: «¿Y cuánto paga hoy…?»: la hoja pasa a 2026 y sale un interrogante encima de la barra.
+           X: «Un tres coma ochenta y siete por ciento»: la misma barra crece de golpe hasta arriba (3,87 %). A escala. Fuente abajo */
+        #tp-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #tp-win { left: 50px; top: 320px; width: 980px; height: 670px; }
+        #tp-cuerpo { height: 574px; }
+        #tp-cal { position: absolute; left: 40px; top: 70px; width: 330px; height: 300px; }
+        #tp-cab { position: absolute; left: 0; top: 0; width: 330px; height: 70px; background: var(--acento); border: 5px solid var(--tinta); }
+        .tp-anilla { position: absolute; top: -20px; width: 18px; height: 44px; background: var(--gris-osc); border: 4px solid var(--tinta); }
+        .tp-hoja { position: absolute; left: 0; top: 66px; width: 330px; height: 234px; background: var(--papel); border: 5px solid var(--tinta); display: flex; align-items: center; justify-content: center;
+          font: 700 88px "Pixel", monospace; }
+        #tp-mas { position: absolute; left: 80px; top: 330px; transform-origin: 50% 0; }
+        #tp-suelo { position: absolute; left: 430px; top: 470px; width: 480px; height: 6px; background: var(--tinta); }
+        #tp-barra { position: absolute; left: 450px; bottom: 98px; width: 140px; height: 8px; background: var(--apoyo2); border: 5px solid var(--tinta); border-bottom: none; }
+        .tp-et { left: 612px; top: 400px; font-size: 48px; }
+        #tp-et2 { top: 56px; }
+        #tp-q { position: absolute; left: 470px; top: 170px; font: 700 170px "Pixel", monospace; color: var(--apoyo2); text-shadow: 6px 6px 0 var(--tinta); }
+        #tp-cap { position: absolute; left: 430px; top: 20px; font: 700 30px "Plex", monospace; white-space: nowrap; color: var(--gris-sombra); }
+      </style>
+      <div id="root" data-composition-id="escena-tipo" data-width="1080" data-height="1920">
+        <div id="tp-capa">
+          <div class="w95" id="tp-win">
+            <div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Tipo de interés<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="tp-cuerpo">
+              <div id="tp-cap">DEUDA A MENOS DE UN AÑO</div>
+              <div id="tp-cal"><div id="tp-cab"><i class="tp-anilla" style="left:70px"></i><i class="tp-anilla" style="left:240px"></i></div>
+                <div class="tp-hoja" id="tp-h26" data-layout-allow-overlap data-layout-allow-occlusion>2026</div><div class="tp-hoja" id="tp-h21" data-layout-allow-overlap data-layout-allow-occlusion>2021</div></div>
+              <span id="tp-mas" data-art="mascarilla" data-px="5"></span>
+              <div id="tp-suelo"></div>
+              <div id="tp-barra"></div>
+              <div class="pildora alarma tp-et" id="tp-et">0,05 %</div><div class="pildora alarma tp-et" id="tp-et2">3,87 %</div>
+              <div id="tp-q">?</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU. (tipo medio de las letras)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-tipo");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("tp-capa"));
+          const A = ANIM95(tl);
+          // a escala: 3,87 % llega arriba (400 px) y 0,05 % se queda pegado al suelo (5 px, como mínimo se ve el borde)
+          const ALTO = 400;
+          gsap.set(["#tp-et", "#tp-et2", "#tp-q", "#tp-mas"], { opacity: 0 });
+          gsap.set("#tp-barra", { height: 0 });
+          A.abreDesde($("tp-win"), [100, 1880], 0, 0.2);
+          // «En la pandemia»: la mascarilla se cuelga del calendario de 2021
+          const tm = Math.max(0.25, E.ancla("pandemia", 0.05) - 0.1);
+          tl.fromTo("#tp-mas", { opacity: 0, y: -200, rotation: 20 }, { opacity: 1, y: 0, rotation: 0, duration: 0.22, ease: "power3.in" }, tm);
+          tl.fromTo("#tp-mas", { rotation: 0 }, { keyframes: [{ rotation: -8 }, { rotation: 5 }, { rotation: -2 }, { rotation: 0 }], duration: 0.6 }, tm + 0.22);
+          // «un cero coma cero cinco por ciento»: la barra, casi pegada al suelo
+          const tc = Math.max(tm + 0.4, E.ancla("cero", 0.2) - 0.05);
+          tl.to("#tp-barra", { height: Math.max(6, ALTO * 0.053 / 3.87), duration: 0.2, ease: "steps(2)" }, tc);
+          A.salta($("tp-et"), tc + 0.1, -2);
+          // fila de {{PJ_B}}: «¿Y cuánto paga hoy…?»: la hoja de 2021 se arranca (sale 2026) y un interrogante encima de la barra
+          if (E.filas.length > 1) {
+            const f2 = E.filas[1];
+            const th = Math.max(f2.ls + 0.05, E.ancla("hoy", (f2.ls + 0.6) / E.dur) - 0.15);
+            tl.to("#tp-h21", { y: 300, rotation: -16, opacity: 0, duration: 0.22, ease: "power2.in" }, th);
+            tl.to("#tp-mas", { y: 300, rotation: -30, opacity: 0, duration: 0.22, ease: "power2.in" }, th);
+            tl.fromTo("#tp-q", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(3)" }, Math.max(f2.ls + 0.1, th - 0.25));
+          }
+          // fila 3 (X): «Un tres coma ochenta y siete»: la misma barra crece de golpe hasta arriba
+          if (E.filas.length > 2) {
+            const f3 = E.filas[2];
+            const tt = Math.max(f3.ls + 0.05, E.ancla("tres", (f3.ls + 0.2) / E.dur) - 0.05);
+            tl.to("#tp-q", { opacity: 0, duration: 0.05 }, tt);
+            tl.to("#tp-barra", { height: ALTO, duration: 0.32, ease: "steps(8)" }, tt);
+            tl.to("#tp-et", { opacity: 0, duration: 0.05 }, tt);
+            A.salta($("tp-et2"), tt + 0.3, -2);
+            A.tiembla($("tp-win"), tt + 0.34);
+          }
+          window.__timelines["escena-tipo"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

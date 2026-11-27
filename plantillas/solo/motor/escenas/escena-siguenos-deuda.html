@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 006 v4 (4-nov-2026), el SÍGUENOS: «Lleva cuarenta años diciéndolo. Aunque, por si algún martes
+           acierta, síguenos y que no te pille dentro». El calendario 40 AÑOS DE MARTES se llena de martes tachados en rojo,
+           uno detrás de otro; el último se queda sin tachar con un interrogante (¿ESTE?). Al lado, la burbuja sigue entera.
+           Abajo entra el perfil de la cuenta y el ratón pulsa SEGUIR, que pasa a SIGUIENDO */
+        #s4-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #s4-cal { left: 50px; top: 330px; width: 600px; height: 450px; }
+        #s4-cal .w95-tit { font-size: 30px; }
+        #s4-cal-c { height: 354px; }
+        .s4-cel { position: absolute; width: 84px; height: 62px; border: 4px solid var(--gris-osc); background: var(--papel); display: flex; align-items: center; justify-content: center;
+          font: 700 22px "Pixel", monospace; color: var(--gris-sombra); box-sizing: border-box; }
+        .s4-cel svg { position: absolute; left: 4px; top: 2px; }
+        #s4-ult { border-color: var(--apoyo2); background: var(--carpeta); color: var(--tinta); }
+        #s4-este { left: 340px; top: 290px; font-size: 28px; }
+        #s4-bur { left: 664px; top: 330px; width: 296px; height: 330px; }
+        #s4-bur .w95-tit { font-size: 26px; height: 50px; }
+        #s4-bur-c { height: 250px; background: var(--celeste); }
+        #s4-bola { position: absolute; left: 58px; top: 52px; }
+        #s4-burb { position: absolute; left: 18px; top: 10px; width: 232px; height: 232px; }
+        #s4-ent { left: 676px; top: 676px; font-size: 22px; }   /* 006 v4.1: hasta x 960 (margen de Instagram) */
+        #s4-per { left: 50px; top: 800px; width: 910px; height: 210px; }
+        #s4-per .w95-tit { height: 50px; font-size: 28px; }
+        #s4-pc { height: 126px; }
+        #s4-cara { position: absolute; left: 14px; top: 8px; }
+        #s4-cx { position: absolute; left: 104px; top: 8px; }
+        #s4-nom { position: absolute; left: 210px; top: 14px; font: 700 34px "Plex", monospace; white-space: nowrap; }
+        #s4-bio { position: absolute; left: 212px; top: 66px; font: 700 26px "Plex", monospace; white-space: nowrap; color: var(--gris-sombra); }
+        #s4-boton { position: absolute; left: 560px; top: 14px; width: 300px; height: 92px; display: flex; align-items: center; justify-content: center;
+          background: var(--acento); color: var(--papel); font: 700 40px "Plex", monospace; border: 5px solid var(--tinta); box-shadow: 0 8px 0 var(--tinta); box-sizing: border-box; }
+        #s4-boton span { position: absolute; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+        #s4-cur { position: absolute; left: 0; top: 0; z-index: 30; }
+      </style>
+      <div id="root" data-composition-id="escena-siguenos-deuda" data-width="1080" data-height="1920">
+        <div id="s4-capa">
+          <div class="w95" id="s4-cal">
+            <div class="w95-tit alarma"><span data-pix="calendario" data-px="3"></span>40 años de martes<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="s4-cal-c"><div id="s4-celdas"></div><div class="pildora oro" id="s4-este">¿ESTE?</div></div>
+          </div>
+          <div class="w95" id="s4-bur">
+            <div class="w95-tit"><span data-pix="nube" data-px="3"></span>Mundo.exe</div>
+            <div class="w95-cuerpo" id="s4-bur-c">
+              <span id="s4-bola" data-art="mundo" data-px="3.2"></span>
+              <svg id="s4-burb" viewBox="0 0 232 232">
+                <circle cx="116" cy="116" r="108" fill="var(--papel)" fill-opacity="0.22" stroke="var(--papel)" stroke-width="7" />
+                <circle cx="116" cy="116" r="108" fill="none" stroke="var(--celeste-osc)" stroke-width="3" stroke-dasharray="22 16" />
+                <path d="M52 60 A84 84 0 0 1 108 30" fill="none" stroke="var(--papel)" stroke-width="10" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+          <div class="pildora clara" id="s4-ent">SIGUE ENTERA</div>
+          <div class="w95" id="s4-per">
+            <div class="w95-tit"><span data-pix="pjB" data-px="3"></span>Perfil<span class="w95-btns"><i>_</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="s4-pc">
+              <span id="s4-cara" data-art="pjBCara" data-px="2.6"></span>
+              <span id="s4-cx" data-art="pjXCara" data-px="2.6"></span>
+              <div id="s4-nom">@{{INSTAGRAM}}</div>
+              <div id="s4-bio">{{PJ_B}} y {{PJ_X}}</div>
+              <div id="s4-boton"><span id="s4-seguir">SEGUIR</span><span id="s4-siguiendo" style="opacity:0"><i data-art="tick" data-px="1.6"></i>SIGUIENDO</span></div>
+            </div>
+          </div>
+          <span id="s4-cur" data-pix="cursor" data-px="6"></span>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-siguenos-deuda");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // 6 × 4 martes; el último, sin tachar
+          const COLS = 6, FILAS = 4, cel = [];
+          for (let f = 0; f < FILAS; f++) for (let c = 0; c < COLS; c++) {
+            const d = document.createElement("div"); d.className = "s4-cel"; d.textContent = "MAR";
+            d.style.left = 14 + c * 94 + "px"; d.style.top = 14 + f * 70 + "px";
+            const ult = f === FILAS - 1 && c === COLS - 1;
+            if (ult) d.id = "s4-ult";
+            else d.innerHTML = 'MAR<svg width="70" height="52" viewBox="0 0 70 52"><path d="M6 6 L64 46 M64 6 L6 46" stroke="var(--apoyo2)" stroke-width="8" stroke-linecap="square" /></svg>';
+            $("s4-celdas").appendChild(d); cel.push(d);
+          }
+          if (!$("s4-ult").textContent) $("s4-ult").textContent = "MAR";
+          PIXAR($("s4-capa"));
+          const A = ANIM95(tl);
+          const cruces = cel.map((d) => d.querySelector("svg")).filter(Boolean);
+          gsap.set(cruces.concat(["#s4-bur", "#s4-per", "#s4-cur", "#s4-este", "#s4-ent"]), { opacity: 0 });
+          A.abre($("s4-cal"), 0, 0.12);
+          // «Lleva cuarenta años diciéndolo»: los martes se tachan, uno detrás de otro
+          const t0 = 0.2, t1 = Math.max(t0 + 0.8, E.anclaFin("diciendolo", 0.3));
+          cruces.forEach((x, k) => tl.fromTo(x, { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.06, ease: "steps(2)", transformOrigin: "50% 50%" }, t0 + k * (t1 - t0) / cruces.length));
+          A.abreDesde($("s4-bur"), [800, 1880], 0.35, 0.2);
+          A.salta($("s4-ent"), 0.75, 3);
+          // «por si algún martes acierta»: el último martes, sin tachar, con su interrogante
+          const tm = Math.max(t1 + 0.1, E.ancla("martes", 0.4) - 0.1);
+          A.salta($("s4-este"), tm, -4);
+          A.tiembla($("s4-ult"), tm + 0.2);
+          // «síguenos»: el perfil y el ratón pulsa SEGUIR
+          const ts = Math.max(tm + 0.3, E.ancla("siguenos", 0.6) - 0.35);
+          A.abreDesde($("s4-per"), [300, 1880], ts, 0.2);
+          const tk = ts + 0.6, cur = $("s4-cur");
+          tl.set(cur, { x: 960, y: 1080, opacity: 1 }, ts + 0.15);
+          A.cursor(cur, 790, 900, ts + 0.2, 0.38); A.clic(cur, tk);
+          tl.to("#s4-boton", { y: 6, boxShadow: "0 2px 0 var(--tinta)", duration: 0.07, yoyo: true, repeat: 1 }, tk);
+          tl.set("#s4-seguir", { opacity: 0 }, tk + 0.1);
+          tl.set("#s4-siguiendo", { opacity: 1 }, tk + 0.1);
+          tl.set("#s4-boton", { backgroundColor: "var(--verde-osc)" }, tk + 0.1);
+          tl.to(cur, { x: 1000, y: 1150, duration: 0.3 }, tk + 0.3); tl.set(cur, { opacity: 0 }, tk + 0.6);
+          // «que no te pille dentro»: la burbuja tiembla
+          const td = Math.max(tk + 0.2, E.ancla("dentro", 0.9) - 0.1);
+          A.tiembla($("s4-bur"), td);
+          window.__timelines["escena-siguenos-deuda"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · EL COMENTA QUE DA GANAS (007 v4, 4-nov-2026). Arriba, CUANDO.TXT con dos columnas, BUENA y MALA, con sus líneas
+           pixeladas y un candado: lo que se queda fuera del vídeo. Abajo, la caja de comentarios: se teclea la keyword del reel, el ratón pulsa
+           «Publicar» y un sobre con CUANDO.TXT dentro sale volando hacia los mensajes. */
+        #cn-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #cn-win { left: 50px; top: 326px; width: 910px; height: 400px; }
+        #cn-cuerpo { height: 300px; }
+        .cn-col { position: absolute; top: 16px; width: 410px; height: 266px; }
+        #cn-cb { left: 18px; } #cn-cm { left: 454px; }
+        .cn-cab { height: 64px; display: flex; align-items: center; justify-content: center; gap: 12px; font: 700 40px "Pixel", monospace; color: var(--papel); border: 4px solid var(--tinta); }
+        #cn-cb .cn-cab { background: var(--verde-osc); } #cn-cm .cn-cab { background: var(--apoyo2); }
+        .cn-l { height: 34px; margin: 18px 10px 0; opacity: 0;
+          background: repeating-linear-gradient(90deg, var(--gris-claro) 0 17px, var(--apoyo1) 17px 34px), var(--gris-claro); background-size: 34px 34px;
+          box-shadow: inset 0 -17px 0 rgba(var(--tinta-rgb), 0.08); }
+        .cn-can { position: absolute; left: 165px; top: 112px; opacity: 0; filter: drop-shadow(5px 5px 0 rgba(var(--tinta-rgb), 0.35)); }
+        #cn-cw { left: 50px; top: 760px; width: 680px; height: 228px; opacity: 0; }
+        #cn-cwc { height: 128px; }
+        #cn-caja { position: absolute; left: 14px; top: 14px; width: 400px; height: 96px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc);
+          box-shadow: inset 3px 3px 0 var(--gris-sombra), 0 0 0 4px var(--tinta); display: flex; align-items: center; padding: 0 18px; font: 700 54px "Plex", monospace; }
+        #cn-pal { white-space: nowrap; }
+        #cn-car { display: inline-block; width: 6px; height: 54px; background: var(--tinta); margin-left: 6px; }
+        #cn-pub { position: absolute; left: 436px; top: 16px; width: 210px; height: 90px; font-size: 34px; padding: 0 10px; }
+        #cn-msj { left: 790px; top: 770px; }
+        #cn-sobre { position: absolute; left: 330px; top: 800px; opacity: 0; z-index: 40; }
+        #cn-sobret { position: absolute; left: 30px; top: 132px; font-size: 26px; }
+        #cn-cur { left: 1000px; top: 1150px; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-cuando" data-width="1080" data-height="1920">
+        <div id="cn-capa">
+          <div class="w95" id="cn-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>CUANDO.TXT<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cn-cuerpo">
+              <div class="cn-col" id="cn-cb"><div class="cn-cab">BUENA</div><div class="cn-l"></div><div class="cn-l" style="width:70%"></div><div class="cn-l" style="width:85%"></div>
+                <span class="cn-can" data-pix="candado" data-px="6"></span></div>
+              <div class="cn-col" id="cn-cm"><div class="cn-cab">MALA</div><div class="cn-l" style="width:80%"></div><div class="cn-l"></div><div class="cn-l" style="width:65%"></div>
+                <span class="cn-can" data-pix="candado" data-px="6"></span></div>
+            </div>
+          </div>
+          <div class="w95" id="cn-cw">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Comentarios<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cn-cwc">
+              <div id="cn-caja"><span id="cn-pal"></span><i id="cn-car"></i></div>
+              <div class="w95-boton" id="cn-pub">Publicar</div>
+            </div>
+          </div>
+          <div class="icono95" id="cn-msj"><span data-art="sobre" data-px="4"></span>Mensajes</div>
+          <div id="cn-sobre"><span data-art="sobre" data-px="6"></span><div class="pildora clara" id="cn-sobret">CUANDO.TXT</div></div>
+          <div class="cursor95" id="cn-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-cuando");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const T = (w, fr, d) => Math.max(0.05, E.ancla(w, fr) - (d == null ? 0.05 : d));
+          const KW = window.REEL.keyword;
+          $("cn-pal").textContent = KW;
+          if (KW.length > 9) $("cn-caja").style.fontSize = Math.floor(54 * 9 / KW.length) + "px";
+          PIXAR($("cn-capa"));
+          const A = ANIM95(tl);
+          const pop = (el, t) => tl.fromTo(el, { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2.4)", immediateRender: false }, t);
+
+          A.abre($("cn-win"), 0);
+          gsap.set(".cn-cab", { opacity: 0 }); gsap.set("#cn-msj", { opacity: 0 });
+          // «No es buena ni mala por sí sola»: las dos columnas
+          pop(document.querySelector("#cn-cb .cn-cab"), T("buena", 0.08, 0.05));
+          pop(document.querySelector("#cn-cm .cn-cab"), T("mala", 0.14, 0.05));
+          // «Si quieres saber cuándo es buena y cuándo mala»: las líneas, pixeladas y con candado (eso no cabe en el vídeo)
+          const ts = T("saber", 0.3, 0.1);
+          document.querySelectorAll(".cn-l").forEach((l, k) => tl.fromTo(l, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.14, ease: "steps(4)", immediateRender: false, transformOrigin: "0 50%" }, ts + (k % 3) * 0.1 + (k > 2 ? 0.15 : 0)));
+          const tc = Math.max(ts + 0.5, E.tiene("cuando") ? E.t("cuando", 1) - 0.05 : 0.45 * E.dur);
+          document.querySelectorAll(".cn-can").forEach((c, k) => pop(c, tc + k * 0.15));
+          // «comenta BELLOTA»: la caja de comentarios. QA 4-nov: la palabra es lo que más importa (cuanto antes, más gente comenta):
+          // la caja sale con «Si quieres saber…», la palabra se teclea ya y se queda a la vista hasta el corte; con «comenta» se publica
+          const tk0 = Math.max(0.3, Math.min(T("comenta", 0.55, 0.3), T("quieres", 0.3, 0.2)));
+          A.abre($("cn-cw"), tk0);
+          tl.fromTo("#cn-car", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: 1, yoyo: true, immediateRender: false }, tk0);
+          const tk = tk0 + 0.35;
+          const finTec = A.escribe($("cn-pal"), tk, 16);
+          tl.fromTo("#cn-caja", { scale: 1 }, { scale: 1.08, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false, transformOrigin: "0 50%" }, Math.max(finTec + 0.05, E.ancla(KW, 0.62) - 0.05));
+          const tp = Math.max(finTec + 0.2, Math.min(E.anclaFin(KW, 0.7) + 0.15, E.dur - 1.1));
+          tl.set("#cn-cur", { opacity: 1 }, tk);
+          A.cursor($("cn-cur"), -400, -250, tk, Math.max(0.3, tp - tk - 0.08));
+          A.clic($("cn-cur"), tp); A.pulsa($("cn-pub"), tp);
+          // «y te lo mando»: el sobre con CUANDO.TXT sale volando hacia los mensajes
+          pop($("cn-msj"), tp + 0.05);
+          const tm = Math.max(tp + 0.3, T("mando", 0.85, 0.1));
+          tl.fromTo("#cn-sobre", { opacity: 1, x: 0, y: 0, scale: 0.5, rotation: -8 }, { x: 440, y: -70, scale: 0.8, rotation: 6, duration: 0.45, ease: "power2.out", immediateRender: false }, tm);
+          tl.to("#cn-msj", { keyframes: [{ y: -16, duration: 0.1 }, { y: 0, duration: 0.1 }] }, tm + 0.45);
+          tl.to("#cn-cur", { opacity: 0, duration: 0.01 }, tm);
+          window.__timelines["escena-cuando"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

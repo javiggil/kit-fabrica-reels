@@ -1,0 +1,888 @@
+{
+  "escena-nota": {
+    "frases": [
+      "nota del movil",
+      "app de notas",
+      "bloc de notas",
+      "nota enorme"
+    ],
+    "prefijo": "nt-",
+    "descripcion": "nota del movil que se teclea con la voz, miniaturas de video desenfocadas al fondo y un calendario que suelta hojas hasta la hoja final"
+  },
+  "escena-movil": {
+    "frases": [
+      "rejilla de miniaturas",
+      "barra de progreso",
+      "movil con miniaturas",
+      "movil con videos"
+    ],
+    "prefijo": "mv-",
+    "descripcion": "movil con rejilla de videos y barras de progreso; la barra del anterior se vacia a cero y salta una burbuja con el 0%"
+  },
+  "escena-grafica": {
+    "frases": [
+      "grafica de linea",
+      "grafica sobre calendario",
+      "linea que sube y vuelve"
+    ],
+    "prefijo": "gr-",
+    "descripcion": "grafica de linea sobre un fondo de calendario: sierra que sube un poco con cada video, vuelve al punto de partida y se queda plana"
+  },
+  "escena-checks": {
+    "frases": [
+      "calendario de seis hojas",
+      "calendario de checks",
+      "calendario con checks",
+      "hojas de calendario con check"
+    ],
+    "prefijo": "ck-",
+    "descripcion": "seis hojas de calendario con todos los dias marcados con check"
+  },
+  "escena-semana": {
+    "frases": [
+      "calendario semanal",
+      "semana de siete casillas",
+      "siete casillas"
+    ],
+    "prefijo": "sm-",
+    "descripcion": "semana de siete casillas, tres se iluminan y luego cambian a otras tres"
+  },
+  "escena-tabla": {
+    "frases": [
+      "tabla de cuatro semanas",
+      "tabla de semanas",
+      "tabla de progresion"
+    ],
+    "prefijo": "tb-",
+    "descripcion": "tabla de cuatro semanas con dos columnas que suben; segunda aparicion: flecha ascendente y cifras que suben"
+  },
+  "escena-comentario": {
+    "frases": [
+      "caja de comentario",
+      "caja de comentarios",
+      "comentario con la keyword",
+      "caja de comentarios donde se escribe",
+      "un comentario que se escribe solo con la palabra"
+    ],
+    "prefijo": "cm-",
+    "descripcion": "ESTILO v2: ventana de comentarios; se teclea la keyword, el ratón pulsa Publicar, el comentario sube y sale volando un sobre; 4-nov-2026: dentro de x 950 (margen de Instagram)"
+  },
+  "escena-dm": {
+    "frases": [
+      "mensaje directo",
+      "mensaje privado"
+    ],
+    "prefijo": "dm-",
+    "descripcion": "mensaje directo con boton de enlace y tarjeta debajo"
+  },
+  "escena-periodico": {
+    "frases": [
+      "periodico salmon",
+      "periodico con el nombre",
+      "cabecera de periodico"
+    ],
+    "prefijo": "pe-",
+    "descripcion": "periodico salmon enorme con la cabecera que se escribe con la voz, columnas de texto y una grafica pequena"
+  },
+  "escena-tallimetro": {
+    "frases": [
+      "tallimetro"
+    ],
+    "prefijo": "ta-",
+    "descripcion": "tallimetro de pared: arriba la marca del de verdad, y la del personaje que cae hasta muy abajo"
+  },
+  "escena-temas": {
+    "frases": [
+      "tres tarjetas de temas"
+    ],
+    "prefijo": "te-",
+    "descripcion": "tres tarjetas de temas que entran con su palabra: inflacion (carro con flecha), intereses (hucha), acciones (edificio)"
+  },
+  "escena-como": {
+    "frases": [
+      "lapiz que dibuja",
+      "taza de cafe"
+    ],
+    "prefijo": "co-",
+    "descripcion": "tres objetos en fila que entran con su palabra: lapiz que dibuja una linea, barras con su etiqueta de fuente y taza de cafe humeando"
+  },
+  "escena-consejos": {
+    "frases": [
+      "ficha de consejos",
+      "sello grande que dice ninguno"
+    ],
+    "prefijo": "cs-",
+    "descripcion": "ficha de consejos de inversion con un sello NINGUNO y dos lineas: como funciona, te lo cuento; lo que hagas, cosa tuya"
+  },
+  "escena-vecino": {
+    "frases": [
+      "puerta de un piso",
+      "placa 4.o b"
+    ],
+    "prefijo": "ve-",
+    "descripcion": "puerta de un piso con la placa 4.o B que se entreabre, y dos etiquetas que saltan: genio e insoportable"
+  },
+  "escena-seguir": {
+    "frases": [
+      "boton de seguir"
+    ],
+    "prefijo": "sg-",
+    "descripcion": "ESTILO v2 (003 v4, 4-nov-2026), el síguenos según la receta nueva: alertas MARTES: GRAN CRISIS de 1986 a 2026 que se tachan y un contador hasta 40 AÑOS («Lleva cuarenta años diciéndolo»); con «síguenos», el perfil del personaje y el ratón pulsa SEGUIR (SIGUIENDO, confeti); si se dice «repartido», una etiqueta SUELDO BIEN REPARTIDO señala al quesito de la esquina. Sin «No te vengas arriba». Deja libre la esquina del quesito"
+  },
+  "escena-dia": {
+    "frases": [
+      "mesa de cosas de cada dia",
+      "cosas de cada dia"
+    ],
+    "prefijo": "dd-",
+    "descripcion": "cosas de cada dia que caen con rebote y llenan la pantalla: barra de pan, cafe, ticket, bombilla y billete"
+  },
+  "escena-inflacion": {
+    "frases": [
+      "inflacion a pantalla completa"
+    ],
+    "prefijo": "in-",
+    "descripcion": "inflacion a pantalla completa: carro enorme y etiquetas de precio con flechas que suben"
+  },
+  "escena-intereses": {
+    "frases": [
+      "intereses a pantalla completa"
+    ],
+    "prefijo": "it-",
+    "descripcion": "intereses a pantalla completa: hucha enorme y monedas que llueven dentro"
+  },
+  "escena-accion": {
+    "frases": [
+      "accion a pantalla completa"
+    ],
+    "prefijo": "ac-",
+    "descripcion": "accion a pantalla completa: un edificio con un trozo que se separa y se lleva un cartel de tuyo"
+  },
+  "escena-cosa-tuya": {
+    "frases": [
+      "cartera enorme"
+    ],
+    "prefijo": "ct-",
+    "descripcion": "cartera enorme con dos etiquetas que saltan con su palabra: te lo cuento y tu decides"
+  },
+  "escena-hucha-vacia": {
+    "frases": [
+      "hucha enorme de cerdito vaciandose",
+      "hucha vaciandose"
+    ],
+    "prefijo": "hv-",
+    "descripcion": "hucha que se vacia sola: las monedas se escurren por debajo y ruedan; salta un 0 euros"
+  },
+  "escena-billetes": {
+    "frases": [
+      "fajo de billetes enorme",
+      "fajo de billetes"
+    ],
+    "prefijo": "bi-",
+    "descripcion": "fajo de billetes en abanico con la pegatina contados ayer"
+  },
+  "escena-contador": {
+    "frases": [
+      "contador grande que baja"
+    ],
+    "prefijo": "co-",
+    "descripcion": "contador de 1.000 euros que baja a 744 con 3 % al año, 10 años y el cálculo"
+  },
+  "escena-bce": {
+    "frases": [
+      "tarjeta oficial con el objetivo del bce"
+    ],
+    "prefijo": "bc-",
+    "descripcion": "tarjeta del Banco Central Europeo con el 2 % a medio plazo y su fuente"
+  },
+  "escena-martes": {
+    "frases": [
+      "calendario con un martes rodeado",
+      "calendario de windows 98 con un martes rodeado",
+      "calendario de la semana que viene"
+    ],
+    "prefijo": "ma-",
+    "descripcion": "semana con el martes rodeado y una nube negra con rayo que cae encima; si se dice «precios» (009): en vez de la nube, una línea de precios sale del martes disparada hacia arriba con SUBEN DE GOLPE; 4-nov-2026: la ventana llega hasta x 960 (margen de Instagram) y la alerta deja libre la esquina del diagrama de quesitos (x ≥ 770); la alerta sale ya con «viene»"
+  },
+  "escena-calculadora": {
+    "frases": [
+      "una calculadora que teclea sueldo neto",
+      "calculadora con sello de tope"
+    ],
+    "prefijo": "ca-",
+    "descripcion": "calculadora de Windows 98 que teclea SUELDO NETO x 0,6 y tapa el resultado con un sello TOPE; luego se minimiza y salta un aviso"
+  },
+  "escena-orientacion": {
+    "frases": [
+      "orientacion, no ley",
+      "los cinco numeros juntos",
+      "el plan de ee. uu. con sus tramos"
+    ],
+    "prefijo": "or-",
+    "descripcion": "003 v4: ventana PLAN DE EE. UU. con los cuatro tramos en franjas sobre una regla del 0 al 100 % y una marca que se mueve dentro de cada franja; banderita de EE. UU. y sello REFERENCIAS, NO REGLAS FIJAS; fuente en .fuente95. Deja libre la esquina del quesito."
+  },
+  "escena-comenta95": {
+    "frases": [
+      "ventana de comentario con sobre a la esquina",
+      "comentarios con sobre de dm a la esquina",
+      "ventana de comentario",
+      "caja de comentarios donde se escribe",
+      "caja de comentarios",
+      "con lo que se queda fuera encima",
+      "dos tartas pequenas en gris"
+    ],
+    "prefijo": "k9-",
+    "descripcion": "003 v4: arriba, lo que se queda fuera (dos tartas grises con interrogante OTRA REGLA y una hoja CUENTAS HECHAS tapada); abajo, la ventana de comentarios: se teclea la keyword, Enviar, y todo entra en un sobre que vuela a Mensajes. Deja libre la esquina del quesito."
+  },
+  "escena-tramo": {
+    "frases": [
+      "una barra que se llena hasta la franja",
+      "un numero 2; la calculadora",
+      "una tarjeta y un recibo con la palabra cuota",
+      "un numero 3; el recibo de la cuota",
+      "un numero 4; la calculadora",
+      "un numero 5; la calculadora",
+      "una lata de refresco de cereza",
+      "un numero 3 con una ventana nueva deudas",
+      "la ventana deudas se tacha",
+      "cae en la ventana del numero"
+    ],
+    "prefijo": "tr-",
+    "descripcion": "003 v2: cada numero del reparto en su ventana: ficha con el numero, nombre, la cuenta tecleada, iconos que entran y barra hasta la franja del porcentaje; fuente en la barra de estado"
+  },
+  "escena-cajero": {
+    "frases": [
+      "cajero automatico altisimo"
+    ],
+    "prefijo": "nl-",
+    "descripcion": "cajero automatico altisimo visto desde abajo, el personaje en píxel diminuto que no llega a la pantalla y sube de puntillas; 4-nov-2026 (003 v4): todo 100 px a la izquierda, libre la esquina del quesito"
+  },
+  "escena-cuatro": {
+    "frases": [
+      "moneda con el 4"
+    ],
+    "prefijo": "cu-",
+    "descripcion": "004 (v4, 4-nov-2026): hucha de la jubilación: calendario que pasa del año 1 al 25 y monedas del 4 % que salen de la hucha; fuente abajo"
+  },
+  "escena-eeuu": {
+    "frases": [
+      "banderita de ee. uu. clavada",
+      "se clava una banderita"
+    ],
+    "prefijo": "ee-",
+    "descripcion": "004 (v4, 4-nov-2026): gráfica de la Bolsa que se dibuja detrás de una hucha y una banderita de EE. UU. que se clava encima"
+  },
+  "escena-alquiler": {
+    "frases": [
+      "regla al lado y una raya roja",
+      "la casa crece y pasa la raya",
+      "la casa sola"
+    ],
+    "prefijo": "aq-",
+    "descripcion": "regla de pared con raya roja del 30 % y una casa; segunda vez la casa crece hasta el 39 %; fuente abajo"
+  },
+  "escena-libreta": {
+    "frases": [
+      "libreta del personaje",
+      "la libreta del personaje abierta"
+    ],
+    "prefijo": "lb-",
+    "descripcion": "bloc de notas con «Martes: llega la crisis» tecleado y tachado una y otra vez, y la ventana Warren.txt con la regla número uno de Buffett; si se dice «tomo» (005-010): la hoja del tomo 6 ya llena de martes tachados, uno más que se teclea y se tacha, y la etiqueta TOMO 6; 4-nov-2026 (004 v4): la ventana deja libre la esquina del quesito, un contador 4 → 40 AÑOS abajo a la derecha mientras se tachan los martes, y la variante «Apúntalo» («Hoy: X me ha dado la razón.» rodeado en rojo)"
+  },
+  "escena-hucha300": {
+    "frases": [
+      "no volver a trabajar",
+      "ticket largo de gastos del mes"
+    ],
+    "prefijo": "hc-",
+    "descripcion": "004 (v4, 4-nov-2026): ticket de los gastos del mes con su × 300; el total cae en una hucha con la etiqueta NO VOLVER A TRABAJAR; interrogante en la fila de la duda"
+  },
+  "escena-calcu": {
+    "frases": [
+      "calculadora que teclea",
+      "la calculadora teclea"
+    ],
+    "prefijo": "kc-",
+    "descripcion": "004 (v4, 4-nov-2026): calculadora Windows 98 que teclea SUELDO NETO × 0,5 / 0,3 / 0,2 (según la aparición) y ventana de resultado con el porcentaje y las cosas que entran · 004 v4: la 1.ª vez no abre el resultado (lo hace el diagrama de quesitos) y con «El neto, eh…» abre Banco.exe: NETO = lo que te llega al banco, BRUTO tachado (pensada para un vídeo con quesito: si el reel no lleva quesito, las ventanas no se esconden)"
+  },
+  "escena-referencia": {
+    "frases": [
+      "referencia, no regla",
+      "las tres cuentas juntas"
+    ],
+    "prefijo": "rf-",
+    "descripcion": "tres tarjetas × 0,5 / × 0,3 / × 0,2 y un sello REFERENCIA, NO REGLA; tick en la fila de X"
+  },
+  "escena-columnas": {
+    "frases": [
+      "dos columnas",
+      "cae en al contado",
+      "cae en a plazos",
+      "letrero amarillo depende",
+      "en la ventana «a plazos si",
+      "cae en de golpe"
+    ],
+    "prefijo": "dc-",
+    "descripcion": "005 (v4, 4-nov-2026): ventana con tres columnas, DE GOLPE, DEPENDE (en medio, sale con el coche) y A PLAZOS; cae la cosa que se nombra (móvil, boda, coche, negocio, vacaciones, casa, ropa, estudios) con su sello y las anteriores siguen; el coche salta a DEPENDE y abre la ventana A PLAZOS SI… (las dos casillas de la regla, la barra del crédito al consumo con su fuente y el coche DE GOLPE si te lo puedes permitir), que después se queda pequeña en la esquina; abajo, la ventanita de cada cosa (la cartera del móvil, el chat BUENOS DÍAS, la pareja con la cuota del día 1, la hucha, la caja que paga el préstamo, los meses con recibos, la hipoteca, la etiqueta de la ropa y el aviso SI TE AYUDA A GANAR MÁS)"
+  },
+  "escena-altura": {
+    "frases": [
+      "regla vertical de medir altura",
+      "maleta abierta junto a una regla de medir"
+    ],
+    "prefijo": "al-",
+    "descripcion": "005: regla vertical de altura; la raya del personaje cae muy abajo con el cartel de altura, la de X sale arriba y una lupa baja a buscar al personaje; variante maleta (v4): la maleta abierta junto a la regla llega más arriba que la raya del personaje, el personaje cabe dentro y el billete lleva el sello SIN BILLETE"
+  },
+  "escena-prestamo": {
+    "frases": [
+      "ventana de windows 98 prestamo",
+      "barra de interes"
+    ],
+    "prefijo": "pr-",
+    "descripcion": "005: hucha (lo que inviertes) > préstamo, y la ventana Crédito al consumo con la barra que se llena hasta el 7,92 % y la fuente del BCE"
+  },
+  "escena-bar": {
+    "frases": [
+      "taza de cafe solo en la barra de un bar"
+    ],
+    "prefijo": "br-",
+    "descripcion": "005: el bar de abajo con la taza de café solo en la barra y la maleta tachada; ventanita del azúcar con la flecha roja que sube"
+  },
+  "escena-mundo": {
+    "frases": [
+      "banderas de ee. uu. y china"
+    ],
+    "prefijo": "mu-",
+    "descripcion": "006 (v4, 4-nov-2026): la bola del mundo con las banderas de EE. UU. y China delante y muchas mas detras; recibos DEUDA encima de cada una y un interrogante grande ¿A QUIEN?; con la pregunta del personaje salta una ventana de aviso con un interrogante"
+  },
+  "escena-1971": {
+    "frases": [
+      "un billete de dolar al lado de un lingote"
+    ],
+    "prefijo": "ds-",
+    "descripcion": "006 (v4, 4-nov-2026): ventana con la fecha 15 DE AGOSTO DE 1971: billete de dolar = lingote de oro y el = se tacha; fuente Federal Reserve History"
+  },
+  "escena-imprimir": {
+    "frases": [
+      "salen billetes nuevos de una impresora"
+    ],
+    "prefijo": "im-",
+    "descripcion": "006: una impresora saca billetes y vuelan a una carretera con su puente que se va dibujando"
+  },
+  "escena-gente": {
+    "frases": [
+      "los billetes llegan a unas personas"
+    ],
+    "prefijo": "gb-",
+    "descripcion": "006: billetes que caen sobre tres personas y entran en un banco; con la fila siguiente una lata de refresco de cereza cruza rodando y se planta delante de la puerta del banco"
+  },
+  "escena-bono": {
+    "frases": [
+      "la lata sale rodando"
+    ],
+    "prefijo": "bo-",
+    "descripcion": "006: la lata sale rodando; del banco salen billetes hacia el edificio del Gobierno y vuelve un papel BONO DEL ESTADO"
+  },
+  "escena-circulo": {
+    "frases": [
+      "las tres cosas en circulo"
+    ],
+    "prefijo": "ci-",
+    "descripcion": "006: Gobierno, gente y banco en circulo con flechas que corren cada vez mas deprisa; filas siguientes: calendario de 1971 a 2026 con +50 ANOS y la resta 2026 - 1971 = 55 que tacha el +50"
+  },
+  "escena-deuda365": {
+    "frases": [
+      "sobre la bola del mundo",
+      "el circuito se encoge a la esquina",
+      "un contador que sube hasta"
+    ],
+    "prefijo": "d3-",
+    "descripcion": "006 (v4, 4-nov-2026): la bola del mundo y un contador que sube hasta +365 BILLONES $; fuente IIF"
+  },
+  "escena-barras": {
+    "frases": [
+      "una barra mucho mas baja"
+    ],
+    "prefijo": "ba-",
+    "descripcion": "006 (v4, 4-nov-2026): la barra de la deuda y al lado otra mucho mas baja (lo que se produce en un ano), con la llave ≈ 3 ×; fila siguiente: ventana de error NO SE PUEDE PAGAR"
+  },
+  "escena-pagan": {
+    "frases": [
+      "la ventana de error se cierra con la cruz"
+    ],
+    "prefijo": "pg-",
+    "descripcion": "006 (v4, 4-nov-2026): el cursor cierra la ventana de error; recibo de INTERESES con sello PAGADO, recibo que vence pagado y una deuda nueva que se firma con otra fecha"
+  },
+  "escena-opciones": {
+    "frases": [
+      "tres ventanas cerradas con los numeros",
+      "se abre la ventana 1",
+      "se abre la ventana 2",
+      "se abre la ventana 3",
+      "aparece una cuarta ventana",
+      "la grafica de la cuarta ventana",
+      "tres ventanas cerradas en fila"
+    ],
+    "prefijo": "op-",
+    "descripcion": "006 (v4, 4-nov-2026): las opciones de un Gobierno en ventanas numeradas (E.n): cerradas; 1 imprimir con inflacion, protestas, cafe y azucar; 2 subir impuestos; 3 pedir mas; 4 crecer con su grafica; la grafica que vuelve"
+  },
+  "escena-oro": {
+    "frases": [
+      "la camara de un banco central",
+      "la camara acorazada de un banco central"
+    ],
+    "prefijo": "au-",
+    "descripcion": "006 (v4, 4-nov-2026): la camara de un banco central: baldas de ANTES casi vacias y de AHORA que se llenan de lingotes; fuente World Gold Council; sello TIENE RAZON conl personaje"
+  },
+  "escena-burbuja": {
+    "frases": [
+      "la bola del mundo dentro de una burbuja",
+      "burbuja de jabon enorme"
+    ],
+    "prefijo": "bu-",
+    "descripcion": "006: la bola del mundo dentro de una burbuja de jabon que crece y tiembla, y un calendario con el martes rodeado en rojo"
+  },
+  "escena-monos": {
+    "frases": [
+      "monos de dibujo alrededor de un solo platano",
+      "llegan mas monos con la mano tendida",
+      "un puesto de platanos que se queda con menos",
+      "titulada semilla.txt con un saco de semillas",
+      "la ventana semilla.txt se cierra",
+      "el texto las hojas son su dinero",
+      "el cursor pulsa aceptar con desgana"
+    ],
+    "prefijo": "mk-",
+    "descripcion": "007: la fábula del original en una ventana: puesto del AGRICULTOR con plátanos, monos delante y la barra PRECIO del plátano; según la voz: hook (1 plátano / muchos), demanda (llegan monos), costes (menos plátanos), semilla (SEMILLA.TXT), monetaria (más hojas en las manos), aviso LAS HOJAS SON SU DINERO y la etiqueta que pide más hojas"
+  },
+  "escena-hojas": {
+    "frases": [
+      "un mono con corona y una maquina que saca hojas",
+      "las hojas llenan toda la pantalla",
+      "el monton de hojas al lado del personaje",
+      "una hoguera con las hojas"
+    ],
+    "prefijo": "hj-",
+    "descripcion": "007: hiperinflación de la fábula: mono rey y máquina de hojas con el precio subiendo por turnos; hojas que llenan la pantalla; montón de hojas más alto que el personaje en píxel con regla; hoguera de hojas y palos con MONEDA NUEVA"
+  },
+  "escena-precios": {
+    "frases": [
+      "una barra de precio plana",
+      "se tacha con una cruz roja y se abre otra con una diana",
+      "una linea de precio plana a lo largo de los anos",
+      "la ventana precios quietos se tacha con una cruz roja"
+    ],
+    "prefijo": "pq-",
+    "descripcion": "007: ventana PRECIOS QUIETOS con la línea plana; se tacha, se encoge y se abre Objetivo del BCE con diana, dardo en el 2 %, NO 0 % y la fuente"
+  },
+  "escena-crisis": {
+    "frases": [
+      "martes rodeado en rojo y la palabra crisis",
+      "una cartera abierta con palos",
+      "un calendario con el martes rodeado en rojo"
+    ],
+    "prefijo": "cr-",
+    "descripcion": "007: calendario de la semana que viene con el martes rodeado y GRAN CRISIS; cartera abierta con piñas si se dice «piñas» (v4, ardillas) o con palos si no (v3, monos)"
+  },
+  "escena-tomo6": {
+    "frases": [
+      "la libreta abierta con tomo 6"
+    ],
+    "prefijo": "t6-",
+    "descripcion": "007: libreta del personaje con TOMO 6, martes tachados y uno más que se teclea y se tacha"
+  },
+  "escena-espana": {
+    "frases": [
+      "una calle de una ciudad espanola"
+    ],
+    "prefijo": "sp-",
+    "descripcion": "ESTILO v2 (008): ventana España.bmp con una calle de fachadas pixel, rótulo LA VIDA EN ESPAÑA con bandera, INGRESOS DEL HOGAR: 3.250 € AL MES, lista de partidas con las cinco mayores del gasto real (INE, EPF 2025, en % del gasto) que se vacía para la resta con un interrogante en la fila del personaje; fuente en la barra"
+  },
+  "escena-cuentas": {
+    "frases": [
+      "la lista pasa a una ventana",
+      "la linea impuesto sobre la renta se tacha",
+      "cuentas del mes con un boton aceptar",
+      "faltan partidas",
+      "la lista se cierra con una raya",
+      "debajo del total",
+      "con un boton aceptar",
+      "la ventana cuentas del mes, con sus lineas",
+      "la ventana cuentas del mes, pequena"
+    ],
+    "prefijo": "fm-",
+    "descripcion": "ESTILO v2 (008, v4): ventana CUENTAS DEL MES con los ingresos arriba y una línea por partida con icono e importe; según la voz: el impuesto tachado y NETO, «boca» (barra RESTANDO GASTOS casi llena y el personaje.exe silenciado), botón ACEPTAR, aviso FALTAN PARTIDAS, TOTAL, QUEDAN en rojo y «acostumbres» (pequeña, el impuesto tachado que parpadea con su visto y el marcador X-el personaje); fuente en la barra"
+  },
+  "escena-imputado": {
+    "frases": [
+      "una casa con el cartel pagada",
+      "alquiler imputado",
+      "un alquiler que no paga"
+    ],
+    "prefijo": "ai-",
+    "descripcion": "ESTILO v2 (008): casa grande con el cartel PAGADA, recibo de alquiler (CUENTA COMO GASTO ✓, SE PAGA ✗) con el sello UN ALQUILER QUE NO PAGA (v4.1; antes ALQUILER IMPUTADO) y LE QUEDA MÁS en verde, sin cifra; fuente en la barra"
+  },
+  "escena-inquilino": {
+    "frases": [
+      "puerta de un piso con el cartel se alquila",
+      "puerta del piso con el cartel se alquila"
+    ],
+    "prefijo": "iq-",
+    "descripcion": "ESTILO v2 (008): puerta de un piso con el cartel SE ALQUILA y el recibo del alquiler (CUENTA COMO GASTO ✓, SE PAGA ✓) con el sello COBRADO; la segunda vez (pique final), todo puesto, un visto verde grande y el marcador X-el personaje que suma un punto a X con «razón»"
+  },
+  "escena-paises": {
+    "frases": [
+      "grafico de tres lineas",
+      "la ventana del grafico",
+      "las tres lineas",
+      "la linea de ee. uu.",
+      "la linea de la zona euro",
+      "la linea de japon",
+      "que echa humo, junto al grafico",
+      "el grafico vuelve"
+    ],
+    "prefijo": "ip-",
+    "descripcion": "ESTILO v2 (009 v4, 4-nov-2026): LA PIEZA QUE SE QUEDA. Gráfica de precios de EE. UU., zona euro y Japón desde el mismo punto (dic. 1996 – dic. 2020, FRED), con leyenda fija (color, bandera y nombre), banderitas en la punta y la fuente en la barra de abajo. Un estado por FILA (da igual cómo se agrupen): hook, vuelta al punto de salida con ¿IGUAL EN TODOS?, la ventana que sube por encima de el personaje en píxel, MISMO PUNTO DE SALIDA, +65 %, +47 % con el personaje en píxel a la misma altura, ¿0 %? tachado con lupa y +3 % en 24 años, encogida a la esquina (escala 0,42) en los piques, PRECIOS QUIETOS con visto bueno, el coste de cada camino y el aviso PRECIOS QUIETOS ≠ PAÍS QUE VA BIEN"
+  },
+  "escena-japon": {
+    "frases": [
+      "barra del pib",
+      "linea de sueldos",
+      "economia de japon",
+      "sueldos de japon"
+    ],
+    "prefijo": "jp-",
+    "descripcion": "ESTILO v2 (009 v4): la gráfica de precios se encoge a la esquina; ventana ECONOMÍA DE JAPÓN con dos barras, PIB 1996 y PIB 2020, casi igual de altas, y CASI IGUAL (FRED); el PRECIOS QUIETOS con visto bueno se vuelve interrogante; 2.ª vez, al lado, SUELDOS DE JAPÓN con la línea 1990-2020 casi plana y CASI QUIETOS (OCDE)"
+  },
+  "escena-bomba": {
+    "frases": [
+      "una bomba de relojeria de dibujo",
+      "un martes rodeado en rojo y la bomba del principio"
+    ],
+    "prefijo": "bm-",
+    "descripcion": "010: la bomba de relojería: encima de un montón de recibos de EE. UU. con +7 BILLONES $ (aviso ¿QUÉ BOMBA? si el personaje pregunta) o, la 2.ª vez, encima del martes rodeado en rojo del calendario"
+  },
+  "escena-pila": {
+    "frases": [
+      "pila de recibos con la bandera"
+    ],
+    "prefijo": "pl-",
+    "descripcion": "010: pila de recibos de la deuda de EE. UU.; el trozo de arriba se enciende en rojo (7,12 BILLONES $ VENCEN) y cae un calendario de doce hojas que se arrancan"
+  },
+  "escena-barra": {
+    "frases": [
+      "una barra de toda la deuda"
+    ],
+    "prefijo": "b8-",
+    "descripcion": "010: barra de toda la deuda (40,17 BILLONES $) con casi un 18 % en rojo; aviso PAGAR: 7,12 BILLONES $ con cuenta atrás de 12 meses"
+  },
+  "escena-refinancia": {
+    "frases": [
+      "el recibo rojo se paga"
+    ],
+    "prefijo": "rn-",
+    "descripcion": "010: recibo que vence hoy y ventana PRÉSTAMO NUEVO que vence otro día: su dinero paga el recibo (sello PAGADO) y sale REFINANCIAR"
+  },
+  "escena-tipo": {
+    "frases": [
+      "una ventana tipo de interes"
+    ],
+    "prefijo": "tp-",
+    "descripcion": "010: tipo de interés de la deuda a menos de un año: calendario 2021 con mascarilla y barra casi en el suelo (0,05 %); hoja a 2026 con interrogante; la barra crece hasta arriba (3,87 %)"
+  },
+  "escena-factura": {
+    "frases": [
+      "ventana intereses de un ano con dos barras",
+      "×2 se tacha con una cruz roja",
+      "dos barras de intereses vuelve a asomar"
+    ],
+    "prefijo": "fc-",
+    "descripcion": "010: intereses de un año a escala: barras de 2021 (389.000 M$) y 2026 (1,07 BILLONES $), ×2; la 2.ª vez el ×2 se tacha, sale ×2,75 y la diferencia en rojo (+680.000 M$); la 3.ª vuelve a asomar"
+  },
+  "escena-lata": {
+    "frases": [
+      "una lata de refresco de cereza que cruza el escritorio"
+    ],
+    "prefijo": "lt-",
+    "descripcion": "010: lata de refresco de cereza que cruza el escritorio delante de los intereses; la taza de café solo la aparta y el azúcar con flecha roja que sube"
+  },
+  "escena-vida": {
+    "frases": [
+      "dos ventanas de calendario"
+    ],
+    "prefijo": "vm-",
+    "descripcion": "010: vencimientos de EE. UU. (pegados a hoy) y de España (repartidos, vida media 7,85 años); una raya roja de subida que avanza y enciende las fechas que alcanza"
+  },
+  "escena-barras-mono": {
+    "frases": [
+      "un mono con hojas en una mano y un platano en la otra",
+      "dos barras que suben a la par",
+      "la barra de hojas sube y la de platano se queda quieta",
+      "la barra de hojas quieta, la de platano sube",
+      "junto a las barras, una taza de cafe solo"
+    ],
+    "prefijo": "hp-",
+    "descripcion": "007: barras HOJAS y PLÁTANO con el mono (contento, gafas, triste); el café solo de X y el terrón de azúcar que sube"
+  },
+  "_quesito": {
+    "frases": [],
+    "prefijo": "qs-",
+    "descripcion": "NO ES UNA ESCENA (4-nov-2026): el diagrama de quesitos fijo de los vídeos de repartos es una capa propia (motor/quesito.js + motor/quesito.py) que va por encima de las escenas todo el vídeo. No se pide con ESCENA: sino con una marca al FINAL de la celda PANTALLA: «QUESITO: grande · Tu sueldo neto», «QUESITO: 50 % lo básico (casa, carro=súper, bombilla=facturas) · Fuente: …», «QUESITO: 50-60 % …» (tramo con franja rayada), «QUESITO: mira 1 ?», «QUESITO: añade 1 (recibo=cuota) = lo básico y deudas», «QUESITO: esquina». Sin marca en la fila siguiente se va solo a la esquina de arriba a la derecha (x 770-960, y 318-566), que las escenas de esos vídeos dejan libre. Ver LEEME.md, sección «El diagrama de quesitos». frases vacío: preparar.py nunca lo casa con una escena."
+  },
+  "escena-siguenos-plazos": {
+    "frases": [
+      "el perfil de la cuenta con el boton seguir"
+    ],
+    "prefijo": "sq-",
+    "descripcion": "005 (v4): alertas GRAN CRISIS que llueven, una por año, con el contador de años DICIÉNDOLO; se minimizan, sale el perfil del personaje y el ratón pulsa SEGUIR; al lado, el recibo PRÉSTAMO QUE NO TE RENTA se tacha"
+  },
+  "escena-circuito": {
+    "frases": [
+      "arranca la ventana el circuito",
+      "el circuito crece hacia la derecha",
+      "en el circuito, una flecha banco",
+      "el circuito cerrado en circulo"
+    ],
+    "prefijo": "cq-",
+    "descripcion": "006 v4: EL CIRCUITO que se queda y crece (E.n 1-4): Gobierno + impresora → obras; → gente → banco; banco → Gobierno con el bono y el recibo DEUDA DEL GOBIERNO en su ventana; circuito cerrado con el dinero dando vueltas, contador de vueltas, el recibo que se alarga y el calendario 1971 → 2026 = 55"
+  },
+  "escena-quien": {
+    "frases": [
+      "vuelve el circuito de la esquina con la flecha banco",
+      "cada una tapada con un interrogante"
+    ],
+    "prefijo": "qn-",
+    "descripcion": "006 v4 (COMENTA): el Gobierno y sus prestamistas: la flecha del BANCO y varias más tapadas con un interrogante, una de ellas de un icono de persona ¿TÚ?; después la caja de comentarios donde se escribe la palabra y sale el sobre"
+  },
+  "escena-razon-oro": {
+    "frases": [
+      "vuelve a asomar en una ventana pequena",
+      "la ventana 4 de la grafica que sube vuelve a asomar"
+    ],
+    "prefijo": "ro-",
+    "descripcion": "006 v4 (piques del final): E.n 1: la cámara del oro con su ✓ verde y la burbuja sin ✓; E.n 2: la gráfica de crecer con su ✓ al lado de la del oro"
+  },
+  "escena-siguenos-deuda": {
+    "frases": [
+      "se llena de martes tachados",
+      "el perfil de la cuenta con el boton seguir"
+    ],
+    "prefijo": "s4-",
+    "descripcion": "006 v4 (SÍGUENOS): calendario que se llena de martes tachados en rojo, 40 AÑOS DE MARTES, la burbuja entera al lado; abajo el perfil con SEGUIR que pasa a SIGUIENDO"
+  },
+  "escena-ardillas": {
+    "frases": [
+      "un grupo de ardillas pix alrededor de una sola bellota",
+      "el puesto de bellotas de una ardilla agricultora",
+      "titulada abono.txt con un saco de abono",
+      "la ventana abono.txt se cierra",
+      "el texto los pinones son su dinero",
+      "el cursor pulsa aceptar con desgana y el aviso se cierra; al lado, antes y despues"
+    ],
+    "prefijo": "ar-",
+    "descripcion": "007 v4: la fábula con ardillas en una ventana que se queda: puesto de la AGRICULTORA con bellotas, ardillas, barra PRECIO de la bellota y la ventanita TIPOS DE INFLACIÓN que se llena; según la voz: hook (POCAS = VALEN MUCHO / MUCHAS = VALEN MENOS), demanda (+ costes), ABONO.TXT, monetaria (MÁS PIÑONES), aviso LOS PIÑONES SON SU DINERO y PRECIO.TXT antes/ahora"
+  },
+  "escena-cuando": {
+    "frases": [
+      "una ventana cuando.txt con dos columnas, buena y mala, con sus lineas pixeladas y tapadas"
+    ],
+    "prefijo": "cn-",
+    "descripcion": "007 v4: el COMENTA que da ganas: CUANDO.TXT con BUENA y MALA pixeladas y con candado; la keyword se teclea en Comentarios y un sobre con CUANDO.TXT vuela a Mensajes"
+  },
+  "escena-cuarenta-bellota": {
+    "frases": [
+      "el calendario lleno de martes tachados"
+    ],
+    "prefijo": "c4-",
+    "descripcion": "007 v4: el síguenos: 40 martes tachados con el sello 40 AÑOS; el precio de la bellota que sube y el botón SEGUIR con GRATIS, quieto, que el ratón pulsa"
+  },
+  "escena-hiper": {
+    "frases": [
+      "junto a una maquina que escupe pinones",
+      "los pinones llenan toda la pantalla",
+      "el monton de pinones al lado del personaje",
+      "una hoguera pix donde arden los pinones"
+    ],
+    "prefijo": "hi-",
+    "descripcion": "007 v4: hiperinflación con ardillas: ardilla con corona (GOBIERNO), máquina de piñones, bucle BELLOTA ↑ → MÁS PIÑONES que gira cada vez más deprisa, precio y TIPOS con la línea 5; piñones que llenan la pantalla; montón más alto quel personaje; hoguera de piñones y piñas MONEDA NUEVA"
+  },
+  "escena-razon-tipos": {
+    "frases": [
+      "la ventanita tipos de inflacion con sus cinco lineas y la diana"
+    ],
+    "prefijo": "rt-",
+    "descripcion": "007 v4: TIPOS DE INFLACIÓN y la diana del 2 % del BCE (con fuente) juntas; en la fila del personaje asoma una ardilla con su bellota"
+  },
+  "escena-tres": {
+    "frases": [
+      "una ardilla que tiene pinones en una mano y una bellota en la otra",
+      "las dos barras, pinones y bellota, suben a la par",
+      "la de pinones sube y la de bellota se queda quieta",
+      "la de pinones quieta y la de bellota que sube"
+    ],
+    "prefijo": "t3-",
+    "descripcion": "007 v4: barras PIÑONES (LO QUE COBRA) y BELLOTA (LO QUE CUESTA) con la ardilla y su veredicto (CONTENTA, RICA, TRISTE, ESA SOMOS TODOS); TIPOS pequeña en la esquina"
+  },
+  "escena-cuarenta-cuentas": {
+    "frases": [
+      "el calendario se llena de martes tachados",
+      "40 anos diciendolo"
+    ],
+    "prefijo": "cc-",
+    "descripcion": "ESTILO v2 (008, v4, síguenos): calendario de martes que se tachan en rojo uno tras otro con el contador AÑOS DICIÉNDOLO hasta 40; luego la ventana CUENTAS DEL MES con el sello HECHAS y el botón SEGUIR que se pulsa y pasa a SIGUIENDO"
+  },
+  "escena-decada": {
+    "frases": [
+      "que pasa anos a toda prisa",
+      "casilla verde razon"
+    ],
+    "prefijo": "de-",
+    "descripcion": "ESTILO v2 (008, v4, pique final): calendario de Windows 98 que pasa los años a toda prisa (40 casillas, una por año) y solo una de cada diez se pone verde con RAZÓN"
+  },
+  "escena-trece": {
+    "frases": [
+      "vuelve grande con trece lineas",
+      "contador 4 / 13",
+      "plantilla: tu cuenta",
+      "nueve en gris con un candado"
+    ],
+    "prefijo": "tc-",
+    "descripcion": "ESTILO v2 (008, v4, COMENTA): la ventana CUENTAS DEL MES con 13 líneas, 4 llenas con icono e importe y 9 grises con candado, contador 4 / 13 y la hoja PLANTILLA: TU CUENTA; luego la caja de comentarios donde se teclea la keyword, Publicar y un sobre que se lleva la lista de 13 y la plantilla; fuente en la barra"
+  },
+  "escena-buenamala": {
+    "frases": [
+      "cuando es buena",
+      "cuando es mala",
+      "casillas de debajo tapadas por un interrogante"
+    ],
+    "prefijo": "bn-",
+    "descripcion": "ESTILO v2 (009 v4, 4-nov-2026): el comenta que da ganas. Gráfica de precios a la esquina; dos columnas ¿CUÁNDO ES BUENA? y ¿CUÁNDO ES MALA? con las casillas tapadas por un interrogante; ventana de comentarios: se teclea la keyword, Enviar, y las columnas se meten en un sobre que vuela a los mensajes con ANTES DEL MARTES"
+  },
+  "escena-cuarenta-podio": {
+    "frases": [
+      "hojas de calendario",
+      "el boton siguiendo"
+    ],
+    "prefijo": "cp-",
+    "descripcion": "ESTILO v2 (009 v4, 4-nov-2026): el síguenos. Hojas de calendario MARTES · GRAN CRISIS tachadas que se apilan con un contador hasta 40 AÑOS; perfil con SEGUIR enorme que el ratón pulsa (SIGUIENDO y confeti); el podio del chiste: 1.º AQUÍ (aviso del personaje) y 2.º EL SÚPER (ticket). La gráfica de precios en la esquina. 2.ª vez: el perfil con SIGUIENDO, quieto"
+  },
+  "escena-claves": {
+    "frases": [
+      "una lista claves de la deuda que vence con ocho casillas"
+    ],
+    "prefijo": "cv-",
+    "descripcion": "010 v4: lista de ocho claves; las cinco del vídeo marcadas con su dibujito y las tres que faltan con candado; debajo se teclea la keyword, Enviar, se abren los candados y las tres se meten en un sobre que vuela a los mensajes"
+  },
+  "escena-hilo": {
+    "frases": [
+      "entra la pieza que se queda todo el video",
+      "el trozo rojo se separa de la barra",
+      "el recibo rojo se parte en doce recibos",
+      "con el trozo rojo ya hecho de recibos prestamo nuevo",
+      "la barra de la deuda vuelve a ponerse grande",
+      "la aguja del medidor salta hasta arriba",
+      "debajo de la barra de la deuda se cuelga una ventana nueva",
+      "el ×2 se tacha con una cruz roja y en su sitio sale ×2,75",
+      "con su etiqueta 3,87 % y la factura de intereses colgada debajo",
+      "una lata de refresco de cereza que cruza el escritorio y se para delante de x",
+      "la barra de ee. uu. vuelve grande y a su lado entra otra",
+      "vuelven las dos lineas de tiempo, ee. uu. y espana",
+      "la ventana de las dos barras de intereses (2021 y 2026"
+    ],
+    "prefijo": "hl-",
+    "descripcion": "010 v4 (4-nov-2026): LA PIEZA QUE SE QUEDA. Ventana Deuda de EE. UU. con la barra de TODA LA DEUDA (40,17 billones $) y su trozo rojo que vence en menos de un año (7,12 billones $, 18 %). Cada vez que sale sigue donde lo dejó: el recibo que se paga de golpe, los doce recibos que se pagan con préstamos nuevos (refinanciar), la etiqueta del tipo (0,05 % en 2021 → 3,87 % en 2026, con medidor), la factura de intereses colgada debajo (389.000 M$ → 1,07 billones $, ×2 tachado → ×2,75, la de 2021 apilada tres veces), la esquina en los piques, la lata de cereza, las líneas de tiempo EE. UU. y España (7,85 años) y la factura que vuelve. La fase la elige por las palabras de la fila."
+  },
+  "escena-renueva": {
+    "frases": [
+      "un calendario de la semana que viene con el martes rodeado en rojo y la palabra crisis",
+      "el reloj de la bomba se para y el martes se tacha"
+    ],
+    "prefijo": "rv-",
+    "descripcion": "010 v4: la semana que viene con el martes rodeado (CRISIS) y la bomba encima; luego el reloj se para, sello RENOVADA, la crisis salta de martes en martes con un contador hasta 40 AÑOS y un perfil con SEGUIR que pasa a SIGUIENDO"
+  },
+  "escena-cereza": {
+    "frases": [
+      "lata de refresco de cereza muy pequenita"
+    ],
+    "prefijo": "ce-",
+    "descripcion": "004 v4: estantería enorme y vacía CAPRICHOS DE {{PJ_B_MAY}} con una lata de cereza pequeñita, la lupa que la enseña y TE SOBRA; deja libre el rincón del diagrama de quesitos"
+  },
+  "escena-libre": {
+    "frases": [
+      "banderita de espana con un interrogante",
+      "hoja plantilla"
+    ],
+    "prefijo": "lf-",
+    "descripcion": "004 v4: comenta que dice qué se queda fuera: × 300 de EE. UU. → España con ? (¿Y EN ESPAÑA?) y la PLANTILLA; abajo los comentarios con la keyword, Publicar y el sobre que se lleva las dos cosas; deja libre el rincón del diagrama"
+  },
+  "escena-timbre": {
+    "frases": [
+      "timbre de portal muy arriba",
+      "puerta del 4.º b con el timbre",
+      "puerta del 4.º b con el timbre muy arriba"
+    ],
+    "prefijo": "ti-",
+    "descripcion": "004 v4: el portal con SE ALQUILA, el personaje pequeñito junto a la puerta, el telefonillo muy arriba y una flecha con NO LLEGA (el pique de lo bajito); deja libre el rincón del diagrama de quesitos"
+  },
+  "escena-muestra-1": {
+    "frases": [
+      "carro con etiquetas de precio que suben",
+      "una hucha con"
+    ],
+    "prefijo": "m1-",
+    "descripcion": "011 presentación v3 (fila 8): la muestra de la inflación, parte 1. Ventana Ejemplo.exe con sello EJEMPLO: hucha con 1.000 €, carro con etiquetas de precio que suben (+3 %) y la fila CARRO con seis cosas"
+  },
+  "escena-muestra-2": {
+    "frases": [
+      "la cuenta en grande"
+    ],
+    "prefijo": "m2-",
+    "descripcion": "011 (fila 9): la misma ventana; se teclea 1.000 € ÷ 1,03 y sale ≈ 971 €; el carro pierde dos cosas (se caen y quedan los huecos en rojo)"
+  },
+  "escena-muestra-3": {
+    "frases": [
+      "la hucha sigue en"
+    ],
+    "prefijo": "m3-",
+    "descripcion": "011 (fila 10): la misma ventana; la hucha sigue en 1.000 € (= LO MISMO), el carro más vacío (PARA MENOS) y los precios vuelven a subir"
+  },
+  "escena-marcador": {
+    "frases": [
+      "un marcador con dos columnas",
+      "marcador con dos columnas"
+    ],
+    "prefijo": "mc-",
+    "descripcion": "011 (fila 12): marcador X / {{PJ_B_MAY}} SIN NÚMEROS: dos columnas con sus caras y un hueco con ? cada una; el ratón duda entre las dos y se encienden por turnos"
+  },
+  "escena-comenta-dos": {
+    "frases": [
+      "caja de comentario con las dos palabras",
+      "comentario con las dos palabras"
+    ],
+    "prefijo": "cd-",
+    "descripcion": "011 (fila 13): ventana de comentarios con DOS palabras: se teclea y publica CRISIS y luego {{PJ_B_MAY}} (voto, sin lead magnet)"
+  },
+  "escena-siguenos-dia": {
+    "frases": [
+      "boton de seguir enorme que pulsa un cursor",
+      "un boton de seguir enorme"
+    ],
+    "prefijo": "sd-",
+    "descripcion": "011 (fila 14): perfil del personaje, SEGUIR enorme que el cursor pulsa y pasa a SIGUIENDO (confeti), UN VÍDEO CADA DÍA debajo y siete casillas de la semana con su vídeo"
+  },
+  "escena-calendario-hojas": {
+    "frases": [
+      "el calendario pasa hojas a toda velocidad",
+      "calendario pasa hojas"
+    ],
+    "prefijo": "ch-",
+    "descripcion": "011 (fila 2): hojas MARTES · GRAN CRISIS con cruz roja que se arrancan a toda velocidad y llenan una cuadrícula de martes tachados (sin cifras; el 40 AÑOS va en el rótulo)"
+  },
+  "escena-otra-mas": {
+    "frases": [
+      "zoom a x mirando a camara"
+    ],
+    "prefijo": "om-",
+    "descripcion": "011 (fila 3): buscador con «economía» y cinco cuentas idénticas que se apilan; con «pereza» se apagan y suben las zetas"
+  }
+}

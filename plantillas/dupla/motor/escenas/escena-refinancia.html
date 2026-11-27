@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (010-deuda-vence, 3-nov-2026): «De golpe no: lo pagan pidiendo un préstamo nuevo, y eso es
+           refinanciar». Ventana del recibo que vence antes de un año (rojo, 7,12 BILLONES $; QA 3-nov: ponía «VENCE: HOY» mientras {{PJ_B}} decía que no se paga de golpe); «préstamo nuevo»: se abre otra ventana con
+           un recibo nuevo que vence otro día y su dinero cruza al recibo rojo; «pagan»: sello PAGADO; «refinanciar»: la
+           palabra en grande. La fila de X («Eso iba a decirlo yo, pesado») deja la escena quieta */
+        #rn-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #rn-viejo { left: 50px; top: 320px; width: 470px; height: 520px; }
+        #rn-nuevo { left: 560px; top: 320px; width: 470px; height: 520px; }
+        .rn-c { height: 424px; }
+        .rn-rec { position: absolute; left: 140px; top: 24px; }
+        .rn-l1 { position: absolute; left: 0; right: 0; top: 230px; text-align: center; font: 700 34px "Plex", monospace; white-space: nowrap; }
+        .rn-l2 { position: absolute; left: 0; right: 0; top: 290px; text-align: center; font: 700 30px "Plex", monospace; white-space: nowrap; color: var(--gris-sombra); }
+        #rn-v1 { color: var(--tinta); }
+        #rn-sello { position: absolute; left: 90px; top: 450px; padding: 6px 22px 10px; border: 8px solid var(--verde-osc); color: var(--verde-osc); font: 700 70px "Pixel", monospace; transform: rotate(-12deg); z-index: 6; background: rgba(255, 255, 255, 0.85); }
+        #rn-dinero { position: absolute; left: 600px; top: 600px; z-index: 7; }
+        #rn-flecha { position: absolute; left: 470px; top: 560px; z-index: 5; }
+        #rn-pal { left: 160px; top: 880px; font-size: 56px; }
+      </style>
+      <div id="root" data-composition-id="escena-refinancia" data-width="1080" data-height="1920">
+        <div id="rn-capa">
+          <div class="w95" id="rn-viejo">
+            <div class="w95-tit alarma"><span data-pix="documento" data-px="3"></span>Deuda que vence<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo rn-c"><span class="rn-rec" data-art="recibo" data-px="5"></span><div class="rn-l1" id="rn-v1">7,12 BILLONES $</div><div class="rn-l2">VENCE: ANTES DE 1 AÑO</div></div>
+          </div>
+          <div class="w95" id="rn-nuevo">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Préstamo nuevo<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo rn-c"><span class="rn-rec" data-art="recibo" data-px="5"></span><div class="rn-l1">PRÉSTAMO NUEVO</div><div class="rn-l2">VENCE: OTRO DÍA</div></div>
+          </div>
+          <svg id="rn-flecha" width="140" height="80" viewBox="0 0 140 80"><polygon points="136,40 84,4 84,26 4,26 4,54 84,54 84,76" fill="var(--carpeta)" stroke="var(--tinta)" stroke-width="6" transform="rotate(180 70 40)" /></svg>
+          <span id="rn-dinero" data-art="billete" data-px="5"></span>
+          <div id="rn-sello">PAGADO</div>
+          <div class="pildora" id="rn-pal">REFINANCIAR</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-refinancia");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("rn-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#rn-nuevo", "#rn-sello", "#rn-pal", "#rn-flecha", "#rn-dinero"], { opacity: 0 });
+          A.abreDesde($("rn-viejo"), [100, 1880], 0, 0.2);
+          // «De golpe no»: el recibo rojo tiembla
+          A.tiembla($("rn-viejo"), Math.max(0.25, E.ancla("golpe", 0.08)));
+          // «préstamo nuevo»: se abre la ventana del préstamo nuevo
+          const tn = Math.max(0.5, E.ancla("prestamo", 0.4) - 0.15);
+          A.abreDesde($("rn-nuevo"), [980, 1880], tn, 0.2);
+          // su dinero cruza al recibo que vence y lo paga
+          const tb = tn + 0.35;
+          tl.set(["#rn-flecha"], { opacity: 1 }, tb);
+          tl.fromTo("#rn-dinero", { opacity: 1, x: 120, y: -60 }, { x: -380, y: -60, duration: 0.5, ease: "power2.inOut" }, tb);
+          tl.to("#rn-dinero", { opacity: 0, duration: 0.05 }, tb + 0.5);
+          const tp = tb + 0.55;
+          tl.fromTo("#rn-sello", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.14, ease: "power4.in" }, tp);
+          A.tiembla($("rn-viejo"), tp + 0.14);
+          // «y eso es refinanciar»
+          const tr = Math.max(tp + 0.3, E.ancla("refinanciar", 0.75) - 0.1);
+          A.salta($("rn-pal"), tr, -2);
+          window.__timelines["escena-refinancia"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

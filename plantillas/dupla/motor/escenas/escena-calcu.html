@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (guion v2, sin analogías): la calculadora de Windows 98 teclea SUELDO NETO × 0,5 (1.ª vez),
+           × 0,3 (2.ª) o × 0,2 (3.ª); al pulsar = se abre la ventana del resultado con su porcentaje, su nombre y, una a una,
+           las cosas que entran: casa, supermercado, transporte y facturas / café, cine y maleta / la hucha con la flecha que
+           sube. Fuente abajo: Warren y Warren Tyagi, All Your Worth, 2005 (regla 50/30/20 sobre el sueldo neto) */
+        #kc-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #kc-win { left: 50px; top: 300px; width: 980px; height: 356px; }
+        #kc-disp { height: 150px; }
+        #kc-l1 { position: absolute; right: 26px; top: 10px; font: 700 64px "Plex", monospace; white-space: nowrap; }
+        #kc-teclas { position: absolute; left: 22px; top: 254px; width: 936px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; }
+        #kc-teclas .w95-boton { height: 66px; padding: 0; font-size: 42px; }
+        #kc-teclas .op { color: var(--acento); }
+        #kc-cur { position: absolute; left: 0; top: 0; z-index: 30; opacity: 0; }
+        #kc-res { left: 50px; top: 670px; width: 980px; height: 340px; }
+        #kc-rc { height: 244px; }
+        #kc-pc { left: 26px; top: 14px; font-size: 88px; padding: 4px 22px 10px; }
+        #kc-cap { position: absolute; left: 30px; top: 146px; font: 700 34px "Plex", monospace; white-space: nowrap; }
+        #kc-cosas { position: absolute; left: 350px; top: 10px; width: 580px; height: 190px; display: flex; align-items: flex-end; justify-content: space-around; }
+        #kc-cosas > span { opacity: 0; }
+        #kc-flecha { opacity: 0; }
+        /* v3 (piques): «El neto, eh… no el bruto» → NETO se añade con un clic y sale BRUTO tachado; el café de X crece y
+           echa humo; «el azúcar también sube» → ventanita con un terrón y una flecha roja que sube */
+        #kc-bruto { position: absolute; left: 24px; top: 30px; font: 700 46px "Plex", monospace; color: var(--gris-osc); opacity: 0; }
+        #kc-bruto i { position: absolute; left: -8px; top: 26px; height: 9px; width: 0; background: var(--apoyo2); }
+        #kc-humo { position: absolute; left: 441px; top: 600px; opacity: 0; z-index: 5; }
+        #kc-az { left: 500px; top: 360px; width: 440px; height: 270px; }
+        #kc-az .w95-gris { height: 182px; }
+        #kc-azu { position: absolute; left: 40px; top: 30px; }
+        #kc-azf { position: absolute; left: 250px; top: 10px; opacity: 0; }
+        /* v4 (4-nov-2026, «que se entienda sin la voz»): la 1.ª vez no se abre el resultado (lo hace el diagrama de quesitos
+           de la plantilla, que entra con «lo básico»); con «El neto, eh…» se abre Banco.exe: NETO = lo que te llega al
+           banco, con su tick, y BRUTO tachado */
+        #kc-banco { left: 50px; top: 670px; width: 980px; height: 330px; }
+        #kc-bc { height: 234px; }
+        #kc-bart { position: absolute; left: 30px; top: 22px; }
+        #kc-bn { left: 290px; top: 18px; font-size: 52px; background: var(--verde-osc); }
+        #kc-btick { position: absolute; left: 600px; top: 8px; opacity: 0; }
+        #kc-bl { position: absolute; left: 292px; top: 94px; font: 700 36px "Plex", monospace; white-space: nowrap; }
+        #kc-bb { position: absolute; left: 292px; top: 150px; font: 700 44px "Plex", monospace; color: var(--gris-osc); white-space: nowrap; opacity: 0; }
+        #kc-bb i { position: absolute; left: -8px; top: 26px; height: 9px; width: 0; background: var(--apoyo2); }
+      </style>
+      <div id="root" data-composition-id="escena-calcu" data-width="1080" data-height="1920">
+        <div id="kc-capa">
+          <div class="w95" id="kc-win">
+            <div class="w95-tit"><span data-art="calc" data-px="1.4"></span>Calculadora<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="kc-disp">
+              <div id="kc-bruto">BRUTO<i></i></div><div id="kc-l1"><span id="kc-a">SUELDO NETO</span><span id="kc-n"></span><span id="kc-x"> ×</span><span id="kc-0"> 0</span><span id="kc-c">,</span><span id="kc-d">5</span></div>
+              <div class="fuente95">Fuente: Warren y Warren Tyagi, All Your Worth, 2005</div>
+            </div>
+            <div id="kc-teclas"></div>
+          </div>
+          <div class="w95" id="kc-res">
+            <div class="w95-tit"><span data-pix="carpeta" data-px="3"></span><span id="kc-rt">Resultado</span><span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="kc-rc">
+              <div class="pildora alarma" id="kc-pc">50 %</div>
+              <div id="kc-cap">LO BÁSICO</div>
+              <div id="kc-cosas"></div>
+              <div class="fuente95">Fuente: Warren y Warren Tyagi, All Your Worth, 2005</div>
+            </div>
+          </div>
+          <div class="w95" id="kc-banco">
+            <div class="w95-tit"><span data-pix="carpeta" data-px="3"></span>Banco.exe<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="kc-bc">
+              <span id="kc-bart" data-art="banco" data-px="4"></span>
+              <div class="pildora" id="kc-bn">NETO</div>
+              <span id="kc-btick" data-art="tick" data-px="3"></span>
+              <div id="kc-bl">= lo que te llega al banco</div>
+              <div id="kc-bb">BRUTO<i></i></div>
+            </div>
+          </div>
+          <span id="kc-humo" data-art="humo" data-px="4"></span>
+          <div class="w95" id="kc-az" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="aviso" data-px="3"></span>Azúcar<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris"><span id="kc-azu" data-art="azucar" data-px="6"></span>
+              <svg id="kc-azf" width="120" height="160" viewBox="0 0 120 160"><polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="6" /></svg></div>
+          </div>
+          <span id="kc-cur" data-pix="cursor" data-px="6"></span>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-calcu");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // qué cuenta toca según la aparición: 1.ª × 0,5 · 2.ª × 0,3 · 3.ª × 0,2
+          const V = [
+            { d: "5", dig: "cinco", pc: "50 %", cap: "LO BÁSICO", cosas: [["casa", "casa"], ["carro", "supermercado"], ["coche", "transporte"], ["bombilla", "facturas"]] },
+            { d: "3", dig: "tres", pc: "30 %", cap: "CAPRICHOS", cosas: [["cafe", "dinero"], ["cine", "caprichos"], ["maleta", "culpable"]] },
+            { d: "2", dig: "dos", pc: "20 %", cap: "AHORRAR E INVERTIR", cosas: [["hucha", "ahorrar"]] },
+          ][Math.min(2, (E.n || 1) - 1)];
+          $("kc-d").textContent = V.d; $("kc-pc").textContent = V.pc; $("kc-cap").textContent = V.cap;
+          V.cosas.forEach(([art]) => { const s = document.createElement("span"); s.setAttribute("data-art", art); s.setAttribute("data-px", art === "hucha" ? "3.6" : art === "carro" ? "2.6" : V.d === "3" ? "4" : "2.9"); $("kc-cosas").appendChild(s); });
+          if (V.d === "2") {
+            const f = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            f.setAttribute("id", "kc-flecha"); f.setAttribute("width", "120"); f.setAttribute("height", "160"); f.setAttribute("viewBox", "0 0 120 160");
+            f.innerHTML = '<polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(--verde-osc)" stroke="var(--tinta)" stroke-width="6" />';
+            $("kc-cosas").appendChild(f);
+          }
+          const TECLAS = ["0", "2", "3", "5", ",", "×", "=", "C"];
+          const tec = {};
+          TECLAS.forEach((k) => { const b = document.createElement("div"); b.className = "w95-boton" + ("×=C".includes(k) ? " op" : ""); b.textContent = k; $("kc-teclas").appendChild(b); tec[k] = b; });
+          PIXAR($("kc-capa"));
+          const A = ANIM95(tl);
+          // centro de una tecla en el lienzo: 8 columnas de 106,5 px + 12 de hueco, desde x 72; fila en y 557
+          const centro = (k) => [72 + TECLAS.indexOf(k) * 118.5 + 53, 586];
+          const cur = $("kc-cur");
+          const clic = (k, t) => { const [x, y] = centro(k); A.cursor(cur, x - 10, y - 6, t - 0.2, 0.18); A.clic(cur, t); A.pulsa(tec[k], t); };
+          gsap.set(["#kc-res", "#kc-az", "#kc-banco"], { opacity: 0 });
+          // v3: la 1.ª vez X dice «tu sueldo» a secas; NETO lo añade {{PJ_B}}
+          if (E.n === 1) $("kc-a").textContent = "SUELDO";
+          gsap.set(["#kc-x", "#kc-0", "#kc-c", "#kc-d"], { opacity: 0 });
+
+          A.abre($("kc-win"), 0);
+          tl.set(cur, { x: 900, y: 760, opacity: 1 }, 0.1);
+          // «sueldo neto» se teclea cuando se dice (la 3.ª vez no se dice: ya está escrito)
+          if (E.tiene("sueldo")) {
+            const ts = E.n === 1 ? 0.25 : Math.max(0.12, E.t("sueldo") - 0.05);
+            const nl = $("kc-a").textContent.length;
+            A.escribe($("kc-a"), ts, E.n === 1 ? 12 : nl / Math.max(0.3, E.anclaFin("neto", (ts + 0.5) / E.dur) - ts));
+          }
+          const tx = Math.max(0.35, E.ancla("por", 0.18)), t0 = Math.max(tx + 0.22, E.ancla("cero", 0.24));
+          const tc = Math.max(t0 + 0.2, E.ancla("coma", 0.3)), td = Math.max(tc + 0.2, E.ancla(V.dig, 0.36));
+          [["×", "kc-x", tx], ["0", "kc-0", t0], [",", "kc-c", tc], [V.d, "kc-d", td]].forEach(([k, id, t]) => { clic(k, t); tl.set("#" + id, { opacity: 1 }, t + 0.04); });
+          // «=»: se abre la ventana del resultado
+          const te = td + 0.32;
+          clic("=", te);
+          // la 1.ª vez el resultado se abre con la fila de «Es el máximo para lo básico» (la última del grupo)
+          const tr = Math.max(te + 0.1, E.n === 1 && E.filas.length > 1 ? E.filas[E.filas.length - 1].ls : te + 0.1);
+          // v3, fila de {{PJ_B}}: «El neto, eh…»: el cursor vuelve, clic detrás de SUELDO y se teclea NETO; «no el bruto»: BRUTO tachado
+          if (E.n === 1 && E.tiene("neto")) {
+            const tn = Math.max(te + 0.3, E.ancla("neto", 0.5) - 0.1);
+            tl.set(cur, { opacity: 1 }, tn - 0.4);
+            A.cursor(cur, 820, 380, tn - 0.38, 0.3); A.clic(cur, tn - 0.05);
+            $("kc-n").textContent = " NETO";
+            A.escribe($("kc-n"), tn, 14);
+            A.tiembla($("kc-l1"), tn + 0.4);
+            // v4: se abre Banco.exe con el NETO (lo que te llega al banco) y el BRUTO tachado
+            const tbo = tn + 0.35;
+            A.abreDesde($("kc-banco"), [540, 1880], tbo, 0.2);
+            gsap.set(["#kc-bn", "#kc-bl"], { opacity: 0 });
+            A.salta($("kc-bn"), tbo + 0.22, -3);
+            const tll = Math.max(tbo + 0.4, E.ancla("llega", 0.6) - 0.1);
+            tl.fromTo("#kc-bl", { opacity: 0 }, { opacity: 1, duration: 0.01 }, tll);
+            A.salta($("kc-btick"), Math.max(tll + 0.2, E.ancla("banco", 0.7) - 0.05), 0);
+            const tb = tbo + 0.3;   // QA 4-nov: BRUTO tachado sale ya con NETO, para que se vea el contraste antes del diagrama
+            tl.fromTo("#kc-bb", { opacity: 0 }, { opacity: 1, duration: 0.01 }, tb);
+            tl.to("#kc-bb i", { width: 190, duration: 0.18, ease: "steps(5)" }, tb + 0.2);
+            tl.to(cur, { x: 980, y: 1100, duration: 0.3, ease: "power2.in" }, tb + 0.1); tl.set(cur, { opacity: 0 }, tb + 0.4);
+          }
+          if (E.n !== 1) { A.abreDesde($("kc-res"), [540, 1880], tr, 0.2); A.salta($("kc-pc"), tr + 0.22, -4); }
+          tl.to(cur, { x: 980, y: 1100, duration: 0.3, ease: "power2.in" }, te + 0.15); tl.set(cur, { opacity: 0 }, te + 0.45);
+          // las cosas, una a una, cuando se nombran
+          const hijos = [...$("kc-cosas").children];
+          let tp = tr + 0.3;
+          if (E.n !== 1) V.cosas.forEach(([, pal], i) => {
+            const t = Math.max(tp, E.ancla(pal, Math.min(0.95, (tr + 0.35 + i * 0.35) / E.dur)) - 0.08);
+            A.salta(hijos[i], t, (i % 2 ? 5 : -5)); tp = t + 0.14;
+          });
+          if (V.d === "2") {
+            const tf = Math.max(tp + 0.1, E.ancla("invertir", 0.85) - 0.1);
+            tl.fromTo("#kc-flecha", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.3, ease: "steps(6)" }, tf);
+          }
+          // v3, 2.ª vez: «Tú te lo gastas todo en café»: el café crece y echa humo; «el azúcar también sube»: ventanita
+          if (E.n === 2 && E.tiene("cafe")) {
+            const tq = Math.max(tp + 0.1, E.ancla("cafe", 0.6) - 0.1);
+            tl.to(hijos[0], { scale: 1.35, duration: 0.24, ease: "back.out(3)", transformOrigin: "50% 100%" }, tq);
+            [0, 0.5].forEach((d) => tl.fromTo("#kc-humo", { opacity: 0, y: 30 }, { keyframes: [{ opacity: 1, y: 0 }, { opacity: 0, y: -50 }], duration: 0.7, ease: "none" }, tq + 0.25 + d));
+          }
+          if (E.n === 2 && E.tiene("azucar")) {
+            const tz = Math.max(tp + 0.3, E.ancla("azucar", 0.8) - 0.1);
+            A.abre($("kc-az"), tz);
+            const tsu = Math.max(tz + 0.4, E.ancla("sube", 0.95) - 0.1);
+            tl.fromTo("#kc-azf", { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: 0.3, ease: "steps(6)" }, tsu);
+            A.tiembla($("kc-az"), tsu + 0.3);
+          }
+          // QA 4-nov: cuando el diagrama de quesitos está grande, las ventanas de detrás se esconden (asomaban por su borde)
+          const tq = E.n === 1 ? (E.filas.length > 2 ? E.filas[2].ls : null) : 0;
+          // (plantilla, 4-nov: solo si el vídeo lleva quesito; sin él, las ventanas se quedan)
+          if (tq != null && window.REEL && window.REEL.quesito) tl.set(["#kc-win", "#kc-res", "#kc-banco", "#kc-cur"], { opacity: 0 }, Math.min(E.dur - 0.05, tq + 0.4));
+          window.__timelines["escena-calcu"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

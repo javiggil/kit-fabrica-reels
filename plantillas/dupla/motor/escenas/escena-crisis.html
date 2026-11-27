@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (007-inflacion-platanos, 3-nov-2026): «El martes que viene llega la gran crisis y pagamos todos con piñas» (v4: piñas, GRAN CRISIS).
+           Un calendario de la semana que viene con el martes rodeado en rojo y la palabra CRISIS; al lado, una cartera abierta con piñas dentro. */
+        #cr-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #cr-win { left: 50px; top: 330px; width: 640px; height: 470px; }
+        #cr-cuerpo { height: 370px; }
+        #cr-sem { position: absolute; left: 20px; top: 14px; font: 700 32px "Plex", monospace; }
+        .cr-dia { position: absolute; top: 74px; width: 76px; height: 120px; border: 4px solid var(--tinta); background: var(--papel); text-align: center;
+          font: 700 44px "Pixel", monospace; line-height: 70px; }
+        .cr-dia.finde { color: var(--apoyo2); }   /* 19-nov: el fin de semana, en rojo como en el calendario de Windows; sin casillas grises */
+        #cr-aro { position: absolute; left: 92px; top: 52px; width: 128px; height: 164px; border: 9px solid var(--apoyo2); border-radius: 50%; opacity: 0; }
+        #cr-crisis { left: 50px; top: 252px; font-size: 54px; opacity: 0; }
+        #cr-cart { position: absolute; left: 668px; top: 650px; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-crisis" data-width="1080" data-height="1920">
+        <div id="cr-capa">
+          <div class="w95" id="cr-win">
+            <div class="w95-tit" id="cr-tit"><span data-pix="calendario" data-px="3"></span>Calendario<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cr-cuerpo">
+              <div id="cr-sem">LA SEMANA QUE VIENE</div>
+              <div id="cr-dias"></div>
+              <i id="cr-aro"></i>
+              <div class="pildora alarma" id="cr-crisis">GRAN CRISIS</div>
+            </div>
+          </div>
+          <span id="cr-cart" data-art="carteraPinas" data-px="5"></span>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-crisis");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const T = (w, fr, d) => Math.max(0.05, E.ancla(w, fr) - (d == null ? 0.05 : d));
+          "LMXJVSD".split("").forEach((l, i) => { const d = document.createElement("div"); d.className = "cr-dia" + (i > 4 ? " finde" : ""); d.style.left = 20 + i * 86 + "px"; d.textContent = l; $("cr-dias").appendChild(d); });
+          // plantilla (4-nov): la cartera lleva piñas si se dice «piñas» (007 v4, ardillas) y palos si no (007 v3, monos)
+          if (!E.tiene("pinas")) $("cr-cart").setAttribute("data-art", "carteraPalos");
+          PIXAR($("cr-capa"));
+          const A = ANIM95(tl);
+          A.abre($("cr-win"), 0);
+          const tm = T("martes", 0.15, 0.05);
+          tl.fromTo("#cr-aro", { opacity: 1, scale: 0.2, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.25, ease: "steps(5)", immediateRender: false }, tm);
+          const tc = T("crisis", 0.45, 0.1);
+          tl.fromTo("#cr-crisis", { opacity: 0, scale: 2.6, rotation: -12 }, { opacity: 1, scale: 1, rotation: -5, duration: 0.18, ease: "power3.in", immediateRender: false }, tc);
+          tl.set("#cr-tit", { background: "linear-gradient(90deg, var(--apoyo2), var(--alarma-2))" }, tc);
+          A.tiembla($("cr-win"), tc + 0.18);
+          const tp = T("pagamos", 0.7, 0.1);
+          tl.fromTo("#cr-cart", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.4)", immediateRender: false, transformOrigin: "50% 100%" }, tp);
+          tl.to("#cr-cart", { keyframes: [{ rotation: -5, duration: 0.08 }, { rotation: 5, duration: 0.08 }, { rotation: 0, duration: 0.08 }] }, Math.max(tp + 0.25, T(E.tiene("pinas") ? "pinas" : "palos", 0.9, 0.05)));
+          window.__timelines["escena-crisis"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "_ayuda": "Fondo liso: el color «fondo» de la paleta con una rejilla de puntos suave. Para cuentas que no quieren el escritorio de los 90. Las ventanas Windows 98 de las escenas siguen igual.",
+  "colores": {
+    "fondo": "#f4c7b1", "papel": "#fff8f2", "tinta": "#1b1a1f", "acento": "#2a5bd7",
+    "apoyo1": "#d8d4cf", "apoyo2": "#d64545", "apoyo3": "#f9dccd"
+  },
+  "parametros": { "paso": 54, "paralaje": 0.5 }
+}

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LA FÁBULA DEL ORIGINAL (007-inflacion-platanos, 3-nov-2026): el puesto del agricultor con sus plátanos,
+           los monos delante y, a la derecha, el PRECIO del plátano (barra que sube y baja, sin números). Lo que pasa lo decide la voz:
+           hook (pocos/muchos plátanos), demanda (llegan monos), costes (menos plátanos), semilla (ventana SEMILLA.TXT),
+           monetaria (más hojas en las manos), dinero (aviso LAS HOJAS SON SU DINERO) y «cada hoja vale menos» (etiqueta en hojas). */
+        #mk-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #mk-win { left: 50px; top: 330px; width: 910px; height: 650px; }
+        #mk-cuerpo { height: 548px; }
+        #mk-puesto { position: absolute; left: 24px; top: 14px; width: 380px; height: 250px; }
+        #mk-toldo { position: absolute; left: 0; top: 0; width: 380px; height: 44px; border: 4px solid var(--tinta);
+          background: repeating-linear-gradient(90deg, var(--apoyo2) 0 38px, var(--papel) 38px 76px); }
+        .mk-poste { position: absolute; top: 44px; width: 16px; height: 130px; background: var(--marron-osc); border: 3px solid var(--tinta); }
+        #mk-mostrador { position: absolute; left: 0; top: 170px; width: 380px; height: 80px; background: var(--marron); border: 4px solid var(--tinta);
+          font: 700 32px "Plex", monospace; text-align: center; line-height: 70px; color: var(--tinta); }
+        .mk-pl { position: absolute; opacity: 0; }
+        .mk-mono { position: absolute; top: 330px; }
+        .mk-mono.atras { top: 270px; }
+        .mk-hoja { position: absolute; opacity: 0; }
+        #mk-pelado { position: absolute; opacity: 0; }
+        #mk-entero { position: absolute; opacity: 0; }
+        #mk-pre { position: absolute; left: 662px; top: 6px; width: 216px; text-align: center; font: 700 34px "Plex", monospace; }
+        #mk-preico { position: absolute; left: 740px; top: 50px; }
+        #mk-gauge { position: absolute; left: 690px; top: 100px; width: 100px; height: 390px; background: var(--papel); border: 4px solid;
+          border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); box-shadow: inset 3px 3px 0 var(--gris-sombra); }
+        #mk-fill { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 0%; background: repeating-linear-gradient(0deg, var(--apoyo2) 0 30px, transparent 30px 38px); }
+        #mk-flecha { position: absolute; left: 800px; top: 230px; opacity: 0; }
+        #mk-tag { position: absolute; left: 418px; top: 24px; width: 236px; height: 112px; background: var(--carpeta); border: 5px solid var(--tinta); opacity: 0;
+          box-shadow: 7px 7px 0 rgba(var(--tinta-rgb), 0.3); }
+        #mk-tag::before { content: ""; position: absolute; left: 10px; top: 42px; width: 16px; height: 16px; border-radius: 50%; background: var(--papel); border: 3px solid var(--tinta); }
+        #mk-tagpl { position: absolute; left: 34px; top: 34px; }
+        #mk-tageq { position: absolute; left: 98px; top: 20px; font: 700 50px "Plex", monospace; }
+        .mk-th { position: absolute; opacity: 0; }
+        /* SEMILLA.TXT (fila de {{PJ_B}}: la de coste de producción) */
+        #mk-sem { left: 120px; top: 500px; width: 620px; height: 340px; opacity: 0; z-index: 20; }
+        #mk-sem .w95-gris { height: 250px; }
+        #mk-saco { position: absolute; left: 26px; top: 40px; }
+        #mk-semt { position: absolute; left: 190px; top: 22px; font: 700 44px "Plex", monospace; }
+        #mk-semp { position: absolute; left: 190px; top: 92px; font: 700 30px "Plex", monospace; }
+        #mk-semb { position: absolute; left: 190px; top: 140px; width: 320px; height: 76px; }
+        #mk-semf { position: absolute; left: 524px; top: 130px; opacity: 0; }
+        /* aviso: las hojas son su dinero */
+        #mk-av { left: 160px; top: 470px; width: 640px; height: 400px; opacity: 0; z-index: 21; }
+        #mk-av .w95-gris { height: 310px; }
+        #mk-avi { position: absolute; left: 28px; top: 28px; width: 96px; height: 96px; border-radius: 50%; background: var(--acento); border: 5px solid var(--tinta);
+          color: var(--papel); font: 700 76px "Pixel", monospace; text-align: center; line-height: 84px; }
+        #mk-avt { position: absolute; left: 150px; top: 22px; font: 700 44px "Plex", monospace; line-height: 1.2; }
+        #mk-avh { position: absolute; left: 34px; top: 170px; }
+        #mk-avm { position: absolute; left: 96px; top: 190px; opacity: 0; }
+        #mk-ok { position: absolute; left: 330px; top: 196px; width: 260px; }
+        #mk-cur { left: 690px; top: 540px; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-monos" data-width="1080" data-height="1920">
+        <div id="mk-capa">
+          <div class="w95" id="mk-win">
+            <div class="w95-tit"><span data-art="platano" data-px="1.6"></span><span>Monos y plátanos</span><span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="mk-cuerpo">
+              <div id="mk-puesto" data-layout-allow-overlap>
+                <div id="mk-toldo"></div><div class="mk-poste" style="left:14px"></div><div class="mk-poste" style="right:14px"></div>
+                <div id="mk-mostrador" data-layout-allow-overlap data-layout-allow-occlusion>AGRICULTOR</div>
+              </div>
+              <div id="mk-monos"></div>
+              <div id="mk-pre">PRECIO</div>
+              <span id="mk-preico" data-art="platano" data-px="2"></span>
+              <div id="mk-gauge"><i id="mk-fill"></i></div>
+              <span id="mk-flecha" data-art="flecha" data-px="2.6"></span>
+              <div id="mk-tag" data-layout-allow-overlap><span id="mk-tagpl" data-art="platano" data-px="2"></span><b id="mk-tageq">=</b></div>
+            </div>
+          </div>
+          <div class="w95" id="mk-sem" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>SEMILLA.TXT<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-gris">
+              <span id="mk-saco" data-art="saco" data-px="4"></span>
+              <div id="mk-semt" data-layout-allow-overlap>SEMILLA</div><div id="mk-semp">PRECIO</div>
+              <div class="w95-prog alarma" id="mk-semb"><i id="mk-semi"></i></div>
+              <span id="mk-semf" data-art="flecha" data-px="2"></span>
+            </div>
+          </div>
+          <div class="w95" id="mk-av" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Aviso<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris">
+              <div id="mk-avi" data-layout-allow-overlap>i</div>
+              <div id="mk-avt" data-layout-allow-overlap>LAS HOJAS SON<br>SU DINERO</div>
+              <span id="mk-avh" data-art="hoja" data-px="5"></span>
+              <span id="mk-avm" data-art="moneda" data-px="3"></span>
+              <div class="w95-boton" id="mk-ok">ACEPTAR</div>
+            </div>
+          </div>
+          <div class="cursor95" id="mk-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-monos");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const cuerpo = $("mk-cuerpo"), monos = $("mk-monos");
+          const mk = (cls, art, px, x, y, padre) => { const s = document.createElement("span"); s.className = cls; s.setAttribute("data-art", art); s.setAttribute("data-px", px);
+            s.setAttribute("data-layout-allow-overlap", ""); s.style.left = x + "px"; s.style.top = y + "px"; (padre || cuerpo).appendChild(s); return s; };
+
+          // qué fila es (lo decide la voz)
+          const modo = E.tiene("semilla") ? "semilla" : E.tiene("monetaria") ? "monetaria" : E.tiene("dinero") ? "dinero" : E.tiene("sabia") ? "menos"
+            : E.tiene("demanda") ? "demanda" : E.tiene("costes") ? "costes" : "hook";
+
+          // el montón de plátanos del puesto (en pirámide sobre el mostrador)
+          const SLOT = [[169, 138], [79, 138], [259, 138], [124, 102], [214, 102], [169, 66]];
+          const pls = SLOT.map(([x, y]) => mk("mk-pl", "platano", 3, x, y));
+          // los monos: tres delante; en la demanda llegan más con la mano tendida
+          const BASE = [10, 175, 340];
+          const caraBase = "mono";
+          const frente = BASE.map((x) => mk("mk-mono", caraBase, 4.4, x, 330, monos));
+          const LLEGAN = modo === "demanda" ? [[505, 330], [92, 270], [257, 270], [422, 270]] : [];
+          const nuevos = LLEGAN.map(([x, y]) => { const s = mk("mk-mono" + (y < 330 ? " atras" : ""), "monoMano", 4.4, x, y, monos); s.style.zIndex = y < 330 ? 0 : 2; return s; });
+          frente.forEach((s) => (s.style.zIndex = 1));
+          // hojas en las manos (monetaria, dinero y «cada hoja vale menos»)
+          const hojas = [];
+          BASE.forEach((x) => [26, 132].forEach((hx) => { for (let k = 0; k < 3; k++) { const h = mk("mk-hoja", "hoja", 2.6, x + hx - 28, 330 + 140 - k * 20, monos); h.style.zIndex = 3; h.dataset.k = k; hojas.push(h); } }));
+          // el mono de en medio pela un plátano mirando a cámara (fila de {{PJ_B}} del hook)
+          const entero = mk("", "platano", 2, 277, 467, monos); entero.id = "mk-entero"; entero.style.zIndex = 3;
+          const pelado = mk("", "platanoPelado", 2.6, 273, 427, monos); pelado.id = "mk-pelado"; pelado.style.zIndex = 3;
+          // la etiqueta del precio en hojas («cada hoja vale menos»)
+          const tagh = [];
+          for (let k = 0; k < 6; k++) tagh.push(mk("mk-th", "hoja", 1.6, 140 + (k % 3) * 30, 10 + Math.floor(k / 3) * 44, $("mk-tag")));
+          PIXAR($("mk-capa"));
+          const A = ANIM95(tl);
+
+          const precio = (a, t, d) => tl.to("#mk-fill", { height: a + "%", duration: d || 0.35, ease: "steps(" + Math.max(3, Math.round((d || 0.35) * 14)) + ")" }, t);
+          const flecha = (arriba, t) => { tl.set("#mk-flecha", { rotation: arriba ? 0 : 180, opacity: 1 }, t); tl.fromTo("#mk-flecha", { y: arriba ? 40 : -40 }, { y: 0, duration: 0.25, ease: "back.out(2)", immediateRender: false }, t); };
+          const pop = (el, t) => tl.fromTo(el, { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2.6)", immediateRender: false, transformOrigin: "50% 100%" }, t);
+          const fuera = (el, t) => tl.to(el, { opacity: 0, scale: 0.2, duration: 0.14, ease: "steps(3)", transformOrigin: "50% 50%" }, t);
+          const verPl = (n) => pls.forEach((p, k) => gsap.set(p, { opacity: k < n ? 1 : 0 }));
+          const verHojas = (n) => hojas.forEach((h) => gsap.set(h, { opacity: +h.dataset.k < n ? 1 : 0 }));
+          const T = (w, fr, d) => Math.max(0.05, E.ancla(w, fr) - (d == null ? 0.05 : d));
+
+          gsap.set(nuevos, { opacity: 0 });
+          if (modo === "hook") A.abre($("mk-win"), 0); else gsap.set("#mk-win", { opacity: 1 });
+
+          if (modo === "hook") {
+            verPl(0); gsap.set("#mk-fill", { height: "10%" });
+            pop(pls[0], T("platano", 0.08, 0.1));
+            precio(55, T("raro", 0.2)); precio(90, T("mucho", 0.3)); flecha(true, T("mucho", 0.3));
+            const tc = T("cultivan", 0.55);
+            pls.slice(1).forEach((p, k) => pop(p, tc + 0.1 + k * 0.12));
+            const tco = T("corriente", 0.72);
+            precio(30, tco, 0.4); flecha(false, tco);
+            precio(18, T("tanto", 0.85), 0.25);
+            if (E.filas.length > 1) {   // «¿Tú nos has tomado por críos?»: el mono de en medio mira a cámara y pela un plátano
+              const f = E.filas[1];
+              tl.set("#mk-entero", { opacity: 1 }, f.ls + 0.15);
+              tl.to(frente[1], { keyframes: [{ y: -26, duration: 0.14 }, { y: 0, duration: 0.14 }] }, f.ls + 0.15);
+              const tp = Math.max(f.ls + 0.6, E.ancla("monos", 0.9) - 0.05);
+              tl.set("#mk-entero", { opacity: 0 }, tp); pop($("mk-pelado"), tp);
+              tl.to(frente[1], { scale: 1.12, duration: 0.18, ease: "back.out(2)", transformOrigin: "50% 100%" }, tp);
+            }
+          } else if (modo === "demanda") {
+            verPl(3); gsap.set("#mk-fill", { height: "35%" });
+            const td = T("demanda", 0.3, 0.1);
+            nuevos.forEach((s, k) => tl.fromTo(s, { opacity: 1, x: k === 0 ? 420 : -500 }, { x: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, td + k * 0.12));
+            tl.set(nuevos, { opacity: 1 }, td);
+            const tq = T("quieren", 0.45);
+            nuevos.forEach((s) => tl.to(s, { keyframes: [{ y: -14, duration: 0.1 }, { y: 0, duration: 0.1 }], repeat: 2 }, tq));
+            tl.to(pls.slice(0, 3), { scale: 1.15, duration: 0.12, yoyo: true, repeat: 1, transformOrigin: "50% 100%" }, T("mismos", 0.65));
+            const ts = T("sube", 0.9, 0.15);
+            precio(80, ts, 0.4); flecha(true, ts);
+          } else if (modo === "costes") {
+            verPl(5); gsap.set("#mk-fill", { height: "35%" });
+            const tm = T("menos", 0.6, 0.1);
+            [4, 3, 2].forEach((k, i) => fuera(pls[k], tm + i * 0.1));
+            const ts = T("sube", 0.9, 0.15);
+            precio(80, ts, 0.4); flecha(true, ts);
+          } else if (modo === "semilla") {
+            verPl(3); gsap.set("#mk-fill", { height: "40%" }); gsap.set("#mk-semi", { width: "30%" });
+            const tsm = T("semilla", 0.5, 0.15);
+            A.abreDesde($("mk-sem"), [300, 760], tsm);
+            const tca = T("cara", 0.7, 0.05);
+            A.llena($("mk-semi"), tca, 0.4, 30, 88);
+            tl.set("#mk-semf", { opacity: 1 }, tca); tl.fromTo("#mk-semf", { y: 30 }, { y: 0, duration: 0.25, ease: "back.out(2)", immediateRender: false }, tca);
+            const ts = Math.max(tca + 0.45, T("sube", 0.9, 0.1));
+            precio(85, ts, 0.4); flecha(true, ts);
+          } else if (modo === "monetaria") {
+            verPl(3); gsap.set("#mk-fill", { height: "85%" }); gsap.set("#mk-sem", { opacity: 1 }); gsap.set("#mk-semi", { width: "88%" }); gsap.set("#mk-semf", { opacity: 1 });
+            verHojas(1);
+            // el ratón cierra SEMILLA.TXT con la X
+            const tx = Math.min(Math.max(0.55, E.anclaFin("listillo", 0.3) - 0.2), 1.6);
+            tl.set("#mk-cur", { opacity: 1 }, 0.05);
+            tl.fromTo("#mk-cur", { x: 200, y: 260 }, { x: 0, y: 0, duration: Math.max(0.3, tx - 0.15), ease: "power2.inOut", immediateRender: false }, 0.05);
+            A.clic($("mk-cur"), tx);
+            A.cierra($("mk-sem"), tx + 0.1);
+            tl.to("#mk-cur", { opacity: 0, duration: 0.01 }, tx + 0.35);
+            precio(45, tx + 0.15, 0.3);
+            tl.to(pls.slice(0, 3), { scale: 1.15, duration: 0.12, yoyo: true, repeat: 1, transformOrigin: "50% 100%" }, T("mismos", 0.55));
+            const th = T("hojas", 0.85, 0.15);
+            hojas.filter((h) => +h.dataset.k > 0).forEach((h, i) => pop(h, th + (i % 6) * 0.05));
+          } else if (modo === "dinero") {
+            verPl(3); gsap.set("#mk-fill", { height: "45%" }); verHojas(3);
+            const ta = T("hojas", 0.3, 0.15);
+            A.abre($("mk-av"), ta);
+            const td = T("dinero", 0.6, 0.05);
+            pop($("mk-avm"), td);
+            tl.to("#mk-avh", { keyframes: [{ y: -14, duration: 0.1 }, { y: 0, duration: 0.1 }] }, td);
+          } else {   // «Eso ya lo sabía, pesado. Cada hoja vale menos, así que el plátano sube.»
+            verPl(3); gsap.set("#mk-fill", { height: "45%" }); verHojas(3);
+            gsap.set("#mk-av", { opacity: 1 }); gsap.set("#mk-avm", { opacity: 1 });
+            gsap.set("#mk-cur", { left: 590, top: 790 });
+            // el ratón va a ACEPTAR con desgana (despacio, dando un rodeo) y lo pulsa
+            const tok = Math.min(Math.max(0.8, E.anclaFin("pesado", 0.3)), E.dur * 0.45);
+            tl.set("#mk-cur", { opacity: 1 }, 0.05);
+            tl.fromTo("#mk-cur", { x: 260, y: 160 }, { keyframes: [{ x: 180, y: 40, duration: (tok - 0.1) * 0.55, ease: "sine.inOut" }, { x: 0, y: 0, duration: (tok - 0.1) * 0.45, ease: "sine.inOut" }], immediateRender: false }, 0.05);
+            A.clic($("mk-cur"), tok); A.pulsa($("mk-ok"), tok);
+            A.cierra($("mk-av"), tok + 0.16);
+            tl.to("#mk-cur", { opacity: 0, duration: 0.01 }, tok + 0.4);
+            // la etiqueta del plátano: antes, dos hojas; «vale menos»: pide más
+            const tt = Math.max(tok + 0.25, T("hoja", 0.55, 0.1));
+            pop($("mk-tag"), tt); tagh.slice(0, 2).forEach((h) => tl.set(h, { opacity: 1 }, tt));
+            const tm = Math.max(tt + 0.3, T("menos", 0.7, 0));
+            tagh.slice(2).forEach((h, i) => pop(h, tm + i * 0.09));
+            const ts = Math.max(tm + 0.3, T("sube", 0.92, 0.12));
+            precio(80, ts, 0.4); flecha(true, ts);
+          }
+          window.__timelines["escena-monos"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

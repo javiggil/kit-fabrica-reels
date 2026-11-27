@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · EL COMENTA QUE DICE LO QUE SE QUEDA FUERA (010-deuda-vence v4, 4-nov-2026): «Te he contado cinco claves y
+           son ocho»: una lista de ocho claves; las cinco del vídeo se marcan con su dibujito, las tres que faltan están tapadas con
+           un candado (FALTAN 3). «comenta INTERESES y te las mando»: abajo se teclea la palabra, Enviar, los candados se abren y
+           las tres se meten en un sobre que vuela a los mensajes. Todo en x <= 960. */
+        #cv-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #cv-win { left: 40px; top: 318px; width: 900px; }
+        #cv-cu { height: 500px; }
+        .cv-f { position: absolute; left: 14px; width: 860px; height: 48px; }
+        .cv-chk { position: absolute; left: 0; top: 0; width: 44px; height: 44px; box-sizing: border-box; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); }
+        .cv-tick { position: absolute; left: 4px; top: -6px; font: 700 40px "Plex", monospace; color: var(--verde-osc); opacity: 0; }
+        .cv-ico { position: absolute; left: 58px; top: 2px; width: 48px; height: 44px; display: flex; align-items: center; justify-content: center; }
+        .cv-t { position: absolute; left: 118px; top: 4px; font: 700 28px "Plex", monospace; white-space: nowrap; }
+        .cv-tapa { position: absolute; left: 118px; top: 10px; width: 470px; height: 28px; background: repeating-linear-gradient(90deg, var(--apoyo1) 0 22px, var(--gris-claro) 22px 26px); border: 3px solid var(--gris-osc); }
+        .cv-roja { width: 40px; height: 30px; background: var(--apoyo2); border: 4px solid var(--tinta); box-sizing: border-box; }
+        #cv-faltan { position: absolute; left: 620px; top: 290px; padding: 6px 16px 8px; font-size: 30px; }
+        #cv-sep { position: absolute; left: 0; right: 0; top: 410px; height: 4px; background: var(--gris-osc); }
+        #cv-campo { position: absolute; left: 14px; top: 422px; width: 560px; height: 66px; box-sizing: border-box; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc);
+          box-shadow: inset 3px 3px 0 var(--gris-sombra); font: 700 44px "Plex", monospace; padding: 4px 16px; white-space: nowrap; overflow: hidden; }
+        #cv-campo .cv-ph { position: absolute; left: 16px; top: 12px; font: 500 30px "Plex", monospace; color: var(--gris-osc); }
+        #cv-env { position: absolute; left: 600px; top: 420px; height: 70px; font-size: 36px; }
+        #cv-sobre { position: absolute; left: 690px; top: 650px; z-index: 20; opacity: 0; }
+        .cv-abierto { position: absolute; left: 118px; top: 4px; font: 700 28px "Plex", monospace; white-space: nowrap; color: var(--verde-osc); opacity: 0; }
+        #cv-cur { left: 0; top: 0; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-claves" data-width="1080" data-height="1920">
+        <div id="cv-capa">
+          <div class="w95" id="cv-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Claves de la deuda que vence<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cv-cu">
+              <div id="cv-filas"></div>
+              <div class="pildora alarma" id="cv-faltan">FALTAN 3</div>
+              <div id="cv-sep"></div>
+              <div id="cv-campo"><span class="cv-ph" id="cv-ph">Escribe un comentario…</span><span id="cv-kw"></span></div>
+              <div class="w95-boton" id="cv-env">Enviar</div>
+            </div>
+          </div>
+          <span id="cv-sobre" data-art="sobre" data-px="5"></span>
+          <div class="cursor95" id="cv-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-claves");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const A = ANIM95(tl);
+          const KW = window.REEL.keyword;
+          $("cv-kw").textContent = KW;
+          // las ocho claves del lead magnet; las cinco primeras son las del vídeo
+          const CLAVES = [
+            ['<span data-pix="documento" data-px="2.6"></span>', "Refinanciar: pagar con otro préstamo"],
+            ['<i class="cv-roja"></i>', "7,12 billones $ vencen antes de 1 año"],
+            ['<span data-pix="grafica" data-px="2.6"></span>', "El tipo: del 0,05 % al 3,87 %"],
+            ['<span data-pix="moneda" data-px="3.4"></span>', "Intereses al año: casi ×3"],
+            ['<span data-art="banderaES" data-px="0.9"></span>', "España: 7,85 años de media"],
+            null, null, null,
+          ];
+          const filas = CLAVES.map((c, i) => {
+            const f = document.createElement("div"); f.className = "cv-f"; f.style.top = 12 + i * 50 + "px";
+            f.innerHTML = '<div class="cv-chk"><span class="cv-tick">✓</span></div>' +
+              (c ? '<div class="cv-ico">' + c[0] + '</div><div class="cv-t">' + (i + 1) + ". " + c[1] + "</div>"
+                 : '<div class="cv-ico"><span data-pix="candado" data-px="3"></span></div><div class="cv-tapa"></div><div class="cv-abierto">' + (i + 1) + '. TE LA MANDO POR MENSAJE</div>');
+            $("cv-filas").appendChild(f); return f;
+          });
+          PIXAR($("cv-capa"));
+          gsap.set(["#cv-faltan", ...filas], { opacity: 0 });
+          A.abre($("cv-win"), 0);
+          // «Te he contado cinco claves»: salen las cinco y se marcan
+          const tc = Math.max(0.2, E.ancla("cinco", 0.08) - 0.15);
+          filas.slice(0, 5).forEach((f, i) => {
+            tl.fromTo(f, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.12, ease: "steps(3)", immediateRender: false }, tc + i * 0.12);
+            tl.set(f.querySelector(".cv-tick"), { opacity: 1 }, tc + 0.08 + i * 0.12);
+          });
+          // «y son ocho»: las tres que faltan, tapadas y con candado
+          const t8 = Math.max(tc + 0.7, E.ancla("ocho", 0.2) - 0.1);
+          filas.slice(5).forEach((f, i) => tl.fromTo(f, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.12, ease: "steps(3)", immediateRender: false }, t8 + i * 0.1));
+          // «si quieres las otras tres»
+          A.salta($("cv-faltan"), Math.max(t8 + 0.4, E.ancla("tres", 0.45) - 0.1), -3);
+          // «comenta INTERESES»: se teclea la palabra
+          const tk = Math.max(t8 + 0.6, E.ancla(KW, 0.6) - 0.1);
+          tl.set("#cv-ph", { opacity: 0 }, tk);
+          const fin = A.escribe($("cv-kw"), tk, Math.max(12, KW.length / 0.45));
+          // «y te las mando»: clic en Enviar, los candados se abren y las tres vuelan en un sobre a los mensajes
+          const cur = $("cv-cur");
+          const te = Math.max(fin + 0.15, E.ancla("mando", 0.8) - 0.2);
+          tl.set(cur, { x: 980, y: 1180, opacity: 1 }, Math.max(0.1, te - 0.6));
+          A.cursor(cur, 760, 790, te - 0.4, 0.35); A.clic(cur, te); A.pulsa($("cv-env"), te);
+          filas.slice(5).forEach((f, i) => {
+            const cand = f.querySelector(".cv-ico");
+            tl.to(cand, { y: -30, x: 14, rotation: -35, duration: 0.14, ease: "steps(3)" }, te + 0.12 + i * 0.05);
+            tl.to(cand, { opacity: 0, duration: 0.1 }, te + 0.5 + i * 0.05);
+            tl.set(f.querySelector(".cv-abierto"), { opacity: 1 }, te + 0.62 + i * 0.06);
+            tl.set(f.querySelector(".cv-tick"), { opacity: 1 }, te + 0.2 + i * 0.05);
+            tl.to(f.querySelector(".cv-tapa"), { x: 480 - 118 + 90, y: 650 - (318 + 10 + 66 + 7 + 4 + 12 + (5 + i) * 50) + 30, scale: 0.15, opacity: 0, duration: 0.3, ease: "power2.in" }, te + 0.3 + i * 0.06);
+          });
+          tl.to("#cv-faltan", { opacity: 0, duration: 0.1 }, te + 0.3);
+          tl.fromTo("#cv-sobre", { opacity: 0, scale: 0.3, x: 0, y: 0 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)", immediateRender: false }, te + 0.45);
+          const tv = Math.max(te + 0.9, E.ancla("prisa", 0.9) - 0.3);
+          tl.to("#cv-sobre", { x: 330, y: -340, scale: 0.4, rotation: 12, duration: 0.45, ease: "power2.in" }, tv);
+          tl.to("#cv-sobre", { opacity: 0, duration: 0.1 }, tv + 0.45);
+          tl.to(cur, { x: 1000, y: 1250, duration: 0.3 }, te + 0.3); tl.set(cur, { opacity: 0 }, te + 0.6);
+          window.__timelines["escena-claves"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 011 (presentación v3, 4-nov-2026) · LA MUESTRA DE LA INFLACIÓN, parte 2 de 3 (un solo dibujo en tres escenas: la hucha con 1.000 €,
+           el carro con etiquetas de precio y la fila CARRO con seis cosas). Sello EJEMPLO fijo: es una cuenta, no un dato.
+           Fila 9: la cuenta 1.000 € ÷ 1,03 ≈ 971 € y el carro pierde dos cosas. Dentro de x 65-1005 e y 320-1020. */
+        #m2-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #m2-win { left: 70px; top: 318px; width: 940px; height: 700px; }
+        #m2-cuerpo { height: 600px; }
+        .m2-lab { position: absolute; top: 8px; font: 700 26px "Pixel", monospace; color: var(--gris-sombra); white-space: nowrap; }
+        #m2-hucha { position: absolute; left: 50px; top: 52px; }
+        #m2-carro { position: absolute; left: 500px; top: 52px; }
+        #m2-cifra { position: absolute; left: 24px; top: 190px; height: 70px; padding: 0 16px; display: flex; align-items: center; background: var(--papel); border: 5px solid var(--tinta);
+          box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.3); font: 700 54px "Plex", monospace; white-space: nowrap; }
+        .m2-tag { position: absolute; display: flex; align-items: flex-end; gap: 4px; }
+        #m2-sello { left: 262px; top: 118px; font-size: 32px; transform: rotate(-10deg); }
+        #m2-mid { position: absolute; left: 0; width: 874px; top: 276px; height: 96px; display: flex; align-items: center; justify-content: center; gap: 24px; font: 700 58px "Plex", monospace; white-space: nowrap; }
+        #m2-mid .rojo { color: var(--apoyo2); }
+        #m2-tira { position: absolute; left: 14px; top: 388px; width: 862px; height: 190px; background: var(--crema); border: 5px solid var(--tinta); box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.3); }
+        #m2-tira .ic { position: absolute; left: 14px; top: 20px; }
+        #m2-tira .tx { position: absolute; left: 10px; top: 124px; font: 700 20px "Pixel", monospace; }
+        .m2-slot { position: absolute; top: 20px; width: 112px; height: 140px; box-sizing: border-box; overflow: hidden; border: 5px dashed var(--gris-osc); display: flex; align-items: center; justify-content: center; background: var(--papel); }
+        .m2-slot.vacio { border-color: var(--apoyo2); }
+        #m2-lomismo { left: 316px; top: 200px; }
+        #m2-menos { left: 500px; top: 374px; font-size: 30px; }
+      </style>
+      <div id="root" data-composition-id="escena-muestra-2" data-width="1080" data-height="1920">
+        <div id="m2-capa">
+          <div class="w95" id="m2-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Ejemplo.exe<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="m2-cuerpo">
+              <div class="m2-lab" style="left:40px">TU DINERO</div>
+              <div class="m2-lab" style="left:520px">PRECIOS</div>
+              <span id="m2-hucha" data-art="hucha" data-px="3"></span>
+              <div id="m2-cifra">1.000 €</div>
+              <span id="m2-carro" data-art="carro" data-px="3"></span>
+              <div class="m2-tag" id="m2-t1" style="left:680px;top:66px"><span data-art="etiqueta" data-px="3"></span><span class="m{n}-f" data-layout-allow-overflow data-art="flecha" data-px="3"></span></div>
+              <div class="m2-tag" id="m2-t2" style="left:690px;top:140px"><span data-art="etiqueta" data-px="3"></span><span class="m{n}-f" data-layout-allow-overflow data-art="flecha" data-px="3"></span></div>
+              <div class="m2-tag" id="m2-t3" style="left:640px;top:200px;display:none"><span data-art="etiqueta" data-px="2"></span><span class="m{n}-f" data-layout-allow-overflow data-art="flecha" data-px="2"></span></div>
+              <div class="pildora alarma" id="m2-sello">EJEMPLO</div>
+              <div id="m2-mid"><span id="m2-cuenta">1.000 € ÷ 1,03</span><span class="rojo" id="m2-res">≈ 971 €</span></div>
+              <div id="m2-tira">
+                <span class="ic" data-pix="carro" data-px="5"></span><div class="tx">CARRO</div>
+                <div class="m2-slot" style="left:120px"><span data-art="pan" data-px="4"></span></div>
+                <div class="m2-slot" style="left:242px"><span data-art="cafe" data-px="4"></span></div>
+                <div class="m2-slot" style="left:364px"><span data-art="bombilla" data-px="4"></span></div>
+                <div class="m2-slot" style="left:486px"><span data-art="camiseta" data-px="4"></span></div>
+                <div class="m2-slot" id="m2-s5" style="left:608px"><span id="m2-i5" data-art="bolsa" data-px="4"></span></div>
+                <div class="m2-slot" id="m2-s6" style="left:730px"><span id="m2-i6" data-art="lata" data-px="4"></span></div>
+              </div>
+              <div class="pildora clara" id="m2-lomismo">= LO MISMO</div>
+              <div class="pildora alarma" id="m2-menos">PARA MENOS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-muestra-2");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("m2-capa"));
+          document.querySelectorAll(".m2-slot svg").forEach((v) => { const w = +v.getAttribute("width"), h = +v.getAttribute("height"), k = Math.min(90 / w, 116 / h); v.setAttribute("width", Math.round(w * k)); v.setAttribute("height", Math.round(h * k)); });
+          const A = ANIM95(tl);
+          const T = (w, f) => E.ancla(w, f);
+          const subirTags = (t, d) => {
+            document.querySelectorAll(".m2-f").forEach((f, i) => tl.fromTo(f, { y: 18 }, { y: -30, duration: d, ease: "steps(4)", immediateRender: false }, t + i * 0.05));
+            ["#m2-t1", "#m2-t2", "#m2-t3"].forEach((id, i) => tl.fromTo(id, { y: 0 }, { y: -22, duration: d, ease: "steps(4)", immediateRender: false }, t + i * 0.05));
+          };
+          gsap.set(["#m2-res"], { opacity: 0 });
+          document.querySelectorAll(".m2-f").forEach((f) => gsap.set(f, { y: -30 }));
+          ["#m2-t1", "#m2-t2", "#m2-t3"].forEach((id) => gsap.set(id, { y: -22 }));
+          gsap.set(["#m2-lomismo", "#m2-menos"], { opacity: 0 });
+          // «En un año, tus mil euros…»: la cuenta se teclea
+          const tcu = Math.max(0.15, T("mil", 0.25) - 0.15);
+          const fin = A.escribe($("m2-cuenta"), tcu, 20);
+          tl.fromTo("#m2-hucha", { y: 0 }, { y: -12, duration: 0.12, yoyo: true, repeat: 1, ease: "steps(2)" }, tcu);
+          // «unos novecientos setenta»: sale el resultado y el carro pierde dos cosas
+          const tr = Math.max(fin + 0.15, T("novecientos", 0.6) - 0.1);
+          A.salta($("m2-res"), tr, 0);
+          const td = Math.max(tr + 0.3, T("setenta", 0.8) - 0.05);
+          ["m2-i5", "m2-i6"].forEach((id, i) => {
+            tl.to("#" + id, { y: 120, rotation: i ? 40 : -35, opacity: 0, duration: 0.45, ease: "power2.in" }, td + i * 0.12);
+          });
+          tl.set("#m2-s5", { borderColor: "var(--apoyo2)" }, td + 0.4); tl.set("#m2-s6", { borderColor: "var(--apoyo2)" }, td + 0.52);
+          A.tiembla($("m2-tira"), td + 0.5);
+          window.__timelines["escena-muestra-2"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

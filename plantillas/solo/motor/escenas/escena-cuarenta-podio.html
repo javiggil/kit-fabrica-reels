@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 009 v4 (4-nov-2026) · EL SÍGUENOS, SIN VOZ. La gráfica de precios sigue en la esquina.
+           1.ª vez ({{PJ_B}}: «Lleva cuarenta años diciéndolo. Aunque, por si algún martes acierta, síguenos y te enteras aquí
+           antes que en el súper»): se apilan rápido hojas de calendario, MARTES · GRAN CRISIS tachado, y un contador que llega
+           a 40 AÑOS; luego el perfil con el botón SEGUIR enorme, el ratón lo pulsa y pasa a SIGUIENDO; arriba, el podio del
+           chiste: 1.º AQUÍ (el aviso del móvil de {{pj_b}}) y 2.º EL SÚPER (el ticket).
+           2.ª vez (los piques del final): el perfil con SIGUIENDO, quieto, y la gráfica en la esquina. */
+        #cp-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        .cp-hoja { width: 330px; height: 190px; }
+        .cp-hoja .w95-tit { height: 52px; font-size: 30px; }
+        .cp-hoja .w95-cuerpo { height: 108px; }
+        .cp-hoja .cp-t { position: absolute; left: 18px; top: 26px; font: 700 34px "Pixel", monospace; color: var(--tinta); white-space: nowrap; }
+        .cp-hoja .cp-r { position: absolute; left: 10px; top: 46px; width: 290px; height: 10px; background: var(--apoyo2); transform-origin: 0 50%; }
+        #cp-cont { left: 140px; top: 690px; font: 700 52px "Pixel", monospace; z-index: 8; }
+        #cp-cont span { white-space: nowrap; }
+        /* el podio del chiste */
+        #cp-p1 { left: 50px; top: 360px; font: 700 34px "Plex", monospace; background: var(--verde); color: var(--tinta); border: 4px solid var(--tinta); }
+        #cp-av { left: 280px; top: 336px; width: 280px; height: 150px; }
+        #cp-av .w95-tit { height: 50px; font-size: 28px; gap: 10px; }
+        #cp-av .w95-cuerpo { height: 70px; }
+        #cp-avt { position: absolute; left: 14px; top: 8px; font: 700 34px "Plex", monospace; white-space: nowrap; }
+        #cp-p2 { left: 50px; top: 530px; font: 700 34px "Plex", monospace; }
+        #cp-tk { position: absolute; left: 330px; top: 498px; }
+        #cp-tkl { left: 412px; top: 540px; font: 700 26px "Plex", monospace; padding: 4px 12px 6px; }
+        /* el perfil */
+        #cp-per { left: 50px; top: 650px; width: 910px; height: 340px; }
+        #cp-pc { height: 248px; }
+        #cp-cara { position: absolute; left: 24px; top: 22px; }
+        #cp-nom { position: absolute; left: 260px; top: 8px; font: 700 64px "Plex", monospace; white-space: nowrap; }
+        #cp-boton { position: absolute; left: 260px; top: 104px; width: 500px; height: 116px; display: flex; align-items: center; justify-content: center;
+          background: var(--acento); color: var(--papel); font: 700 56px "Plex", monospace; border: 5px solid var(--tinta); box-shadow: 0 10px 0 var(--tinta); }
+        #cp-verde { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--verde-osc); opacity: 0; }
+        #cp-boton span { position: absolute; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+        #cp-cur { left: 0; top: 0; opacity: 0; }
+        #cp-conf { position: absolute; left: 0; top: 0; }
+        .cp-p { position: absolute; width: 20px; height: 20px; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-cuarenta-podio" data-width="1080" data-height="1920">
+        <div id="cp-capa">
+          <div id="cp-mini"></div>
+          <div id="cp-hojas"></div>
+          <div class="pildora alarma" id="cp-cont"></div>
+          <div class="pildora" id="cp-p1">1.º AQUÍ</div>
+          <div class="w95" id="cp-av">
+            <div class="w95-tit"><span data-pix="pjB" data-px="2"></span>{{pj_b}} · ahora</div>
+            <div class="w95-cuerpo"><div id="cp-avt">¡LA CRISIS!</div></div>
+          </div>
+          <div class="pildora clara" id="cp-p2">2.º EL SÚPER</div>
+          <span id="cp-tk" data-art="ticket" data-px="2"></span>
+          <div class="pildora clara" id="cp-tkl">SÚPER</div>
+          <div class="w95" id="cp-per">
+            <div class="w95-tit"><span data-pix="pjB" data-px="3"></span>Perfil: {{pj_b}}<span class="w95-btns"><i>_</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cp-pc">
+              <span id="cp-cara" data-art="pjBCara" data-px="5"></span>
+              <div id="cp-nom">@{{INSTAGRAM}}</div>
+              <div id="cp-boton"><b id="cp-verde"></b><span id="cp-seguir">SEGUIR</span><span id="cp-siguiendo" style="opacity:0"><i data-art="tick" data-px="3"></i>SIGUIENDO</span></div>
+            </div>
+          </div>
+          <div id="cp-conf"></div>
+          <div class="cursor95" id="cp-cur" data-pix="cursor" data-px="6"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-cuarenta-podio");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // ---- la gráfica de precios de la esquina (la misma que escena-paises en su estado final)
+          const mini = (function (capa) {
+            const V = {
+              us: [0, 1.7, 3.3, 6.1, 9.7, 11.5, 14.3, 16.6, 20.5, 24.5, 27.7, 32.9, 32.9, 36.6, 38.6, 42.8, 45.3, 47.5, 48.5, 49.4, 52.5, 55.8, 58.9, 62.6, 64.7],
+              eu: [0, 1.6, 2.5, 4.3, 7.0, 9.2, 11.8, 14.0, 16.7, 19.4, 21.7, 25.4, 27.5, 28.7, 31.5, 35.2, 38.2, 39.3, 39.1, 39.5, 41.0, 42.9, 45.0, 47.0, 46.6],
+              jp: [0, 1.8, 2.4, 1.2, 0.8, -0.3, -0.6, -1.0, -0.8, -1.2, -0.9, -0.3, 0.1, -1.6, -1.9, -2.1, -2.3, -0.7, 1.7, 1.9, 2.2, 3.2, 3.5, 4.4, 3.1],
+            };
+            const X = (k) => 150 + 16.5 * k, Y = (v) => 400 - 5 * v;
+            const C = { us: ["var(--apoyo2)", "chapaUS", "EE. UU.", "+65 %", "pildora alarma"], eu: ["var(--acento)", "chapaEU", "ZONA EURO", "+47 %", "pildora"], jp: ["var(--verde-osc)", "chapaJP", "JAPÓN", "+3 %", "pildora"] };
+            let s = '<svg width="880" height="500" viewBox="0 0 880 500" style="position:absolute;left:0;top:0"><path d="M140 440 H566" fill="none" stroke="var(--gris-osc)" stroke-width="6"/><path d="M150 400 H556" fill="none" stroke="var(--apoyo1)" stroke-width="4" stroke-dasharray="14 10"/>';
+            let h = "", ley = '<div style="position:absolute;left:18px;top:14px">';
+            Object.keys(C).forEach((p) => {
+              const [col, ch, nom, pc, cl] = C[p], u = V[p].length - 1;
+              s += '<polyline fill="none" stroke="' + col + '" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" points="' + V[p].map((v, k) => X(k).toFixed(1) + "," + Y(v).toFixed(1)).join(" ") + '"/>';
+              h += '<span data-art="' + ch + '" data-px="2" style="position:absolute;left:' + (X(u) + 10) + "px;top:" + Math.round(Y(V[p][u]) - 24) + 'px"></span>';
+              h += '<div class="' + cl + '" style="left:625px;top:' + Math.round(Y(V[p][u]) - 32) + 'px;font:700 40px Plex,monospace">' + pc + "</div>";
+              ley += '<div style="height:56px;display:flex;align-items:center;gap:10px;font:700 28px Plex,monospace;white-space:nowrap"><i style="display:block;width:36px;height:10px;background:' + col + '"></i><span data-art="' + ch + '" data-px="2"></span>' + nom + "</div>";
+            });
+            s += '<circle cx="150" cy="400" r="12" fill="var(--tinta)"/></svg>';
+            const w = document.createElement("div");
+            w.className = "w95"; w.setAttribute("data-layout-allow-overlap", "");
+            w.style.cssText = "left:50px;top:320px;width:910px;height:670px;transform-origin:0 0";
+            w.innerHTML = '<div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Precios desde 1996<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>' +
+              '<div class="w95-cuerpo" style="height:574px">' + s + ley + "</div>" + h +
+              '<div style="position:absolute;top:446px;left:90px;width:120px;text-align:center;font:700 30px Plex,monospace">1996</div>' +
+              '<div style="position:absolute;top:446px;left:486px;width:120px;text-align:center;font:700 30px Plex,monospace">2020</div>' +
+              '<div class="fuente95" style="white-space:normal;font-size:21px;line-height:1.25">Fuente: FRED (Reserva Federal de St. Louis), con datos de BLS, Eurostat y OCDE. Dic. 1996 – dic. 2020.</div></div>';
+            capa.appendChild(w);
+            return w;
+          })($("cp-mini"));
+          // hojas de calendario: MARTES · GRAN CRISIS, tachado
+          const NH = 10;
+          const hojas = [];
+          for (let i = 0; i < NH; i++) {
+            const w = document.createElement("div"); w.className = "w95 cp-hoja"; w.setAttribute("data-layout-allow-overlap", "");
+            w.style.left = 60 + i * 20 + "px"; w.style.top = 330 + i * 16 + "px";
+            w.setAttribute("data-layout-allow-occlusion", "");
+            w.innerHTML = '<div class="w95-tit alarma"><span data-pix="calendario" data-px="2"></span>Martes</div><div class="w95-cuerpo"><div class="cp-t">GRAN CRISIS</div><i class="cp-r"></i></div>';
+            w.querySelectorAll("div").forEach((d) => { d.setAttribute("data-layout-allow-overlap", ""); d.setAttribute("data-layout-allow-occlusion", ""); });
+            $("cp-hojas").appendChild(w); hojas.push(w);
+          }
+          // el contador: un número por año, uno encima de otro, y se enseña el que toca (la caja mide lo que «40 AÑOS»)
+          const cont = $("cp-cont"), anos = [];
+          cont.innerHTML = '<span style="visibility:hidden">40 AÑOS</span>';
+          for (let k = 1; k <= 40; k++) { const s = document.createElement("span"); s.textContent = k + (k === 1 ? " AÑO" : " AÑOS"); s.style.cssText = "position:absolute;left:18px;top:8px;opacity:0"; cont.appendChild(s); anos.push(s); }
+          // confeti pixel (posiciones fijas, sin azar)
+          const COLS = ["var(--carpeta)", "var(--apoyo2)", "var(--celeste)", "var(--verde)", "var(--rosa)", "var(--acento-2)"];
+          const conf = [];
+          for (let i = 0; i < 22; i++) {
+            const p = document.createElement("i"); p.className = "cp-p"; p.style.background = COLS[i % COLS.length];
+            p.style.left = "560px"; p.style.top = "880px"; $("cp-conf").appendChild(p);
+            const ang = (i / 22) * Math.PI * 2 + 0.3, r = 200 + ((i * 53) % 150);
+            conf.push([p, Math.cos(ang) * r, Math.sin(ang) * r * 0.6 - 100]);
+          }
+          PIXAR($("cp-capa"));
+          const A = ANIM95(tl);
+          gsap.set(mini, { scale: 0.42, x: 528, y: 0 });
+          const enSiguiendo = () => { gsap.set("#cp-seguir", { opacity: 0 }); gsap.set("#cp-siguiendo", { opacity: 1 }); gsap.set("#cp-verde", { opacity: 1 }); };
+
+          if (!E.tiene("cuarenta")) {
+            // los piques del final: el perfil con SIGUIENDO, quieto
+            gsap.set("#cp-hojas", { display: "none" });
+            // 009 QA (4-nov): el podio del chiste (1.º AQUÍ, 2.º EL SÚPER) se queda en los piques, para que se lea sin voz
+            gsap.set(["#cp-cont", "#cp-tkl"], { opacity: 0 });
+            enSiguiendo();
+            tl.fromTo("#cp-boton", { scale: 1 }, { keyframes: [{ scale: 1.06 }, { scale: 1 }], duration: 0.4, ease: "steps(3)" }, 0.2);
+            window.__timelines["escena-cuarenta-podio"] = tl;
+            return;
+          }
+          gsap.set(["#cp-p1", "#cp-av", "#cp-p2", "#cp-tk", "#cp-tkl", "#cp-per", "#cp-cont"], { opacity: 0 });
+          // «Lleva cuarenta años diciéndolo»: el martes se tacha y se apilan las hojas; el contador llega a 40 AÑOS
+          const t0 = 0.1, t1 = Math.max(t0 + 1.0, E.anclaFin("diciendolo", 0.3) - 0.1);
+          hojas.forEach((w, i) => {
+            const t = t0 + i * (t1 - t0) / NH;
+            A.abre(w, t, 0.08);
+            tl.fromTo(w.querySelector(".cp-r"), { scaleX: 0 }, { scaleX: 1, duration: 0.08, ease: "steps(3)" }, t + 0.06);
+          });
+          tl.set("#cp-cont", { opacity: 1 }, t0 + 0.2);
+          tl.set(anos[0], { opacity: 1 }, t0 + 0.2);
+          for (let k = 2; k <= 40; k++) {
+            const t = t0 + 0.2 + (k - 1) * (t1 - t0 - 0.2) / 39;
+            tl.set(anos[k - 2], { opacity: 0 }, t); tl.set(anos[k - 1], { opacity: 1 }, t);
+          }
+          A.tiembla($("cp-cont"), t1 + 0.05);
+          // «síguenos»: fuera las hojas; el perfil y el ratón pulsa SEGUIR
+          const ts = Math.max(t1 + 0.4, E.ancla("siguenos", 0.55) - 0.45);
+          hojas.slice().reverse().forEach((w, i) => A.minimiza(w, ts - 0.25 + i * 0.03, 0.16));
+          A.minimiza($("cp-cont"), ts - 0.1, 0.16);
+          A.abreDesde($("cp-per"), [300, 1880], ts, 0.2);
+          const tk = Math.max(ts + 0.6, E.anclaFin("siguenos", 0.6) - 0.05);
+          tl.set("#cp-cur", { x: 980, y: 1200, opacity: 1 }, ts + 0.2);
+          A.cursor($("cp-cur"), 600, 905, ts + 0.22, Math.max(0.2, tk - ts - 0.3));
+          A.clic($("cp-cur"), tk);
+          tl.to("#cp-boton", { y: 8, boxShadow: "0 2px 0 var(--tinta)", duration: 0.07, yoyo: true, repeat: 1 }, tk);
+          tl.set("#cp-seguir", { opacity: 0 }, tk + 0.1);
+          tl.set("#cp-siguiendo", { opacity: 1 }, tk + 0.1);
+          tl.set("#cp-verde", { opacity: 1 }, tk + 0.1);
+          conf.forEach(([p, dx, dy], i) => {
+            tl.set(p, { opacity: 1 }, tk + 0.1);
+            tl.fromTo(p, { x: 0, y: 0, rotation: 0 }, { x: dx, y: dy, rotation: 180 + i * 20, duration: 0.45, ease: "power3.out", immediateRender: false }, tk + 0.1);
+            tl.to(p, { y: dy + 600, opacity: 0, duration: 1.0, ease: "power2.in" }, tk + 0.55);
+          });
+          tl.to("#cp-cur", { x: 1000, y: 1200, duration: 0.3 }, tk + 0.3); tl.set("#cp-cur", { opacity: 0 }, tk + 0.6);
+          // «te enteras aquí»: 1.º el aviso de {{pj_b}}; «antes que en el súper»: 2.º el ticket
+          // 009 QA (4-nov): 1.º AQUÍ ya con «te enteras» y 2.º EL SÚPER con «antes que en el súper», para que se lean
+          const ta = Math.max(tk + 0.15, E.ancla("enteras", 0.72) - 0.05);
+          A.abre($("cp-av"), ta); A.salta($("cp-p1"), ta + 0.1, -3);
+          tl.to("#cp-av", { keyframes: [{ rotation: -3 }, { rotation: 3 }, { rotation: -2 }, { rotation: 0 }], duration: 0.3, ease: "none" }, ta + 0.2);
+          const tsu = Math.max(ta + 0.45, E.ancla("antes", 0.82) - 0.05);
+          A.salta($("cp-tk"), tsu, 4); A.salta($("cp-p2"), tsu + 0.08, 2);
+          window.__timelines["escena-cuarenta-podio"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

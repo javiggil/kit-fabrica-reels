@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 006 v4.1 (4-nov-2026), el pique del final, en una fila y de {{PJ_B}} (la última frase es suya):
+             1) {{PJ_B}}: «En lo del oro, por una vez tienes razón»: vuelve a asomar la cámara del oro con un ✓ verde y la
+                pegatina TIENE RAZÓN; al lado, la burbuja, apagada y sin ✓;
+             2) (si alguna vez hay segunda fila) la burbuja se cierra y asoma la ventana 4, la gráfica que sube, con su ✓
+                verde y TÚ TAMBIÉN */
+        #ro-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        .ro-w { top: 400px; width: 440px; height: 420px; }
+        .ro-w .w95-tit { font-size: 28px; height: 54px; }
+        .ro-w .w95-cuerpo { height: 330px; }
+        #ro-oro { left: 50px; } #ro-bur { left: 520px; } #ro-cre { left: 520px; }
+        #ro-oro .w95-cuerpo { background: var(--gris-sombra); }
+        #ro-bur .w95-cuerpo { background: var(--celeste); }
+        .ro-a { position: absolute; }
+        #ro-ban { left: 20px; top: 16px; }
+        .ro-lin { position: absolute; }
+        #ro-bola { left: 104px; top: 70px; }
+        #ro-burb { position: absolute; left: 70px; top: 30px; width: 280px; height: 280px; }
+        #ro-graf { position: absolute; left: 20px; top: 20px; }
+        .ro-tick { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: var(--papel); border: 8px solid var(--verde-osc); display: flex; align-items: center; justify-content: center; z-index: 4; }
+        #ro-t1 { left: 330px; top: 360px; } #ro-t2 { left: 800px; top: 360px; }
+        #ro-p1 { left: 90px; top: 850px; font-size: 40px; }
+        #ro-p2 { left: 560px; top: 850px; font-size: 40px; }
+      </style>
+      <div id="root" data-composition-id="escena-razon-oro" data-width="1080" data-height="1920">
+        <div id="ro-capa">
+          <div class="w95 ro-w" id="ro-oro">
+            <div class="w95-tit"><span data-pix="candado" data-px="3"></span>Oro</div>
+            <div class="w95-cuerpo"><span class="ro-a" id="ro-ban" data-art="banco" data-px="2"></span><div id="ro-lins"></div></div>
+          </div>
+          <div class="w95 ro-w" id="ro-bur">
+            <div class="w95-tit inactiva"><span data-pix="nube" data-px="3"></span>Burbuja</div>
+            <div class="w95-cuerpo">
+              <span class="ro-a" id="ro-bola" data-art="mundo" data-px="4.4"></span>
+              <svg id="ro-burb" viewBox="0 0 280 280">
+                <circle cx="140" cy="140" r="130" fill="var(--papel)" fill-opacity="0.22" stroke="var(--papel)" stroke-width="8" />
+                <path d="M62 72 A100 100 0 0 1 130 36" fill="none" stroke="var(--papel)" stroke-width="12" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+          <div class="w95 ro-w" id="ro-cre">
+            <div class="w95-tit"><b style="font:400 46px Terminal, monospace">4</b>Crecer</div>
+            <div class="w95-cuerpo">
+              <svg id="ro-graf" width="390" height="290" viewBox="0 0 390 290">
+                <path d="M8 4 V282 H384" fill="none" stroke="var(--gris-osc)" stroke-width="6" />
+                <polyline id="ro-linea" points="24,262 70,244 110,250 150,214 190,222 230,170 270,178 310,110 350,40" fill="none" stroke="var(--verde-osc)" stroke-width="14" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+          <div class="ro-tick" id="ro-t1"><span data-art="tick" data-px="3.2"></span></div>
+          <div class="ro-tick" id="ro-t2"><span data-art="tick" data-px="3.2"></span></div>
+          <div class="pildora oro" id="ro-p1">TIENE RAZÓN</div>
+          <div class="pildora oro" id="ro-p2">TÚ TAMBIÉN</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-razon-oro");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const n = E.n;
+          [[150, 250], [234, 250], [318, 250], [192, 206], [276, 206], [234, 162]].forEach(([x, y]) => {
+            const s = document.createElement("span"); s.className = "ro-lin"; s.setAttribute("data-art", "lingote"); s.setAttribute("data-px", "2");
+            s.style.left = x - 40 + "px"; s.style.top = y + "px"; s.setAttribute("data-layout-allow-overlap", ""); $("ro-lins").appendChild(s);
+          });
+          PIXAR($("ro-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#ro-cre", "#ro-t2", "#ro-p2"], { opacity: 0 });
+          if (n === 1) {
+            gsap.set(["#ro-t1", "#ro-p1"], { opacity: 0 });
+            A.abreDesde($("ro-oro"), [300, 1880], 0, 0.2);
+            A.abreDesde($("ro-bur"), [760, 1880], 0.12, 0.2);
+            tl.to("#ro-bur .w95-cuerpo", { opacity: 0.55, duration: 0.2 }, 0.5);
+            // «por una vez tienes razón»: ✓ verde sobre el oro
+            const tr = Math.max(0.6, E.ancla("razon", 0.75) - 0.15);
+            tl.fromTo("#ro-t1", { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.14, ease: "power4.in" }, tr);
+            A.salta($("ro-p1"), tr + 0.15, -3);
+          } else {
+            gsap.set("#ro-bur .w95-cuerpo", { opacity: 0.55 });
+            A.cierra($("ro-bur"), 0.05);
+            const tc = Math.max(0.2, E.ancla("crecer", 0.35) - 0.3);
+            A.abreDesde($("ro-cre"), [760, 1880], tc, 0.2);
+            const L = $("ro-linea"), largo = 700;
+            L.style.strokeDasharray = largo; L.style.strokeDashoffset = largo;
+            tl.to(L, { strokeDashoffset: 0, duration: 0.6, ease: "steps(10)" }, tc + 0.25);
+            const tk = Math.max(tc + 0.8, E.ancla("cueste", 0.7) - 0.2);
+            tl.fromTo("#ro-t2", { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.14, ease: "power4.in" }, tk);
+            A.salta($("ro-p2"), tk + 0.15, 3);
+          }
+          window.__timelines["escena-razon-oro"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

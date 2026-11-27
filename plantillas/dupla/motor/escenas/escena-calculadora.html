@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (receta v2): la ficha del NÚMERO 1 y la calculadora de Windows 98 que teclea sola
+           SUELDO NETO × 0,6; al pulsar = sale el sello MÁXIMO y, en lugar de las teclas, entran la casa, el súper y el
+           transporte (lo básico). Fila 2 ({{PJ_B}}, «¿de dónde sale ese cero coma seis?»): salta un interrogante sobre el 0,6 */
+        #ca-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ca-win { left: 50px; top: 330px; width: 910px; height: 660px; }
+        #ca-num { position: absolute; left: 22px; top: 22px; width: 150px; height: 150px; background: var(--acento); color: var(--papel); border: 6px solid var(--tinta); font: 700 116px "Pixel", monospace; line-height: 138px; text-align: center; box-shadow: 10px 10px 0 rgba(var(--tinta-rgb), 0.3); z-index: 5; opacity: 0; }
+        #ca-its { position: absolute; left: 22px; top: 330px; width: 850px; height: 250px; }
+        .ca-it { position: absolute; top: 20px; width: 260px; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 700 34px "Plex", monospace; white-space: nowrap; opacity: 0; }
+        .ca-it .ic { height: 120px; display: flex; align-items: flex-end; }
+        #ca-preg { position: absolute; left: 690px; top: 330px; font: 700 320px "Pixel", monospace; line-height: 1; color: var(--apoyo2); text-shadow: 10px 10px 0 rgba(var(--tinta-rgb), 0.35); opacity: 0; z-index: 6; }
+        #ca-disp { height: 200px; padding: 18px 26px; }
+        #ca-l1 { position: absolute; right: 26px; top: 14px; font: 700 60px "Plex", monospace; white-space: nowrap; }
+        #ca-l2 { position: absolute; right: 26px; top: 100px; font: 700 66px "Plex", monospace; white-space: nowrap; color: var(--tinta); opacity: 0; }
+        #ca-cap { position: absolute; left: 190px; top: 128px; font: 700 22px "Plex", monospace; white-space: nowrap; opacity: 0; }
+        #ca-teclas { position: absolute; left: 22px; top: 336px; width: 850px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 14px; }
+        #ca-teclas .w95-boton { height: 62px; padding: 0; font-size: 40px; }
+        #ca-teclas .op { color: var(--acento); }
+        #ca-sello { left: 555px; top: 612px; font-size: 64px; padding: 10px 26px 14px; border: 6px solid var(--tinta); opacity: 0; }
+        #ca-cur { position: absolute; left: 0; top: 0; z-index: 30; opacity: 0; }
+        #ca-msg { left: 190px; top: 440px; width: 700px; height: 300px; opacity: 0; }
+        #ca-msg .w95-gris { height: 210px; }
+        #ca-mico { position: absolute; left: 26px; top: 22px; }
+        #ca-mt { position: absolute; left: 180px; top: 34px; font: 700 50px "Plex", monospace; white-space: nowrap; }
+        #ca-ok { position: absolute; left: 230px; top: 112px; height: 74px; font-size: 36px; }
+      </style>
+      <div id="root" data-composition-id="escena-calculadora" data-width="1080" data-height="1920">
+        <div id="ca-capa">
+          <div class="w95" id="ca-win">
+            <div class="w95-tit"><span data-art="calc" data-px="1.4"></span>Calculadora<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-menu"><span>Edición</span><span>Ver</span><span>Ayuda</span></div>
+            <div class="w95-cuerpo" id="ca-disp">
+              <div id="ca-l1"><span id="ca-a">SUELDO NETO</span><span id="ca-x"> ×</span><span id="ca-0"> 0</span><span id="ca-c">,</span><span id="ca-6">6</span></div>
+              <div id="ca-num">1</div>
+              <div id="ca-cap">el máximo para lo básico</div>
+              <div id="ca-l2">= ??????</div>
+            </div>
+            <div id="ca-teclas"></div>
+            <div id="ca-its"></div>
+          </div>
+          <div class="pildora alarma" id="ca-sello" data-layout-allow-overlap data-layout-allow-occlusion>MÁXIMO</div>
+          <div id="ca-preg" data-layout-allow-overlap data-layout-allow-occlusion>?</div>
+          <span id="ca-cur" data-pix="cursor" data-px="6"></span>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-calculadora");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const TECLAS = ["7", "8", "9", "×", "C", "4", "5", "6", "−", "%", "1", "2", "3", "+", "√", "0", ",", "±", "÷", "="];
+          const tec = {};
+          TECLAS.forEach((k) => { const b = document.createElement("div"); b.className = "w95-boton" + ("×−+÷=√%±C".includes(k) ? " op" : ""); b.textContent = k; $("ca-teclas").appendChild(b); tec[k] = b; });
+          PIXAR($("ca-capa"));
+          const A = ANIM95(tl);
+          // centro de una tecla en el lienzo (rejilla fija: 5 columnas de 164,8 px + 14 de hueco, filas de 62 + 12)
+          const centro = (k) => { const i = TECLAS.indexOf(k); return [75 + (i % 5) * 172.8 + 79, 669 + Math.floor(i / 5) * 74 + 31]; };
+          const cur = $("ca-cur");
+          const clic = (k, t) => { const [x, y] = centro(k); A.cursor(cur, x - 10, y - 6, t - 0.22, 0.2); A.clic(cur, t); A.pulsa(tec[k], t); };
+
+          // «Número uno»: la ficha del 1 cae junto a la calculadora
+          tl.fromTo("#ca-num", { scale: 2, opacity: 0, rotation: -12 }, { scale: 1, opacity: 1, rotation: -4, duration: 0.18, ease: "power4.in", transformOrigin: "50% 50%", immediateRender: false }, Math.max(0.05, E.ancla("uno", 0.04) - 0.05));
+          // SUELDO NETO se teclea con la voz
+          ["ca-x", "ca-0", "ca-c", "ca-6"].forEach((id) => tl.set("#" + id, { opacity: 0 }, 0));
+          const ts = Math.max(0.15, E.ancla("sueldo", 0.15) - 0.05), tn = Math.max(ts + 0.3, E.anclaFin("neto", 0.3));
+          A.escribe($("ca-a"), ts, 11 / (tn - ts));
+          tl.set(cur, { x: 860, y: 900, opacity: 1 }, 0);
+          const tx = Math.max(tn + 0.2, E.ancla("multiplícalo", 0.35) + 0.1), t0 = Math.max(tx + 0.25, E.ancla("cero", 0.42));
+          const tc = Math.max(t0 + 0.22, E.ancla("coma", 0.46)), t6 = Math.max(tc + 0.22, E.ancla("seis", 0.5));
+          [["×", "ca-x", tx], ["0", "ca-0", t0], [",", "ca-c", tc], ["6", "ca-6", t6]].forEach(([k, id, t]) => { clic(k, t); tl.set("#" + id, { opacity: 1 }, t + 0.04); });
+          // «Es el máximo»: pulsa =, cae el sello MÁXIMO y se escribe para qué es
+          const te = Math.max(t6 + 0.25, E.ancla("máximo", 0.58) - 0.25);
+          clic("=", te); tl.set("#ca-l2", { opacity: 1 }, te + 0.05);
+          const th = Math.max(te + 0.2, E.ancla("máximo", 0.6));
+          tl.fromTo("#ca-sello", { scale: 2.6, opacity: 0, rotation: -14 }, { scale: 1, opacity: 1, rotation: -6, duration: 0.18, ease: "power4.in", transformOrigin: "50% 50%", immediateRender: false }, th);
+          A.tiembla($("ca-win"), th + 0.18);
+          A.escribe($("ca-cap"), th + 0.1, 40); tl.set("#ca-cap", { opacity: 1 }, th + 0.1);
+          tl.to(cur, { x: 980, y: 1100, duration: 0.3, ease: "power2.in" }, th + 0.1); tl.set(cur, { opacity: 0 }, th + 0.4);
+          // «la casa, el supermercado y el transporte»: se van las teclas y entran las tres cosas
+          const tk = Math.max(th + 0.3, E.ancla("casa", 0.75) - 0.25);
+          tl.to("#ca-teclas", { opacity: 0, duration: 0.12, ease: "steps(3)" }, tk);
+          const ITS = [["casa", "Casa", "casa"], ["carro", "Súper", "supermercado"], ["bus", "Transporte", "transporte"]];
+          ITS.forEach(([n, txt, pal], c) => {
+            const d = document.createElement("div"); d.className = "ca-it"; d.style.left = 15 + c * 285 + "px";
+            d.innerHTML = '<span class="ic">' + PIXART(n, 2.8) + "</span><span>" + txt + "</span>"; $("ca-its").appendChild(d);
+            const t = Math.max(tk + 0.1 + c * 0.2, E.ancla(pal, 0.78 + c * 0.06) - 0.05);
+            tl.fromTo(d, { y: 160, scale: 0.4, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.6)", immediateRender: false }, t);
+          });
+
+          // fila 2 ({{PJ_B}}): «¿y de dónde sale ese cero coma seis?» → un interrogante enorme sobre el 0,6
+          if (E.filas.length > 1) {
+            const tq = Math.max(E.filas[1].ls + 0.1, E.ancla("sale", 0.8) - 0.1);
+            tl.fromTo("#ca-preg", { scale: 0.3, opacity: 0, rotation: -20 }, { scale: 1, opacity: 1, rotation: 8, duration: 0.22, ease: "back.out(2.5)", transformOrigin: "50% 80%", immediateRender: false }, tq);
+            tl.to("#ca-6", { color: "var(--apoyo2)", duration: 0.01 }, tq); tl.to("#ca-0", { color: "var(--apoyo2)", duration: 0.01 }, tq); tl.to("#ca-c", { color: "var(--apoyo2)", duration: 0.01 }, tq);
+            tl.to("#ca-preg", { rotation: -6, duration: 0.18, yoyo: true, repeat: 5, ease: "sine.inOut" }, tq + 0.25);
+          }
+          window.__timelines["escena-calculadora"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (006, 3-nov-2026): dos barras. La de la deuda (365 BILLONES $) ya está alta; «en un año
+           produce unos ciento dieciocho billones»: al lado sube otra mucho más baja (118 BILLONES $, a escala), y una llave
+           marca que la de la deuda es unas tres veces más alta (≈ 3 ×). Fuente abajo: FMI, PIB mundial de 2025, e IIF.
+           Fila siguiente («no puede devolver esa deuda, ni pagar los intereses»): salta encima una ventana de error, NO SE
+           PUEDE PAGAR, con su botón Aceptar */
+        #ba-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ba-win { left: 50px; top: 340px; width: 910px; height: 640px; }
+        #ba-cuerpo { height: 544px; }
+        #ba-base { position: absolute; left: 40px; right: 40px; top: 400px; height: 6px; background: var(--tinta); }
+        .ba-bar { position: absolute; bottom: 144px; width: 190px; border: 5px solid var(--tinta); border-bottom: none; transform-origin: 50% 100%; }
+        #ba-b1 { left: 90px; width: 250px; height: 340px; background: var(--apoyo2); }   /* 006 v4.1: más ancha, que quepa «BILLONES $» */
+        #ba-b2 { left: 380px; height: 110px; background: var(--verde-osc); }
+        .ba-v { position: absolute; width: 270px; text-align: center; font: 700 36px "Plex", monospace; line-height: 1.1; white-space: nowrap; }
+        #ba-v1 { left: 80px; top: 76px; color: var(--papel); font-size: 34px; }
+        #ba-v2 { left: 340px; top: 196px; }
+        .ba-e { position: absolute; top: 410px; width: 270px; text-align: center; font: 700 34px "Pixel", monospace; line-height: 1.05; }
+        #ba-e1 { left: 80px; } #ba-e2 { left: 340px; }
+        #ba-llave { position: absolute; left: 600px; top: 60px; width: 60px; height: 340px; }
+        #ba-x3 { left: 672px; top: 186px; font: 700 56px "Plex", monospace; }
+        #ba-err { left: 330px; top: 600px; width: 600px; height: 290px; }   /* 006 v4.1: más pequeña, que se vean el 365 y la fuente */
+        #ba-err .w95-gris { height: 204px; }
+        #ba-err-ico { position: absolute; left: 30px; top: 30px; }
+        #ba-err-t { position: absolute; left: 180px; top: 22px; font: 700 42px "Pixel", monospace; line-height: 1.15; color: var(--tinta); }
+        #ba-ok { position: absolute; left: 190px; top: 128px; width: 220px; }
+      </style>
+      <div id="root" data-composition-id="escena-barras" data-width="1080" data-height="1920">
+        <div id="ba-capa"><div class="baja95" id="ba-baja">
+          <div class="w95" id="ba-win">
+            <div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Deuda y producción<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="ba-cuerpo">
+              <div class="ba-bar" id="ba-b1"></div>
+              <div class="ba-bar" id="ba-b2"></div>
+              <div id="ba-base"></div>
+              <div class="ba-v" id="ba-v1" data-layout-allow-overlap>365<br>BILLONES $</div>
+              <div class="ba-v" id="ba-v2" data-layout-allow-overlap>118<br>BILLONES $</div>
+              <div class="ba-e" id="ba-e1">EL MUNDO<br>DEBE</div>
+              <div class="ba-e" id="ba-e2">PRODUCE<br>EN UN AÑO</div>
+              <svg id="ba-llave" viewBox="0 0 60 340"><path d="M6 4 H30 V336 H6 M30 170 H56" fill="none" stroke="var(--tinta)" stroke-width="8" /></svg>
+              <div class="pildora" id="ba-x3">≈ 3 ×</div>
+              <div class="fuente95">Fuente: FMI, PIB mundial de 2025 · IIF, junio de 2026</div>
+            </div>
+          </div>
+          <div class="w95" id="ba-err" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="w95-tit alarma"><span data-pix="error" data-px="3"></span>Error<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris">
+              <span id="ba-err-ico" data-art="error" data-px="4"></span>
+              <div id="ba-err-t" data-layout-allow-overlap>NO SE PUEDE<br>PAGAR</div>
+              <div class="w95-boton foco" id="ba-ok">Aceptar</div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-barras");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("ba-capa"));
+          const T = TIRA($("ba-capa"), "ba");
+          const A = ANIM95(tl);
+          T.gira(tl, 0, E.dur);
+          gsap.set(["#ba-v2", "#ba-e2", "#ba-llave", "#ba-x3", "#ba-err"], { opacity: 0 });
+
+          // la barra de la deuda ya está (viene de la escena anterior)
+          A.abre($("ba-win"), 0, 0.12);
+          // «produce unos ciento dieciocho billones»: sube la barra de lo que se produce en un año
+          const tp = Math.max(0.15, E.ancla("produce", 0.15) - 0.1);
+          A.sale($("ba-e2"), tp);
+          const tb = Math.max(tp + 0.2, E.ancla("ciento", 0.3) - 0.1);
+          tl.fromTo("#ba-b2", { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "steps(8)" }, tb);
+          A.sale($("ba-v2"), tb + 0.5);
+          // la de la deuda es unas tres veces más alta
+          const tx = Math.max(tb + 0.7, E.ancla("billones", 0.6));
+          tl.fromTo("#ba-llave", { opacity: 0, scaleY: 0.2 }, { opacity: 1, scaleY: 1, duration: 0.2, ease: "steps(4)", transformOrigin: "50% 50%" }, tx);
+          A.salta($("ba-x3"), tx + 0.15, -4);
+          // fila siguiente: «Así que no puede devolver esa deuda, ni pagar los intereses»: ventana de error
+          if (E.filas.length > 1) {
+            const f2 = E.filas[1];
+            const te = Math.max(f2.ls + 0.05, E.ancla("devolver", (f2.vs + 0.5) / E.dur) - 0.2);
+            // 006: la llave y el «≈ 3 ×» se van al saltar el error (el «×» asomaba por su derecha como un botón suelto)
+            // (y las etiquetas de abajo, que quedan debajo del error)
+            tl.to(["#ba-x3", "#ba-llave", "#ba-e1", "#ba-e2"], { opacity: 0, duration: 0.1, ease: "steps(2)" }, te);
+            A.abre($("ba-err"), te, 0.16);
+            A.tiembla($("ba-err"), Math.max(te + 0.4, E.ancla("intereses", (f2.vs + 1.6) / E.dur) - 0.05));
+          }
+          window.__timelines["escena-barras"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

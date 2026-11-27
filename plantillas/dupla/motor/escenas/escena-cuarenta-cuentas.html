@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (008, guion 05 v4, el síguenos): «Lleva cuarenta años diciéndolo. Aunque, por si un martes
+           acierta, síguenos y que te pille con las cuentas hechas.»
+           Se entiende sin voz: un calendario de martes (40 casillas M) que se tachan en rojo uno tras otro mientras el contador
+           AÑOS DICIÉNDOLO sube hasta 40 («cuarenta… diciéndolo»); con «acierta» sale una casilla nueva con un interrogante;
+           debajo, la ventana CUENTAS DEL MES pequeña y un botón SEGUIR que el ratón pulsa con «síguenos» y pasa a SIGUIENDO;
+           con «hechas» cae el sello verde HECHAS sobre las cuentas. */
+        #cc-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #cc-win { left: 40px; top: 330px; width: 920px; height: 440px; }
+        #cc-c { height: 344px; }
+        .cc-m { position: absolute; width: 78px; height: 56px; border: 4px solid var(--gris-claro); background: var(--papel); display: flex; align-items: center; justify-content: center; font: 700 30px "Plex", monospace; color: var(--gris-osc); }
+        .cc-m i { position: absolute; left: 50%; top: 50%; width: 74px; height: 9px; margin: -4px 0 0 -37px; background: var(--apoyo2); }
+        #cc-est { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 18px; border-top: 3px solid var(--gris-osc); color: var(--tinta); font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #cc-n { font: 700 46px "Plex", monospace; color: var(--apoyo2); min-width: 64px; text-align: right; }
+        #cc-preg { left: 820px; top: 560px; font: 400 96px "Terminal", monospace; line-height: 0.8; padding: 6px 22px 16px; opacity: 0; z-index: 6; }
+        #cc-cue { left: 40px; top: 790px; width: 520px; height: 220px; opacity: 0; }
+        #cc-cc { height: 124px; }
+        .cc-l { position: absolute; left: 16px; right: 16px; font: 700 22px "Plex", monospace; font-style: normal; line-height: 26px; color: var(--tinta); white-space: nowrap; }   /* 19-nov: las partidas, no rayas grises */
+        #cc-sello { left: 120px; top: 880px; font: 700 54px "Pixel", monospace; background: var(--verde-osc); color: var(--papel); border: 5px solid var(--tinta); transform: rotate(-8deg); opacity: 0; z-index: 8; }
+        #cc-seg { position: absolute; left: 600px; top: 850px; width: 360px; height: 100px; opacity: 0; font-size: 40px; }
+        #cc-seg .b { color: var(--verde-osc); display: none; }
+        #cc-cur { left: 900px; top: 1000px; opacity: 0; z-index: 30; }
+      </style>
+      <div id="root" data-composition-id="escena-cuarenta-cuentas" data-width="1080" data-height="1920">
+        <div id="cc-capa">
+          <div class="w95" id="cc-win">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>Martes de crisis<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cc-c">
+              <div id="cc-grid"></div>
+              <div class="fuente95" id="cc-est"><span data-pix="pjX" data-px="3"></span><span>AÑOS DICIÉNDOLO:</span><span id="cc-n"></span></div>
+            </div>
+          </div>
+          <div class="pildora oro" id="cc-preg" data-layout-allow-overlap>?</div>
+          <div class="w95" id="cc-cue">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>Cuentas del mes</div>
+            <div class="w95-cuerpo" id="cc-cc"><i class="cc-l" style="top: 10px">CASA, LUZ, AGUA Y GAS</i><i class="cc-l" style="top: 44px">SUPERMERCADO</i><i class="cc-l" style="top: 78px">TRANSPORTE</i></div>
+          </div>
+          <div class="pildora" id="cc-sello">HECHAS ✓</div>
+          <div class="w95-boton" id="cc-seg"><span class="a">+ SEGUIR</span><span class="b">SIGUIENDO ✓</span></div>
+          <div class="cursor95" id="cc-cur"><span data-pix="cursor" data-px="8"></span></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-cuarenta-cuentas");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // cuarenta martes: 4 filas de 10
+          const cel = [];
+          for (let k = 0; k < 40; k++) {
+            const d = document.createElement("div"); d.className = "cc-m";
+            d.style.left = 14 + (k % 10) * 88 + "px"; d.style.top = 14 + Math.floor(k / 10) * 64 + "px";
+            d.innerHTML = "M<i></i>"; $("cc-grid").appendChild(d); cel.push(d);
+          }
+          gsap.set("#cc-grid i", { rotation: -32, scaleX: 0, transformOrigin: "50% 50%" });
+          PIXAR($("cc-capa"));
+          const A = ANIM95(tl);
+
+          A.abreDesde($("cc-win"), [540, 1880], 0, 0.2);
+          // «Lleva cuarenta años diciéndolo»: los martes se tachan uno tras otro y el contador sube hasta 40
+          const t0 = 0.25, t1 = Math.max(t0 + 1.0, E.anclaFin("diciendolo", 0.35) - 0.05);
+          const paso = (t1 - t0) / 40;
+          // el contador: un número por casilla (con tl.set, para que se vea bien al saltar a cualquier instante)
+          const nums = [];
+          for (let k = 0; k <= 40; k++) { const sp = document.createElement("span"); sp.textContent = k; sp.style.display = k ? "none" : "inline"; $("cc-n").appendChild(sp); nums.push(sp); }
+          cel.forEach((d, k) => {
+            tl.to(d.querySelector("i"), { scaleX: 1, duration: Math.max(0.03, paso * 0.8), ease: "steps(2)" }, t0 + k * paso);
+            tl.set(nums[k], { display: "none" }, t0 + k * paso); tl.set(nums[k + 1], { display: "inline" }, t0 + k * paso);
+          });
+          tl.fromTo("#cc-n", { scale: 1.8 }, { scale: 1, duration: 0.2, ease: "back.out(2)", transformOrigin: "50% 50%", immediateRender: false }, t1);
+          // «por si un martes acierta»: un martes más, con un interrogante
+          const ta = Math.max(t1 + 0.2, E.ancla("acierta", 0.45) - 0.2);
+          A.salta($("cc-preg"), ta, 6);
+          // «síguenos»: las cuentas pequeñas, el botón SEGUIR y el ratón que lo pulsa
+          const ts = Math.max(ta + 0.4, E.ancla("siguenos", 0.62) - 0.05);
+          A.abreDesde($("cc-cue"), [540, 1880], Math.max(ta + 0.1, ts - 0.5), 0.16);
+          A.abre($("cc-seg"), Math.max(ta + 0.15, ts - 0.4), 0.14);
+          tl.set("#cc-cur", { opacity: 1 }, Math.max(ta + 0.15, ts - 0.4));
+          A.cursor($("cc-cur"), -150, -100, Math.max(ta + 0.15, ts - 0.4), 0.35);
+          A.clic($("cc-cur"), ts);
+          A.pulsa($("cc-seg"), ts);
+          tl.set("#cc-seg .a", { display: "none" }, ts + 0.1); tl.set("#cc-seg .b", { display: "inline" }, ts + 0.1);
+          // «que te pille con las cuentas hechas»: sello verde HECHAS
+          // v4.1 (008): con «pille» (la transcripción junta «cuentas hechas» y el sello caía al final y se veía 0,4 s)
+          const th = Math.max(ts + 0.4, E.tiene("pille") ? E.anclaFin("pille", 0.8) + 0.1 : E.ancla("hechas", 0.8) - 0.1);
+          tl.fromTo("#cc-sello", { scale: 2.4, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: -8, duration: 0.16, ease: "steps(4)", transformOrigin: "50% 50%", immediateRender: false }, th);
+          A.tiembla($("cc-cue"), th + 0.16);
+          tl.to("#cc-cur", { opacity: 0, duration: 0.01 }, th);
+          window.__timelines["escena-cuarenta-cuentas"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

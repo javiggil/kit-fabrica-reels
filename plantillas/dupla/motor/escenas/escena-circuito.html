@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 006 v4 (4-nov-2026): EL CIRCUITO, la pieza que se queda y crece . Una sola escena que sale cuatro veces seguidas (E.n) y en cada una se añade un
+           trozo, en el mismo sitio:
+             1) GOBIERNO + impresora → flecha GASTA → OBRAS (la carretera con su puente);
+             2) OBRAS → GENTE → flecha GUARDA → BANCO; con la fila de X, la lata de cereza delante del banco;
+             3) la lata se va; BANCO → flecha PRESTA → GOBIERNO con dinero, y de vuelta el BONO DEL ESTADO; a la derecha
+                nace la ventana Deuda.txt con el recibo DEUDA DEL GOBIERNO, corto;
+             4) el círculo cerrado: el billete da vueltas cada vez más deprisa, el contador VUELTA sube y el recibo se
+                alarga en cada vuelta; con {{PJ_B}}, el calendario 1971 → 2026 y +50 AÑOS; con X, 2026 − 1971 = 55 */
+        #cq-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #cq-win { left: 50px; top: 340px; width: 650px; height: 640px; }
+        #cq-cuerpo { height: 544px; }
+        #cq-flechas { position: absolute; left: 0; top: 0; }
+        .cq-a { position: absolute; }
+        .cq-et { position: absolute; z-index: 4; font: 700 28px "Pixel", monospace; background: var(--papel); border: 4px solid var(--tinta); padding: 2px 10px 4px; white-space: nowrap; box-shadow: 5px 5px 0 rgba(var(--tinta-rgb), 0.3); }
+        .cq-ac { position: absolute; font: 700 26px "Plex", monospace; color: var(--acento); white-space: nowrap; background: var(--papel); padding: 0 6px; }
+        #cq-gob { left: 14px; top: 14px; }
+        #cq-imp { left: 196px; top: 104px; }
+        #cq-pte { left: 450px; top: 50px; }
+        #cq-gen { position: absolute; left: 448px; top: 318px; display: flex; gap: 6px; }
+        #cq-ban { left: 22px; top: 318px; }
+        #cq-e-gob { left: 16px; top: 168px; }
+        #cq-e-obr { left: 470px; top: 146px; }
+        #cq-e-gen { left: 466px; top: 418px; }
+        #cq-e-ban { left: 34px; top: 456px; }
+        #cq-a1 { left: 250px; top: 26px; }
+        #cq-a3 { left: 252px; top: 412px; }
+        #cq-a4 { left: 112px; top: 236px; }
+        #cq-bis { position: absolute; left: 0; top: 0; }
+        .cq-b { position: absolute; left: 0; top: 0; }
+        #cq-lata { left: 640px; top: 380px; }
+        #cq-bono { position: absolute; left: 0; top: 0; width: 170px; height: 104px; background: var(--crema); border: 5px solid var(--tinta); box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.35);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 22px "Plex", monospace; line-height: 1.1; text-align: center; z-index: 3; }
+        #cq-bono b { font: 700 32px "Pixel", monospace; color: var(--acento); }
+        #cq-vuelta { left: 232px; top: 226px; font-size: 30px; background: var(--tinta); color: var(--papel); }
+        /* la ventana del recibo, a la derecha */
+        #cq-rec { left: 712px; top: 340px; width: 236px; height: 640px; }   /* 006 v4.1: hasta x 948 (margen de Instagram) */
+        #cq-rec .w95-tit { font-size: 28px; gap: 8px; }
+        #cq-rec-c { height: 544px; background: var(--apoyo1); }
+        #cq-papel { position: absolute; left: 10px; top: 14px; width: 196px; height: 120px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.3); overflow: hidden; }
+        #cq-papel h4 { padding: 8px 8px 4px; font: 700 24px "Pixel", monospace; line-height: 1.1; color: var(--apoyo2); }
+        #cq-lineas { position: absolute; left: 12px; right: 12px; top: 82px; height: 900px;
+          background: repeating-linear-gradient(180deg, var(--gris-claro) 0 12px, transparent 12px 30px); }
+        #cq-papel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(90deg, var(--tinta) 0 10px, transparent 10px 20px); }
+        /* el calendario (fila de {{PJ_B}}) */
+        #cq-cal { left: 236px; top: 548px; width: 340px; height: 300px; z-index: 8; }
+        #cq-cal .w95-tit { font-size: 28px; height: 52px; }
+        #cq-cal-c { height: 218px; }
+        #cq-hoja { position: absolute; left: 12px; top: 10px; width: 302px; height: 130px; border: 4px solid var(--tinta); background: var(--papel); overflow: hidden; }
+        #cq-hoja b { position: absolute; left: 0; right: 0; top: 0; height: 26px; background: var(--apoyo2); }
+        .cq-ano { position: absolute; left: 0; right: 0; top: 26px; text-align: center; font: 400 104px "Terminal", monospace; line-height: 1; }
+        #cq-resta { position: absolute; left: 14px; top: 154px; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #cq-p50 { left: 240px; top: 862px; font-size: 40px; z-index: 9; }
+        #cq-p50 i { position: absolute; left: -6px; right: -6px; top: 50%; height: 10px; background: var(--tinta); transform: scaleX(0); transform-origin: 0 50%; }
+        #cq-p55 { left: 240px; top: 852px; font-size: 52px; z-index: 9; }
+      </style>
+      <div id="root" data-composition-id="escena-circuito" data-width="1080" data-height="1920">
+        <div id="cq-capa">
+          <div class="w95" id="cq-win">
+            <div class="w95-tit"><span data-pix="edificio" data-px="3"></span>El circuito<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cq-cuerpo">
+              <svg id="cq-flechas" width="630" height="544" viewBox="0 0 630 544">
+                <defs><marker id="cq-punta" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--acento)" /></marker></defs>
+                <g fill="none" stroke="var(--acento)" stroke-width="12" stroke-dasharray="22 12" marker-end="url(#cq-punta)">
+                  <path id="cq-f1" d="M182 76 H420" />
+                  <path id="cq-f2" d="M528 192 V292" />
+                  <path id="cq-f3" d="M436 398 H196" />
+                  <path id="cq-f4" d="M92 310 V232" />
+                </g>
+              </svg>
+              <span class="cq-a" id="cq-gob" data-art="gobierno" data-px="2.6"></span>
+              <span class="cq-a" id="cq-imp" data-art="impresora" data-px="1.6"></span>
+              <span class="cq-a" id="cq-pte" data-art="puente" data-px="2.3"></span>
+              <div id="cq-gen"><span data-art="gente1" data-px="2"></span><span data-art="gente2" data-px="2"></span><span data-art="gente3" data-px="2"></span></div>
+              <span class="cq-a" id="cq-ban" data-art="banco" data-px="2.6"></span>
+              <div class="cq-et" id="cq-e-gob">GOBIERNO</div>
+              <div class="cq-et" id="cq-e-obr">OBRAS</div>
+              <div class="cq-et" id="cq-e-gen">GENTE</div>
+              <div class="cq-et" id="cq-e-ban">BANCO</div>
+              <div class="cq-ac" id="cq-a1">GASTA</div>
+              <div class="cq-ac" id="cq-a3">GUARDA</div>
+              <div class="cq-ac" id="cq-a4">PRESTA</div>
+              <div class="cq-et" id="cq-vuelta">VUELTA <span id="cq-nv">1</span></div>
+              <div id="cq-bis"></div>
+              <div id="cq-bono"><b>BONO</b>DEL ESTADO</div>
+              <span class="cq-a" id="cq-lata" data-art="lata" data-px="2.4"></span>
+            </div>
+          </div>
+          <div class="w95" id="cq-rec">
+            <div class="w95-tit alarma"><span data-pix="documento" data-px="3"></span>Deuda.txt</div>
+            <div class="w95-cuerpo" id="cq-rec-c">
+              <div id="cq-papel"><h4>DEUDA DEL<br>GOBIERNO</h4><div id="cq-lineas"></div></div>
+            </div>
+          </div>
+          <div class="w95" id="cq-cal">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>Calendario</div>
+            <div class="w95-cuerpo" id="cq-cal-c">
+              <div id="cq-hoja"><b></b><div class="cq-ano" id="cq-y1">1971</div><div class="cq-ano" id="cq-y2">2026</div></div>
+              <div id="cq-resta">2026 − 1971 = 55</div>
+            </div>
+          </div>
+          <div class="pildora alarma" id="cq-p50">+50 AÑOS<i></i></div>
+          <div class="pildora oro" id="cq-p55">55 AÑOS</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-circuito");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const n = E.n;
+          // billetes (cuatro) que viajan por el circuito
+          const bs = [0, 1, 2, 3].map(() => { const s = document.createElement("span"); s.className = "cq-b"; s.setAttribute("data-art", "billete"); s.setAttribute("data-px", "1.6"); s.setAttribute("data-layout-allow-overlap", ""); $("cq-bis").appendChild(s); return s; });
+          PIXAR($("cq-capa"));
+          const A = ANIM95(tl);
+          // palabra dentro de una fila concreta (k = 0, 1, 2) de esta escena; si no está, fracción de la fila
+          const en = (k, w, fr) => {
+            const f = E.filas[k]; if (!f) return fr * E.dur;
+            const q = w.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+            const p = E.palabras.find((x) => x.i >= f.i0 && x.i <= f.i1 && x.k === q);
+            return p ? p.ls : f.vs + fr * (f.ve - f.vs);
+          };
+          // el circuito en coordenadas del cuerpo: Gobierno arriba a la izquierda, obras arriba a la derecha, gente abajo
+          // a la derecha y banco abajo a la izquierda (el dinero va en el sentido de las agujas del reloj)
+          const P = { gob: [96, 86], obr: [526, 86], gen: [526, 372], ban: [96, 372] };
+          const flecha = (id, t, d) => { const p = $(id), L = p.getTotalLength(); tl.fromTo(p, { opacity: 1, strokeDasharray: L + " " + L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: d || 0.3, ease: "steps(6)", immediateRender: false }, t); tl.set(p, { strokeDasharray: "22 12" }, t + (d || 0.3)); };
+          const viaje = (desde, hasta, t, d, k) => bs.slice(0, k || 3).forEach((b, j) => {
+            tl.fromTo(b, { opacity: 1, x: desde[0] - 42, y: desde[1] - 22 }, { x: hasta[0] - 42, y: hasta[1] - 22, duration: d, ease: "power1.inOut", immediateRender: false }, t + j * 0.12);
+            tl.set(b, { opacity: 0 }, t + j * 0.12 + d);
+          });
+          const TODO = ["#cq-gob", "#cq-imp", "#cq-pte", "#cq-gen", "#cq-ban", "#cq-e-gob", "#cq-e-obr", "#cq-e-gen", "#cq-e-ban", "#cq-a1", "#cq-a3", "#cq-a4", "#cq-f1", "#cq-f2", "#cq-f3", "#cq-f4"];
+          gsap.set(bs.concat(TODO, ["#cq-vuelta", "#cq-bono", "#cq-lata", "#cq-rec", "#cq-cal", "#cq-p50", "#cq-p55", "#cq-y2"]), { opacity: 0 });
+          gsap.set("#cq-pte", { clipPath: "inset(0 100% 0 0)" });
+          // lo que ya estaba de las veces anteriores
+          const ya = [];
+          if (n >= 2) ya.push("#cq-gob", "#cq-imp", "#cq-pte", "#cq-e-gob", "#cq-e-obr", "#cq-a1", "#cq-f1");
+          if (n >= 3) ya.push("#cq-gen", "#cq-ban", "#cq-e-gen", "#cq-e-ban", "#cq-a3", "#cq-f2", "#cq-f3");
+          if (n >= 4) ya.push("#cq-a4", "#cq-f4", "#cq-rec");
+          gsap.set(ya, { opacity: 1 });
+          if (n >= 2) gsap.set("#cq-pte", { clipPath: "inset(0 0% 0 0)" });
+          gsap.set("#cq-win", { x: n >= 4 ? 0 : 130 });
+          if (n === 1) A.abre($("cq-win"), 0, 0.12); else A.sale($("cq-win"), 0);
+
+          if (n === 1) {
+            // «Así pudo imprimir más dinero»: aparece el GOBIERNO y la impresora le saca billetes
+            A.salta($("cq-gob"), 0.1, 0); A.salta($("cq-e-gob"), 0.2, -2);
+            const ti = Math.max(0.3, en(0, "imprimir", 0.2) - 0.15);
+            A.salta($("cq-imp"), ti, 0);
+            bs.slice(0, 3).forEach((b, j) => { A.tiembla($("cq-imp"), ti + 0.2 + j * 0.14); tl.fromTo(b, { opacity: 0, x: 200, y: 120 }, { opacity: 1, x: 200 + j * 16, y: 180 + j * 10, duration: 0.12, ease: "steps(3)" }, ti + 0.2 + j * 0.14); });
+            // «y lo gastó en carreteras y puentes»: flecha GASTA y los billetes van a las obras, que se dibujan
+            const tg = Math.max(ti + 0.7, en(0, "gasto", 0.55) - 0.1);
+            flecha("cq-f1", tg, 0.3); A.salta($("cq-a1"), tg + 0.1, 0);
+            bs.slice(0, 3).forEach((b, j) => { tl.to(b, { x: P.obr[0] - 42, y: P.obr[1] - 22 + j * 8, duration: 0.4, ease: "power1.inOut" }, tg + 0.15 + j * 0.1); tl.set(b, { opacity: 0 }, tg + 0.55 + j * 0.1); });
+            const tc = Math.max(tg + 0.4, en(0, "carreteras", 0.7) - 0.1);
+            tl.set("#cq-pte", { opacity: 1 }, tc);
+            tl.to("#cq-pte", { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "steps(8)" }, tc);
+            A.salta($("cq-e-obr"), Math.max(tc + 0.3, en(0, "puentes", 0.9) - 0.05), 2);
+          } else if (n === 2) {
+            // «Ese dinero acabó en manos de la gente»: OBRAS → GENTE
+            const tm = Math.max(0.15, en(0, "manos", 0.3) - 0.3);
+            flecha("cq-f2", tm, 0.25);
+            viaje(P.obr, P.gen, tm + 0.1, 0.4);
+            const tg = Math.max(tm + 0.3, en(0, "gente", 0.45) - 0.15);
+            A.salta($("cq-gen"), tg, 0); A.salta($("cq-e-gen"), tg + 0.12, 2);
+            // «que lo guardó en el banco»: GENTE → flecha GUARDA → BANCO
+            const tb = Math.max(tg + 0.4, en(0, "guardo", 0.65) - 0.1);
+            flecha("cq-f3", tb, 0.3); A.salta($("cq-a3"), tb + 0.15, 0);
+            A.salta($("cq-ban"), Math.max(tb + 0.15, en(0, "banco", 0.9) - 0.25), 0);
+            viaje(P.gen, P.ban, tb + 0.1, 0.45);
+            A.salta($("cq-e-ban"), Math.max(tb + 0.4, en(0, "banco", 0.9)), -2);
+            A.tiembla($("cq-ban"), Math.max(tb + 0.7, en(0, "banco", 0.9) + 0.1));
+            // fila de X: «Menos tú, que te lo gastas en refrescos de cereza»: la lata entra rodando y se planta delante del banco
+            if (E.filas.length > 1) {
+              const t0 = Math.max(E.filas[1].ls + 0.05, en(1, "refrescos", 0.5) - 0.55);
+              tl.set("#cq-lata", { opacity: 1 }, t0);
+              tl.fromTo("#cq-lata", { x: 0, rotation: 360 }, { x: -440, rotation: 0, duration: 0.6, ease: "power2.out", immediateRender: false }, t0);
+              tl.fromTo("#cq-lata", { rotation: 0 }, { keyframes: [{ rotation: -10 }, { rotation: 8 }, { rotation: -5 }, { rotation: 0 }], duration: 0.4, ease: "none", transformOrigin: "50% 100%", immediateRender: false }, Math.max(t0 + 0.65, en(1, "cereza", 0.85)));
+            }
+          } else if (n === 3) {
+            // (006 v4.1: sin la lata de cereza: la fila se quitó para acortar el vídeo)
+            // el circuito se hace a un lado: a la derecha va a nacer el recibo
+            tl.to("#cq-win", { x: 0, duration: 0.25, ease: "steps(5)" }, 0.1);
+            // «Y el banco se lo presta al Gobierno»: BANCO → flecha PRESTA → GOBIERNO, con dinero
+            const tp = Math.max(0.4, en(0, "presta", 0.3) - 0.1);
+            flecha("cq-f4", tp, 0.25); A.salta($("cq-a4"), tp + 0.1, 0);
+            viaje(P.ban, P.gob, tp + 0.15, 0.4);
+            A.tiembla($("cq-gob"), tp + 0.7);
+            // «porque se queda con bonos del Estado»: del Gobierno vuelve al banco el papel BONO DEL ESTADO
+            const tb = Math.max(tp + 0.7, en(0, "bonos", 0.75) - 0.2);
+            tl.fromTo("#cq-bono", { opacity: 0, x: 130, y: 120, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2)" }, tb);
+            tl.to("#cq-bono", { x: 190, y: 250, rotation: -5, duration: 0.4, ease: "power2.inOut" }, tb + 0.2);
+            A.tiembla($("cq-ban"), tb + 0.6);
+            // y nace, al lado, el recibo DEUDA DEL GOBIERNO (corto)
+            const tr = tb + 0.25;
+            A.abreDesde($("cq-rec"), [300, 460], tr, 0.22);
+            tl.fromTo("#cq-papel", { height: 40 }, { height: 170, duration: 0.3, ease: "steps(4)" }, tr + 0.25);
+          } else {
+            // 4) el círculo cerrado. El billete da vueltas cada vez más deprisa; en cada vuelta el recibo se alarga
+            gsap.set("#cq-papel", { height: 170 });
+            const rect = [P.gob, P.obr, P.gen, P.ban];
+            const enRect = (u) => { u = ((u % 1) + 1) % 1; const k = Math.floor(u * 4), f = u * 4 - k, a = rect[k], b = rect[(k + 1) % 4]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+            const VMAX = 14, PAP0 = 170, PAP1 = 520;
+            const giro = { v: 0 };
+            const nv = $("cq-nv"), papel = $("cq-papel");
+            const pinta = () => {
+              const v = giro.v;
+              bs.forEach((b, j) => { if (j > 1) return; const [x, y] = enRect(v - j * 0.5); gsap.set(b, { x: x - 42, y: y - 22 }); });
+              nv.textContent = String(Math.min(VMAX, 1 + Math.floor(v)));
+              papel.style.height = Math.round(PAP0 + (PAP1 - PAP0) * Math.min(1, Math.floor(v * 2) / (VMAX * 2))) + "px";
+            };
+            pinta();
+            const t0 = 0.15;
+            tl.set(bs.slice(0, 2), { opacity: 1 }, t0);
+            A.salta($("cq-vuelta"), t0 + 0.1, -3);
+            // «lo vuelve a gastar y se lo vuelve a pedir al banco»: las flechas en marcha y el billete por el círculo
+            const flechas = ["#cq-f1", "#cq-f2", "#cq-f3", "#cq-f4"];
+            tl.fromTo(flechas, { strokeDashoffset: 0 }, { strokeDashoffset: -34 * 40, duration: E.dur - t0, ease: "power2.in" }, t0);
+            tl.to(giro, { v: VMAX - 0.01, duration: E.dur - t0 - 0.2, ease: "power2.in", onUpdate: pinta }, t0);
+            // fila de {{PJ_B}}: «Así llevan más de cincuenta años»: el calendario pasa de 1971 a 2026
+            if (E.filas.length > 1) {
+              const f2 = E.filas[1];
+              const tc = f2.ls + 0.05;
+              A.abreDesde($("cq-cal"), [400, 1880], tc, 0.2);
+              tl.to(["#cq-vuelta", "#cq-a3"], { opacity: 0, duration: 0.1 }, tc);
+              const ty = Math.max(tc + 0.4, en(1, "llevan", 0.3));
+              tl.to("#cq-y1", { y: -140, duration: 0.3, ease: "steps(5)" }, ty);
+              tl.set("#cq-y1", { opacity: 0 }, ty + 0.3);
+              tl.set("#cq-y2", { opacity: 1 }, ty);
+              tl.fromTo("#cq-y2", { y: 140 }, { y: 0, duration: 0.3, ease: "steps(5)", immediateRender: false }, ty);
+              A.salta($("cq-p50"), Math.max(ty + 0.35, en(1, "cincuenta", 0.7) - 0.05), -4);
+            }
+            const resta = $("cq-resta");
+            if (E.filas.length > 2) {
+              // fila de X: «Cincuenta y cinco, que tú redondeas a la baja»: se teclea la resta y el +50 se tacha
+              const f3 = E.filas[2];
+              const finEsc = A.escribe(resta, f3.ls + 0.05, 26);
+              tl.to("#cq-p50 i", { scaleX: 1, duration: 0.15, ease: "steps(4)" }, Math.max(finEsc, en(2, "redondeas", 0.4)));
+              const t55 = Math.max(finEsc + 0.1, en(2, "baja", 0.7) - 0.05);
+              tl.to("#cq-p50", { y: 120, rotation: 20, opacity: 0, duration: 0.25, ease: "power2.in" }, t55 - 0.05);
+              A.salta($("cq-p55"), t55 + 0.1, 3);
+            } else gsap.set(resta, { opacity: 0 });
+          }
+          window.__timelines["escena-circuito"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

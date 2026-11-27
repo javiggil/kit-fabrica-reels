@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: «eso sale de la Bolsa americana»: detrás de la hucha se dibuja la gráfica de la
+           Bolsa y, encima de la hucha, se clava de golpe una banderita de EE. UU. Sin cifras */
+        #ee-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ee-win { left: 50px; top: 320px; width: 980px; height: 670px; }
+        #ee-cuerpo { height: 574px; }
+        #ee-graf { position: absolute; left: 20px; top: 20px; }
+        #ee-hucha { position: absolute; left: 250px; top: 220px; }
+        #ee-band { position: absolute; left: 470px; top: 20px; transform-origin: 0 100%; }
+        #ee-bolsa { left: 30px; top: 24px; font-size: 34px; }
+      </style>
+      <div id="root" data-composition-id="escena-eeuu" data-width="1080" data-height="1920">
+        <div id="ee-capa">
+          <div class="w95" id="ee-win">
+            <div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Bolsa EE. UU.<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="ee-cuerpo">
+              <svg id="ee-graf" width="910" height="480" viewBox="0 0 910 520">
+                <path d="M10 10 V500 H900" fill="none" stroke="var(--gris-osc)" stroke-width="6" />
+                <polyline id="ee-linea" points="20,470 90,440 150,455 220,390 290,410 360,330 420,350 490,280 560,300 630,220 700,240 770,160 830,180 895,90" fill="none" stroke="var(--verde-osc)" stroke-width="14" stroke-linejoin="round" />
+              </svg>
+              <span id="ee-hucha" data-art="hucha" data-px="7"></span>
+              <span id="ee-band" data-art="banderaUS" data-px="6"></span>
+              <div class="pildora" id="ee-bolsa">BOLSA DE EE. UU.</div>
+              <div class="fuente95">Fuente: Bengen, 1994 (datos de EE. UU.)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-eeuu");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("ee-capa"));
+          const A = ANIM95(tl);
+          const L = $("ee-linea"), largo = 1250;
+          L.style.strokeDasharray = largo; L.style.strokeDashoffset = largo;
+
+          A.abre($("ee-win"), 0);
+          gsap.set("#ee-band", { opacity: 0 });
+          // «sale de la Bolsa»: se dibuja la gráfica detrás de la hucha
+          const tb = Math.max(0.15, E.ancla("bolsa", 0.4) - 0.3);
+          tl.to(L, { strokeDashoffset: 0, duration: 0.6, ease: "steps(12)" }, tb);
+          A.salta($("ee-bolsa"), tb + 0.1, -4);
+          // «Estados Unidos»: la banderita se clava encima de la hucha
+          const ta = Math.max(tb + 0.3, Math.min(E.dur - 1.0, E.ancla("estados", 0.6) - 0.1));   // QA 4-nov: con «Estados», no con «Unidos»
+          tl.fromTo("#ee-band", { opacity: 0, y: -360, rotation: -20 }, { opacity: 1, y: 0, rotation: 0, duration: 0.2, ease: "power4.in" }, ta);
+          tl.fromTo("#ee-band", { rotation: 0 }, { keyframes: [{ rotation: 6 }, { rotation: -4 }, { rotation: 2 }, { rotation: 0 }], duration: 0.5 }, ta + 0.2);
+          A.tiembla($("ee-hucha"), ta + 0.2);
+          window.__timelines["escena-eeuu"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

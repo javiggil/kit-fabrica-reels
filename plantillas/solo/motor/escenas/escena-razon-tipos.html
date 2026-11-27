@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · SE DAN LA RAZÓN (007 v4, 4-nov-2026). Lo que ha quedado del vídeo, junto en el escritorio: la ventanita TIPOS DE
+           INFLACIÓN con sus cinco líneas y la diana del 2 % del BCE (con su fuente). En la fila de {{PJ_B}}, una ardilla asoma por la esquina con su bellota. */
+        #rt-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #rt-tipos { left: 70px; top: 380px; transform-origin: 0 0; }
+        #rt-dw { left: 526px; top: 420px; width: 434px; height: 400px; }
+        #rt-dw .w95-gris { height: 310px; }
+        #rt-diana { position: absolute; left: 20px; top: 16px; }
+        #rt-dardo { position: absolute; left: 104px; top: 88px; }
+        #rt-dos { position: absolute; left: 210px; top: 50px; font: 700 96px "Plex", monospace; color: var(--acento); line-height: 1; white-space: nowrap; }
+        #rt-bce { position: absolute; left: 20px; top: 214px; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #rt-fte { font-size: 17px; }
+        #rt-ard { position: absolute; left: 480px; top: 800px; opacity: 0; z-index: 2; }
+      </style>
+      <div id="root" data-composition-id="escena-razon-tipos" data-width="1080" data-height="1920">
+        <div id="rt-capa">
+          <span id="rt-ard" data-art="ardillaCome" data-px="4.4"></span>
+          <div class="tipos95" id="rt-tipos" data-layout-allow-overlap></div>
+          <div class="w95" id="rt-dw" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>OBJETIVO.TXT<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris">
+              <span id="rt-diana" data-art="diana" data-px="4.4"></span>
+              <span id="rt-dardo" data-art="dardo" data-px="3.2"></span>
+              <div id="rt-dos">2<span style="margin-left:18px">%</span></div>
+              <div id="rt-bce">BCE · A MEDIO PLAZO</div>
+              <div class="fuente95" id="rt-fte">Fuente: BCE · comunicado 30-jun-2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-razon-tipos");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          TIPOS95($("rt-tipos"), 5);
+          PIXAR($("rt-capa"));
+          const A = ANIM95(tl);
+          tl.fromTo("#rt-tipos", { scale: 0.5, opacity: 0 }, { scale: 1.6, opacity: 1, duration: 0.16, ease: "steps(4)", immediateRender: false }, 0.05);
+          gsap.set("#rt-tipos", { scale: 1.6 }); A.abre($("rt-dw"), 0.2);
+          if (E.filas.length > 1) {   // «Yo a ti también con lo de las ardillas»: una ardilla asoma por detrás, entre las dos ventanas, con su bellota
+            const f = E.filas[1];
+            tl.fromTo("#rt-ard", { opacity: 1, y: 160 }, { y: 0, duration: 0.3, ease: "back.out(2)", immediateRender: false }, f.ls + 0.2);
+            tl.to("#rt-ard", { scaleY: 0.95, duration: 0.09, yoyo: true, repeat: Math.max(3, Math.floor((f.le - f.ls - 0.8) / 0.09)), ease: "steps(1)", transformOrigin: "50% 100%" }, f.ls + 0.6);
+          }
+          window.__timelines["escena-razon-tipos"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

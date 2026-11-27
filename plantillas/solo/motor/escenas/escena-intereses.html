@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA (un segundo, un solo golpe): una hucha enorme a la que le llueven monedas y una barra
+           azul gorda que se llena. Sin cifras */
+        #it-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #it-win { left: 50px; top: 320px; width: 980px; height: 680px; }
+        #it-cuerpo { height: 580px; background: var(--papel); }
+        #it-hucha { position: absolute; left: 150px; top: 60px; }
+        .it-mon { position: absolute; top: -110px; }
+        #it-mas1 { left: 700px; top: 120px; font: 700 64px "Plex", monospace; }
+        #it-mas2 { left: 720px; top: 300px; font: 700 64px "Plex", monospace; }
+        #it-prog { position: absolute; left: 24px; top: 482px; width: 860px; height: 80px; }
+      </style>
+      <div id="root" data-composition-id="escena-intereses" data-width="1080" data-height="1920">
+        <div id="it-capa">
+          <div class="w95" id="it-win">
+            <div class="w95-tit"><span data-pix="hucha" data-px="3"></span>Intereses.exe<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="it-cuerpo">
+              <span id="it-hucha" data-art="hucha" data-px="8"></span>
+              <span class="it-mon" id="it-m1" style="left:300px" data-art="moneda" data-px="5"></span>
+              <span class="it-mon" id="it-m2" style="left:390px" data-art="moneda" data-px="5"></span>
+              <span class="it-mon" id="it-m3" style="left:345px" data-art="moneda" data-px="5"></span>
+              <span class="it-mon" id="it-m4" style="left:430px" data-art="moneda" data-px="5"></span>
+              <div class="pildora oro" id="it-mas1">+ %</div>
+              <div class="pildora oro" id="it-mas2">+ %</div>
+              <div class="w95-prog verde" id="it-prog"><i id="it-barra" style="width:20%"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-intereses");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("it-capa"));
+          const A = ANIM95(tl);
+
+          // todo en el fotograma 0: la hucha, la barra; en un segundo caen monedas y la barra crece
+          const d = Math.max(0.6, E.dur);
+          ["it-m1", "it-m2", "it-m3", "it-m4"].forEach((id, i) => {
+            const t = 0.02 + i * (d - 0.3) / 4;
+            tl.fromTo("#" + id, { y: 0, opacity: 1 }, { y: 200, duration: 0.24, ease: "steps(5)" }, t);
+            tl.set("#" + id, { opacity: 0 }, t + 0.24);
+            tl.fromTo("#it-hucha", { y: 0 }, { keyframes: [{ y: -12 }, { y: 0 }], duration: 0.12, ease: "steps(2)" }, t + 0.24);
+          });
+          tl.fromTo(["#it-mas1", "#it-mas2"], { y: 0 }, { y: -40, duration: d * 0.8, ease: "steps(4)", stagger: 0.12 }, 0.02);
+          A.llena($("it-barra"), 0.02, d * 0.85, 20, 92);
+          window.__timelines["escena-intereses"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

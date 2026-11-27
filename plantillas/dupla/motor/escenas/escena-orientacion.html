@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL · 003 v4 (4-nov-2026): «el plan es de Estados Unidos y son referencias, no reglas fijas».
+           Se entiende sin la voz: la ventana PLAN DE EE. UU. con los cuatro tramos como franjas sobre una regla del 0 al 100 %;
+           en cada franja, una marca que se mueve dentro (un tramo, no un número fijo). Se clava la banderita de EE. UU. y cae el
+           sello REFERENCIAS, NO REGLAS FIJAS. La fuente, debajo de la pestaña. Deja libre arriba a la derecha (x ≥ 760, y < 570):
+           ahí está el diagrama de quesitos en la esquina. */
+        #or-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #or-win { left: 50px; top: 390px; width: 700px; height: 500px; }
+        #or-cu { height: 407px; }
+        .or-r { position: absolute; left: 18px; width: 650px; height: 100px; }
+        .or-n { position: absolute; left: 0; top: 0; font: 700 28px "Plex", monospace; white-space: nowrap; text-transform: uppercase; }
+        .or-p { position: absolute; right: 0; top: 0; font: 700 28px "Plex", monospace; white-space: nowrap; }
+        .or-pista { position: absolute; left: 0; top: 44px; width: 650px; height: 34px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); }
+        .or-banda { position: absolute; top: 0; bottom: 0; }
+        .or-marca { position: absolute; top: -12px; width: 12px; height: 50px; margin-left: -6px; background: var(--tinta); }
+        #or-band { position: absolute; left: 606px; top: 290px; transform-origin: 6% 100%; }
+        #or-sello { left: 90px; top: 904px; font: 700 44px "Plex", monospace; padding: 12px 26px 16px; background: var(--apoyo2); color: var(--papel); border: 7px solid var(--tinta); opacity: 0; white-space: nowrap; }
+      </style>
+      <div id="root" data-composition-id="escena-orientacion" data-width="1080" data-height="1920">
+        <div id="or-capa">
+          <div class="w95" id="or-win"><div class="w95-tit"><span data-art="banderaUS" data-px="0.8"></span>Plan de EE. UU.<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="or-cu"></div>
+            <div class="fuente95">Fuente: iwillteachyoutoberich.com · dic-2024</div>
+          </div>
+          <span id="or-band" data-art="banderaUS" data-px="4"></span>
+          <div class="pildora" id="or-sello" data-layout-allow-overlap data-layout-allow-occlusion>REFERENCIAS, NO REGLAS FIJAS</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-orientacion");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // los cuatro tramos del plan, con los mismos colores que el diagrama de quesitos
+          const T = [["Lo básico y deudas", "50-60 %", 50, 60, "--acento"], ["Caprichos", "20-35 %", 20, 35, "--apoyo2"],
+                     ["Ahorro e imprevistos", "5-10 %", 5, 10, "--verde-osc"], ["Invertir", "~10 %", 8, 12, "--carpeta"]];
+          const marcas = T.map(([n, p, a, b, c], k) => {
+            const r = document.createElement("div"); r.className = "or-r"; r.style.top = 12 + k * 88 + "px";
+            r.innerHTML = '<div class="or-n">' + (k + 1) + " · " + n + '</div><div class="or-p">' + p + '</div><div class="or-pista">' +
+              '<div class="or-banda" style="left:' + a + "%;width:" + (b - a) + "%;background:var(" + c + ')"></div><div class="or-marca" style="left:' + a + '%"></div></div>';
+            $("or-cu").appendChild(r); return [r, r.querySelector(".or-marca"), a, b];
+          });
+          PIXAR($("or-capa"));
+          const A = ANIM95(tl);
+          A.abreDesde($("or-win"), [540, 1880], 0, 0.22);
+          marcas.forEach(([r], k) => tl.fromTo(r, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.14, ease: "steps(3)", immediateRender: false }, 0.25 + k * 0.08));
+          // la marca de cada tramo va y viene dentro de su franja: es un tramo, no un número fijo
+          const W = 650 - 8;
+          marcas.forEach(([r, m, a, b], k) => {
+            const t0 = 0.6 + k * 0.1, ida = 0.5;
+            for (let v = 0; t0 + v * ida < E.dur - 0.1; v++) {
+              const dx = ((b - a) / 100) * W;
+              tl.fromTo(m, { x: v % 2 ? dx : 0 }, { x: v % 2 ? 0 : dx, duration: ida, ease: "steps(5)", immediateRender: false }, t0 + v * ida);
+            }
+          });
+          // «Estados Unidos»: la banderita se clava en la ventana
+          const te = Math.max(0.4, E.ancla("estados", 0.35) - 0.1);
+          tl.set("#or-band", { y: -600 }, 0);
+          tl.fromTo("#or-band", { y: -600 }, { y: 0, duration: 0.22, ease: "power3.in", immediateRender: false }, te);
+          tl.to("#or-band", { rotation: 6, duration: 0.08, yoyo: true, repeat: 3, ease: "sine.inOut" }, te + 0.22);
+          A.tiembla($("or-win"), te + 0.22);
+          // «son referencias, no reglas fijas»: el sello
+          const ts = Math.max(te + 0.4, E.ancla("referencias", 0.7) - 0.12);
+          tl.fromTo("#or-sello", { scale: 2.6, opacity: 0, rotation: -14 }, { scale: 1, opacity: 1, rotation: -4, duration: 0.18, ease: "power4.in", transformOrigin: "50% 50%", immediateRender: false }, ts);
+          A.tiembla($("or-win"), ts + 0.18);
+          window.__timelines["escena-orientacion"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

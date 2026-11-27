@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (010-deuda-vence, 3-nov-2026): «Más de siete billones de deuda de Estados Unidos vencen
+           antes de un año»: ventana «Deuda de EE. UU.» con la pila de recibos (bloques apilados) y la bandera; al decir
+           «vencen», el trozo de arriba se enciende en rojo (7,12 BILLONES $) y encima cae un calendario de doce hojas que se
+           arrancan una a una hasta «antes de un año». Fuente abajo */
+        #pl-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #pl-win { left: 50px; top: 320px; width: 980px; height: 670px; }
+        #pl-cuerpo { height: 574px; }
+        #pl-pila { position: absolute; left: 70px; top: 196px; width: 330px; height: 316px; }
+        .pl-b { position: absolute; left: 0; width: 330px; height: 26px; background: var(--papel); border: 4px solid var(--tinta); }
+        .pl-b b { position: absolute; left: 12px; top: 0; z-index: 1; font: 700 16px "Plex", monospace; line-height: 18px; color: var(--tinta); white-space: nowrap; }   /* 19-nov: cada recibo dice qué es */
+        .pl-b i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--apoyo2); opacity: 0; }
+        #pl-band { position: absolute; left: 400px; top: 290px; }
+        #pl-cal { position: absolute; left: 545px; top: 120px; width: 360px; height: 330px; }
+        .pl-h { position: absolute; left: 0; top: 50px; width: 360px; height: 280px; background: var(--papel); border: 5px solid var(--tinta); display: flex; align-items: center; justify-content: center;
+          font: 700 150px "Pixel", monospace; color: var(--tinta); }
+        #pl-cab { position: absolute; left: 0; top: 0; width: 360px; height: 60px; background: var(--apoyo2); border: 5px solid var(--tinta); color: var(--papel); font: 700 34px "Pixel", monospace;
+          display: flex; align-items: center; justify-content: center; z-index: 3; }
+        #pl-tag { left: 26px; top: 22px; font-size: 36px; }
+        #pl-ano { left: 470px; top: 462px; font-size: 30px; z-index: 4; }
+      </style>
+      <div id="root" data-composition-id="escena-pila" data-width="1080" data-height="1920">
+        <div id="pl-capa">
+          <div class="w95" id="pl-win">
+            <div class="w95-tit"><span data-art="banderaUS" data-px="1.2"></span>Deuda de EE. UU.<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="pl-cuerpo">
+              <div id="pl-pila"></div>
+              <span id="pl-band" data-art="banderaUS" data-px="3.4"></span>
+              <div id="pl-cal"><div id="pl-cab">MESES</div><div id="pl-hojas"></div></div>
+              <div class="pildora alarma" id="pl-tag">7,12 BILLONES $ VENCEN</div>
+              <div class="pildora" id="pl-ano">EN MENOS DE 1 AÑO</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU., letras a 30-sep-2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-pila");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // la pila: 11 recibos apilados; los 2 de arriba (casi el 18 %) se encienden en rojo
+          const N = 11, bloques = [];
+          for (let k = 0; k < N; k++) {
+            const d = document.createElement("div"); d.className = "pl-b"; d.style.top = 316 - (k + 1) * 28 + "px"; d.style.left = (k % 2 ? 8 : -4) + "px"; d.innerHTML = "<i></i><b>DEUDA EE. UU.</b>"; $("pl-pila").appendChild(d); bloques.push(d);
+          }
+          // el calendario de doce hojas (la de arriba es la 12)
+          const hojas = [];
+          for (let k = 1; k <= 12; k++) { const h = document.createElement("div"); h.className = "pl-h"; h.setAttribute("data-layout-allow-overlap", ""); h.setAttribute("data-layout-allow-occlusion", ""); h.textContent = k; $("pl-hojas").appendChild(h); hojas.push(h); }
+          PIXAR($("pl-capa"));
+          const A = ANIM95(tl);
+          gsap.set(bloques, { opacity: 0 });
+          gsap.set(["#pl-cal", "#pl-tag", "#pl-ano"], { opacity: 0 });
+
+          A.abreDesde($("pl-win"), [100, 1880], 0, 0.2);
+          // los recibos se apilan nada más abrirse la ventana (QA 3-nov: antes esperaban a «deuda» y la ventana salía vacía 2 s)
+          const tp = 0.3;
+          bloques.forEach((b, k) => tl.fromTo(b, { opacity: 0, y: -120 }, { opacity: 1, y: 0, duration: 0.12, ease: "power3.in" }, tp + k * 0.05));
+          // «siete billones»: cae el calendario de doce hojas; desde «deuda» se arrancan una a una hasta «antes de un año»
+          // (antes caía en «vencen» y las once hojas se iban en menos de un segundo, sin que se leyera)
+          const ta = Math.max(tp + 0.7, E.ancla("billones", 0.4) - 0.1);
+          tl.fromTo("#pl-cal", { opacity: 0, y: -300 }, { opacity: 1, y: 0, duration: 0.22, ease: "power4.in" }, ta);
+          // «vencen»: los de arriba se ponen rojos y salta la etiqueta
+          const tv = Math.max(ta + 0.4, E.ancla("vencen", 0.6) - 0.08);
+          bloques.slice(-2).forEach((b, k) => { tl.set(b.querySelector("i"), { opacity: 1 }, tv + k * 0.06); tl.set(b.querySelector("b"), { color: "var(--papel)" }, tv + k * 0.06); });
+          A.tiembla($("pl-pila"), tv);
+          A.salta($("pl-tag"), tv + 0.12, -2);
+          const t0 = Math.max(ta + 0.35, E.ancla("deuda", 0.55)), tf = Math.max(t0 + 1.2, E.ancla("antes", 0.8)), paso = (tf - t0) / 11;
+          hojas.slice().reverse().forEach((h, k) => { if (k < 11) tl.to(h, { y: 260, rotation: k % 2 ? 14 : -14, opacity: 0, duration: 0.14, ease: "power2.in" }, t0 + k * paso); });
+          // «antes de un año»: EN MENOS DE 1 AÑO
+          A.salta($("pl-ano"), Math.max(tf, E.ancla("antes", 0.8) - 0.1), 0);
+          window.__timelines["escena-pila"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

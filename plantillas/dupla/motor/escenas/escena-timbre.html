@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · el pique de X (004 v4, 4-nov-2026): «Mira quién habla de alquileres, el que no llega ni al timbre».
+           El portal de un edificio con su cartel SE ALQUILA; {{PJ_B}} pequeñito junto a la puerta, el telefonillo muy arriba en la
+           pared y una flecha que mide lo que le falta, con un NO LLEGA. Ventana estrecha (x 50-750): arriba a la derecha va
+           el diagrama de quesitos */
+        #ti-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ti-win { left: 50px; top: 330px; width: 700px; height: 660px; }
+        #ti-cuerpo { height: 564px; background: var(--crema);
+          background-image: repeating-linear-gradient(0deg, transparent 0 46px, rgba(var(--tinta-rgb), 0.12) 46px 50px); }
+        #ti-suelo { position: absolute; left: 0; top: 520px; width: 680px; height: 44px; background: var(--gris-osc); border-top: 6px solid var(--tinta); }
+        #ti-marco { position: absolute; left: 60px; top: 170px; }
+        #ti-hoja { position: absolute; left: 84px; top: 194px; }
+        #ti-cartel { left: 66px; top: 96px; font-size: 32px; background: var(--apoyo2); }
+        #ti-timbre { position: absolute; left: 480px; top: 22px; }
+        #ti-pjb { position: absolute; left: 400px; top: 364px; transform-origin: 50% 100%; }
+        #ti-alto { position: absolute; left: 566px; top: 246px; width: 0; height: 116px; border-left: 8px dashed var(--apoyo2); transform-origin: 50% 100%; }
+        #ti-punta { position: absolute; left: 552px; top: 222px; width: 0; height: 0; border-left: 18px solid transparent; border-right: 18px solid transparent; border-bottom: 26px solid var(--apoyo2); }
+        #ti-no { left: 190px; top: 286px; font-size: 44px; }
+      </style>
+      <div id="root" data-composition-id="escena-timbre" data-width="1080" data-height="1920">
+        <div id="ti-capa">
+          <div class="w95" id="ti-win">
+            <div class="w95-tit"><span data-pix="edificio" data-px="3"></span>Portal<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="ti-cuerpo">
+              <span id="ti-marco" data-art="puertaMarco" data-px="5"></span>
+              <span id="ti-hoja" data-art="puertaHoja" data-px="5"></span>
+              <div id="ti-suelo"></div>
+              <div class="pildora" id="ti-cartel">SE ALQUILA</div>
+              <span id="ti-timbre" data-art="timbre" data-px="7"></span>
+              <div id="ti-alto"></div><div id="ti-punta"></div>
+              <span id="ti-pjb" data-art="pjBMini" data-px="6"></span>
+              <div class="pildora alarma" id="ti-no">NO LLEGA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-timbre");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("ti-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#ti-pjb", "#ti-timbre", "#ti-alto", "#ti-punta", "#ti-no", "#ti-cartel"], { opacity: 0 });
+          A.abre($("ti-win"), 0);
+          // 011 (presentación v3): si no se habla de alquileres, la placa de la puerta es la del 4.º B
+          if (!E.tiene("alquileres")) { $("ti-cartel").textContent = "4.º B"; $("ti-cartel").className = "pildora clara"; }
+          // «de alquileres»: el cartel SE ALQUILA en la puerta
+          A.salta($("ti-cartel"), Math.max(0.15, E.ancla("alquileres", 0.25) - 0.1), -4);
+          // «el que no llega»: {{PJ_B}} pequeñito junto a la puerta
+          const tq = Math.max(0.4, Math.min(E.ancla("que", 0.45) - 0.05, E.ancla("alquileres", 0.25) + 0.15));   // QA 4-nov: antes, para que NO LLEGA se lea
+          A.salta($("ti-pjb"), tq, 0);
+          // «ni al timbre»: el telefonillo, muy arriba, y la flecha que mide lo que le falta
+          // v4: el telefonillo sale ya con «llega» (con «timbre» quedaba medio segundo en pantalla)
+          const tt = Math.max(tq + 0.2, Math.min(E.dur - 1.3, E.ancla("llega", 0.55) - 0.1));
+          A.salta($("ti-timbre"), Math.max(0.2, Math.min(tq, E.ancla("habla", 0.2))), 4);
+          tl.fromTo("#ti-alto", { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: 0.25, ease: "steps(6)", immediateRender: false }, tt + 0.15);
+          tl.set("#ti-punta", { opacity: 1 }, tt + 0.38);
+          A.salta($("ti-no"), tt + 0.25, -6);
+          // {{PJ_B}} da saltitos y no llega
+          [0, 0.3, 0.6, 0.9].forEach((d) => tl.to("#ti-pjb", { keyframes: [{ y: -34 }, { y: 0 }], duration: 0.26, ease: "power1.inOut" }, tt + 0.1 + d));
+          window.__timelines["escena-timbre"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

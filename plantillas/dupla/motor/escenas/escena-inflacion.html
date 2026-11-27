@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA (medio segundo, un solo golpe): un carro de la compra enorme con etiquetas de precio y
+           flechas rojas que suben, y la barra del poder de compra que se encoge. Sin cifras: solo flechas */
+        #in-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #in-win { left: 50px; top: 320px; width: 980px; height: 680px; }
+        #in-cuerpo { height: 580px; }
+        #in-carro { position: absolute; left: 40px; top: 30px; }
+        .in-tag { position: absolute; display: flex; align-items: flex-end; gap: 4px; }
+        #in-pc { position: absolute; left: 24px; top: 438px; font: 700 34px "Plex", monospace; white-space: nowrap; }
+        #in-prog { position: absolute; left: 24px; top: 482px; width: 860px; height: 80px; }
+      </style>
+      <div id="root" data-composition-id="escena-inflacion" data-width="1080" data-height="1920">
+        <div id="in-capa">
+          <div class="w95" id="in-win">
+            <div class="w95-tit alarma"><span data-pix="carro" data-px="3"></span>Inflación.exe<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="in-cuerpo">
+              <span id="in-carro" data-art="carro" data-px="7"></span>
+              <div class="in-tag" id="in-t1" style="left:560px;top:30px"><span data-art="etiqueta" data-px="4"></span><span class="in-f" data-art="flecha" data-px="4"></span></div>
+              <div class="in-tag" id="in-t2" style="left:600px;top:200px"><span data-art="etiqueta" data-px="4"></span><span class="in-f" data-art="flecha" data-px="4"></span></div>
+              <div class="in-tag" id="in-t3" style="left:420px;top:280px"><span data-art="etiqueta" data-px="3"></span><span class="in-f" data-art="flecha" data-px="3"></span></div>
+              <div id="in-pc">Lo que compras con tu dinero</div>
+              <div class="w95-prog alarma" id="in-prog"><i id="in-barra" style="width:100%"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-inflacion");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("in-capa"));
+          const A = ANIM95(tl);
+
+          // escena cortísima: todo está ya en el fotograma 0 y en medio segundo los precios suben y la barra baja
+          const d = Math.max(0.4, E.dur);
+          document.querySelectorAll(".in-f").forEach((f, i) => tl.fromTo(f, { y: 20 }, { y: -36, duration: d * 0.8, ease: "steps(4)" }, 0.02 + i * 0.04));
+          ["#in-t1", "#in-t2", "#in-t3"].forEach((id, i) => tl.fromTo(id, { y: 0 }, { y: -24, duration: d * 0.8, ease: "steps(4)" }, 0.02 + i * 0.04));
+          A.llena($("in-barra"), 0.02, d * 0.85, 100, 52);
+          window.__timelines["escena-inflacion"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

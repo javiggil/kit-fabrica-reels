@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (008, guion 05 v3 y v4): la ventana CUENTAS DEL MES con los ingresos del hogar arriba y una línea
+           por partida, que va entrando con la voz. La misma escena sale ocho veces (una por grupo de filas del guion) y cada vez
+           enseña lo de antes quieto y anima lo suyo; qué toca lo decide la voz:
+             «casa»      → la ventana se abre y entran CASA (−919 €) e IMPUESTO (−?) con el ratón encima
+             «quieto»    → el impuesto se tacha con una cruz roja, sale NETO: YA SIN IMPUESTOS; súper, transporte y bares
+             «boca»      → (v4, «Ni abras la boca, que ya acabo») la ventanita {{PJ_X}}.exe RESTANDO GASTOS con la barra casi
+                           llena y el aviso NO INTERRUMPIR
+             «hecha»     → botón ACEPTAR y el ratón que va a pulsarlo
+             «falta»     → aviso FALTAN PARTIDAS y la línea ROPA, SALUD, MÓVIL Y LO DEMÁS
+             «total»     → raya y TOTAL −2.837 €
+             «quedan»    → rótulo rojo QUEDAN: 412 €
+             «acostumbres» → (v4, pique final) la ventana pequeña con todo, la línea del impuesto tachada que parpadea con un
+                           visto verde y el marcador X-{{PJ_B}} que le suma su punto a {{PJ_B}}
+           Fuente siempre en la barra de abajo de la ventana (INE, ECV 2025 para los ingresos; INE, EPF 2024 para los gastos). */
+        #fm-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #fm-win { left: 40px; top: 330px; width: 920px; height: 680px; }
+        #fm-cuerpo { height: 584px; }
+        #fm-head { position: absolute; left: 20px; right: 24px; top: 4px; height: 52px; display: flex; align-items: center; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #fm-head b { margin-left: auto; font: 700 44px "Plex", monospace; color: var(--acento); }
+        #fm-neto { right: 24px; top: 52px; left: auto; font: 700 26px "Plex", monospace; padding: 4px 14px 6px; opacity: 0; }
+        #fm-sep { position: absolute; left: 16px; right: 16px; top: 93px; height: 0; border-top: 4px dashed var(--gris-osc); }
+        .fm-l { position: absolute; left: 0; right: 0; height: 50px; display: flex; align-items: center; white-space: nowrap; opacity: 0; }
+        .fm-l .ic { width: 128px; padding-left: 16px; display: flex; align-items: center; gap: 5px; }
+        .fm-l .tx { font: 700 31px "Plex", monospace; }
+        .fm-l .m { margin-left: auto; margin-right: 24px; font: 700 36px "Plex", monospace; color: var(--apoyo2); }
+        .fm-l .tacha { position: absolute; left: 136px; right: 10px; top: 21px; height: 8px; background: var(--apoyo2); transform-origin: 0 50%; }
+        .fm-l .cruz { position: absolute; right: 26px; top: 2px; opacity: 0; }
+        #fm-raya { position: absolute; left: 16px; right: 16px; top: 402px; height: 7px; background: var(--tinta); transform-origin: 0 50%; }
+        #fm-total { top: 410px; }
+        #fm-total .tx { font-size: 32px; }
+        #fm-total .m { font-size: 40px; }
+        #fm-quedan { right: 24px; left: auto; top: 467px; z-index: 6; font: 700 48px "Plex", monospace; padding: 0 22px 2px; opacity: 0; }
+        #fm-f1, #fm-f2, #fm-f3 { display: none; }
+        #fm-ok { position: absolute; right: 24px; top: 430px; height: 76px; opacity: 0; }
+        #fm-cur { left: 940px; top: 900px; opacity: 0; z-index: 30; }
+        #fm-aviso { left: 190px; top: 824px; width: 620px; height: 116px; opacity: 0; z-index: 20; } /* v4.1: pequeño y debajo de las líneas, sin tapar las cifras ni la fuente */
+        #fm-aviso .w95-tit { height: 42px; font-size: 26px; gap: 10px; }
+        #fm-aviso .w95-gris { height: 52px; display: flex; align-items: center; gap: 20px; padding-left: 26px; font: 700 34px "Plex", monospace; white-space: nowrap; }
+        .fm-l .ok { position: absolute; right: 100px; top: 2px; opacity: 0; }
+        #fm-rest { left: 120px; top: 752px; width: 760px; height: 244px; opacity: 0; z-index: 20; }
+        #fm-rest .w95-gris { height: 156px; padding: 10px 22px 0; }
+        #fm-rest-t { display: flex; align-items: center; justify-content: space-between; font: 700 32px "Plex", monospace; white-space: nowrap; }
+        #fm-rest-t b { font: 700 30px "Pixel", monospace; color: var(--apoyo2); opacity: 0; }
+        #fm-rest .w95-prog { margin-top: 14px; height: 70px; }
+        #fm-marc { left: 672px; top: 560px; width: 280px; height: 230px; opacity: 0; z-index: 20; }
+        #fm-marc .w95-gris { height: 142px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 18px; }
+        .fm-mf { display: flex; align-items: center; gap: 12px; font: 700 36px "Plex", monospace; }
+        .fm-mf b { margin-left: auto; font: 700 42px "Plex", monospace; }
+        #fm-pb { display: none; }
+      </style>
+      <div id="root" data-composition-id="escena-cuentas" data-width="1080" data-height="1920">
+        <div id="fm-capa">
+          <div class="w95" id="fm-win">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>Cuentas del mes<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="fm-cuerpo">
+              <div id="fm-head"><span>INGRESOS DEL HOGAR</span><b>3.250 €</b></div>
+              <div class="pildora oro" id="fm-neto">NETO: YA SIN IMPUESTOS</div>
+              <div id="fm-sep"></div>
+              <div id="fm-lineas"></div>
+              <div id="fm-raya"></div>
+              <div class="fm-l" id="fm-total"><span class="ic"></span><span class="tx">TOTAL</span><span class="m">−2.837 €</span></div>
+              <div class="pildora alarma" id="fm-quedan">QUEDAN: 412 €</div>
+              <div class="w95-boton foco" id="fm-ok">Aceptar</div>
+              <div class="fuente95"><span id="fm-f1">Fuente: INE, Encuesta de Condiciones de Vida 2025</span><span id="fm-f2">Fuente: INE, Encuesta de Presupuestos Familiares 2024</span><span id="fm-f3">Fuente: INE, ECV 2025 y EPF 2024 (los dos, año 2024)</span></div>
+            </div>
+          </div>
+          <div class="w95" id="fm-aviso">
+            <div class="w95-tit alarma" data-layout-allow-overlap><span data-pix="aviso" data-px="2"></span>Aviso<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris" data-layout-allow-overlap><span data-pix="aviso" data-px="3"></span><span data-layout-allow-overlap>FALTAN PARTIDAS</span></div>
+          </div>
+          <div class="w95" id="fm-rest">
+            <div class="w95-tit"><span data-pix="pjX" data-px="3"></span>{{PJ_X}}.exe<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris"><div id="fm-rest-t"><span>RESTANDO GASTOS…</span><b>NO INTERRUMPIR</b></div><div class="w95-prog alarma"><i id="fm-bar"></i></div></div>
+          </div>
+          <div class="w95" id="fm-marc">
+            <div class="w95-tit"><span data-pix="tick" data-px="5"></span>Marcador</div>
+            <div class="w95-gris">
+              <div class="fm-mf"><span data-pix="pjX" data-px="3"></span>X<b>1</b></div>
+              <div class="fm-mf"><span data-pix="pjB" data-px="3"></span>{{PJ_B}}<b><span id="fm-pb0">0</span><span id="fm-pb">1</span></b></div>
+            </div>
+          </div>
+          <div class="cursor95" id="fm-cur"><span data-pix="cursor" data-px="8"></span></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-cuentas");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const A = ANIM95(tl);
+          // qué grupo de filas es (lo dice la voz)
+          const modo = E.tiene("boca") ? 7 : E.tiene("acostumbres") ? 8 : E.tiene("quieto") ? 2 : E.tiene("hecha") ? 3 : E.tiene("falta") ? 4 : E.tiene("total") ? 5 : E.tiene("quedan") ? 6 : 1;
+          // las partidas: icono(s), texto, importe (todo del guion; la línea de lo demás va sin cifra)
+          const L = [
+            { ic: [["casa", 1.05]], tx: "CASA, LUZ, AGUA Y GAS", m: "−919 €" },
+            { ic: [["documento", 2.8, 1]], tx: "IMPUESTO SOBRE LA RENTA", m: "−?" },
+            { ic: [["carro", 0.9]], tx: "SUPERMERCADO", m: "−449 €" },
+            { ic: [["bus", 1.0], ["coche", 1.05]], tx: "TRANSPORTE", m: "−323 €" },
+            { ic: [["cafe", 1.0], ["plato", 0.95]], tx: "BARES, RESTAURANTES Y HOTELES", m: "−281 €" },
+            { ic: [["camiseta", 0.82], ["farmacia", 1.1], ["movil", 0.95]], tx: "ROPA, SALUD, MÓVIL Y LO DEMÁS", m: "−? €" },   // v4.1: sin cifra, pero que se vea que resta (si no, las cuatro de arriba no suman el TOTAL)
+          ];
+          const filas = L.map((d, k) => {
+            const f = document.createElement("div"); f.className = "fm-l"; if (k === 1) f.setAttribute("data-layout-allow-overlap", ""); f.style.top = 98 + k * 50 + "px";
+            f.innerHTML = '<span class="ic">' + d.ic.map(([n, px, pix]) => '<span class="i">' + (pix ? PIX(n, px) : PIXART(n, px)) + "</span>").join("") + '</span><span class="tx"' + (k === 1 ? " data-layout-allow-occlusion" : "") + ">" + d.tx + '</span><span class="m">' + d.m + "</span>" +
+              (k === 1 ? '<i class="tacha" data-layout-allow-overlap></i><span class="cruz">' + PIX("cruz", 4.4) + '</span><span class="ok">' + PIX("check", 4.4) + "</span>" : "");
+            $("fm-lineas").appendChild(f); return f;
+          });
+          PIXAR($("fm-capa"));
+          const fuente = (n, t) => ["#fm-f1", "#fm-f2", "#fm-f3"].forEach((s, k) => (t === 0 ? gsap.set(s, { display: k + 1 === n ? "inline" : "none" }) : tl.set(s, { display: k + 1 === n ? "inline" : "none" }, t)));
+          const entra = (f, t) => { tl.fromTo(f, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.14, ease: "steps(3)", immediateRender: false }, t); };
+          const cifra = (f, t) => tl.fromTo(f.querySelector(".m"), { scale: 1.7 }, { scale: 1, duration: 0.18, ease: "back.out(2)", transformOrigin: "100% 50%", immediateRender: false }, t);
+          const cur = $("fm-cur");
+          // lo que ya estaba de antes: quieto desde el primer fotograma
+          const antes = [0, 2, 5, 6, 6, 6, 5, 6][modo - 1];       // cuántas líneas hay ya
+          // (los estados de salida van con gsap.set, fuera de la línea de tiempo, para que se vean desde el fotograma 0)
+          gsap.set(filas[1].querySelector(".tacha"), { scaleX: modo > 2 ? 1 : 0 });
+          gsap.set("#fm-raya", { scaleX: modo === 6 || modo === 8 ? 1 : 0 });
+          filas.slice(0, antes).forEach((f) => gsap.set(f, { opacity: 1 }));
+          if (modo > 2) { gsap.set(filas[1].querySelector(".cruz"), { opacity: 1 }); gsap.set(filas[1].querySelector(".m"), { opacity: 0 }); gsap.set("#fm-neto", { opacity: 1 }); filas.slice(2, 5).forEach((f) => gsap.set(f, { opacity: 1 })); }
+          if (modo === 6 || modo === 8) gsap.set("#fm-total", { opacity: 1 });
+          if (modo === 8) gsap.set("#fm-quedan", { opacity: 1 });
+
+          if (modo === 1) {
+            // «Saluda tú, que yo estoy restando»: la lista pasa a ser una ventana (sale desde donde estaba la lista)
+            A.abreDesde($("fm-win"), [790, 760], 0, 0.24);
+            fuente(1, 0);
+            // «La casa, con luz, agua y gas: novecientos diecinueve»
+            const tc = Math.max(0.5, E.ancla("casa", 0.3) - 0.1);
+            entra(filas[0], tc);
+            gsap.set(filas[0].querySelector(".m"), { opacity: 0 });
+            const tn = Math.max(tc + 0.3, E.ancla("novecientos", 0.45) - 0.05);
+            tl.set(filas[0].querySelector(".m"), { opacity: 1 }, tn); cifra(filas[0], tn);
+            fuente(2, tc);
+            // «Y ahora le quito los impuestos»: entra la línea y el ratón se pone encima del −?
+            const ti = Math.max(tn + 0.4, E.ancla("impuestos", 0.8) - 0.35);
+            entra(filas[1], ti);
+            tl.set(cur, { opacity: 1 }, ti);
+            tl.fromTo(cur, { x: 0, y: 0 }, { x: -90, y: -315, duration: 0.45, ease: "power2.inOut", immediateRender: false }, ti);
+            A.clic(cur, ti + 0.6);
+          } else if (modo === 2) {
+            fuente(2, 0);
+            gsap.set(cur, { opacity: 1, x: -90, y: -315 });
+            // «Quieto, …»: cruz roja sobre el impuesto
+            const tq = Math.max(0.05, E.ancla("quieto", 0.02));
+            tl.to(filas[1].querySelector(".tacha"), { scaleX: 1, duration: 0.2, ease: "steps(5)" }, tq + 0.05);
+            tl.set(filas[1].querySelector(".m"), { opacity: 0 }, tq + 0.25);
+            A.salta(filas[1].querySelector(".cruz"), tq + 0.25, 0);
+            tl.to(cur, { opacity: 0, duration: 0.01 }, tq + 0.3);
+            // «… ya llegan sin impuestos ni Seguridad Social»: NETO junto a los 3.250 €
+            const tn = Math.max(tq + 0.5, E.ancla("impuestos", 0.15) - 0.15);
+            A.salta($("fm-neto"), tn, -2);
+            fuente(1, tn);
+            // «Supermercado, cuatrocientos cuarenta y nueve. El transporte, trescientos veintitrés euros.»
+            const ts = Math.max(tn + 0.6, E.ancla("supermercado", 0.35) - 0.1);
+            entra(filas[2], ts); fuente(2, ts);
+            gsap.set(filas[2].querySelector(".m"), { opacity: 0 });
+            const ts2 = Math.max(ts + 0.2, E.ancla("cuatrocientos", 0.38) - 0.05);
+            tl.set(filas[2].querySelector(".m"), { opacity: 1 }, ts2); cifra(filas[2], ts2);
+            const tt = Math.max(ts2 + 0.4, E.ancla("transporte", 0.45) - 0.1);
+            entra(filas[3], tt);
+            gsap.set(filas[3].querySelector(".m"), { opacity: 0 });
+            const tt2 = Math.max(tt + 0.2, E.ancla("trescientos", 0.48) - 0.05);
+            tl.set(filas[3].querySelector(".m"), { opacity: 1 }, tt2); cifra(filas[3], tt2);
+            // «Bares, restaurantes y hoteles, doscientos ochenta y uno.»
+            const tb = Math.max(tt2 + 0.5, E.ancla("bares", 0.6) - 0.1);
+            entra(filas[4], tb);
+            gsap.set(filas[4].querySelector(".m"), { opacity: 0 });
+            const tb2 = Math.max(tb + 0.2, E.ancla("doscientos", 0.65) - 0.05);
+            tl.set(filas[4].querySelector(".m"), { opacity: 1 }, tb2); cifra(filas[4], tb2);
+          } else if (modo === 3) {
+            // «Y con esto, la cuenta está hecha»: botón ACEPTAR y el ratón que va a pulsarlo
+            fuente(2, 0);
+            A.salta($("fm-ok"), 0.1, 0);
+            tl.set(cur, { opacity: 1 }, 0.2);
+            const th = Math.max(0.6, E.anclaFin("hecha", 0.7) - 0.3);
+            tl.fromTo(cur, { x: 80, y: -250 }, { x: -170, y: -45, duration: th - 0.2, ease: "power2.inOut", immediateRender: false }, 0.2);
+          } else if (modo === 4) {
+            // «Te falta la ropa, el médico, el móvil y todo lo demás»: aviso y la línea que faltaba
+            fuente(2, 0);
+            A.abre($("fm-aviso"), 0.05, 0.18);
+            A.tiembla($("fm-aviso"), 0.3);
+            const f = filas[5], ics = f.querySelectorAll(".i");
+            const tr = Math.max(0.5, E.ancla("ropa", 0.35) - 0.1);
+            tl.set(f, { opacity: 1 }, tr);
+            ics.forEach((el) => gsap.set(el, { opacity: 0 }));
+            const tx = f.querySelector(".tx");
+            const fin = Math.max(tr + 0.6, E.anclaFin("demas", 0.9));
+            A.escribe(tx, tr, Math.max(14, tx.textContent.length / (fin - tr)));
+            [["ropa", 0], ["medico", 1], ["movil", 2]].forEach(([w, k]) => { const t = Math.max(tr, E.ancla(w, 0.4 + k * 0.15) - 0.05); A.salta(ics[k], t, 0); });
+            A.cierra($("fm-aviso"), Math.min(E.dur - 0.15, fin + 0.15));
+          } else if (modo === 5) {
+            // «En total, dos mil ochocientos treinta y siete»
+            fuente(2, 0);
+            const tt = Math.max(0.3, E.ancla("total", 0.55) - 0.1);
+            tl.to("#fm-raya", { scaleX: 1, duration: 0.22, ease: "steps(6)" }, tt);
+            entra($("fm-total"), tt + 0.1);
+            gsap.set("#fm-total .m", { opacity: 0 });
+            const td = Math.max(tt + 0.3, E.ancla("dos", 0.65) - 0.05);
+            tl.set("#fm-total .m", { opacity: 1 }, td); cifra($("fm-total"), td);
+          } else if (modo === 6) {
+            // «Quedan cuatrocientos doce euros al mes»
+            fuente(3, 0);
+            const tq = Math.max(0.1, E.ancla("quedan", 0.1) - 0.05);
+            A.salta($("fm-quedan"), tq, -2);
+            const tm = Math.max(tq + 0.5, E.ancla("mes", 0.8));
+            A.tiembla($("fm-quedan"), tm);
+          } else if (modo === 7) {
+            // «Ni abras la boca, que ya acabo»: {{PJ_X}}.exe resta los gastos y no quiere que le interrumpan
+            fuente(2, 0);
+            A.abre($("fm-rest"), 0.08, 0.16);
+            const tb = Math.max(0.3, E.ancla("boca", 0.3) - 0.05);
+            const ta = Math.max(tb + 0.4, E.ancla("acabo", 0.85) - 0.1);
+            A.llena($("fm-bar"), 0.25, Math.max(0.3, ta - 0.25), 10, 82);
+            A.salta(document.querySelector("#fm-rest-t b"), tb, -3);
+            A.tiembla($("fm-rest"), tb + 0.05);
+            A.llena($("fm-bar"), ta, 0.3, 82, 96);
+          } else if (modo === 8) {
+            // «Y tú en lo de los impuestos, pero no te acostumbres»: la cuenta, pequeña; el impuesto tachado parpadea,
+            // sale su visto verde y el marcador le suma el punto a {{PJ_B}} (X ya tenía el suyo, en la puerta del inquilino)
+            fuente(3, 0);
+            gsap.set("#fm-win", { scale: 0.72, transformOrigin: "0 0" });
+            tl.fromTo("#fm-win", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 0.72, duration: 0.16, ease: "steps(4)", transformOrigin: "0 0", immediateRender: false }, 0);
+            A.abre($("fm-marc"), 0.12, 0.14);
+            const ti = Math.max(0.4, E.ancla("impuestos", 0.4) - 0.1);
+            const lin = filas[1];
+            tl.fromTo(lin, { opacity: 1 }, { opacity: 0.25, duration: 0.14, ease: "steps(1)", yoyo: true, repeat: 5, immediateRender: false }, ti);
+            A.salta(lin.querySelector(".ok"), ti + 0.15, 0);
+            tl.set("#fm-pb0", { display: "none" }, ti + 0.15); tl.set("#fm-pb", { display: "inline-block" }, ti + 0.15);
+            tl.fromTo("#fm-pb", { scale: 2 }, { scale: 1, duration: 0.2, ease: "back.out(2)", transformOrigin: "50% 50%", immediateRender: false }, ti + 0.15);
+          }
+          window.__timelines["escena-cuentas"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

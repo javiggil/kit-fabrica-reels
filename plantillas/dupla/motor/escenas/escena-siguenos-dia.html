@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 011 (presentación v3, 4-nov-2026) · EL SÍGUENOS: el perfil de {{PJ_B}}, un SEGUIR enorme que pulsa el cursor
+           y pasa a SIGUIENDO (confeti), la etiqueta UN VÍDEO CADA DÍA debajo y siete casillas de la semana, cada una con su vídeo.
+           Sin cifras. Dentro de x 65-1005 */
+        #sd-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #sd-win { left: 70px; top: 318px; width: 940px; height: 700px; }
+        #sd-cuerpo { height: 600px; }
+        #sd-cara { position: absolute; left: 20px; top: 20px; }
+        #sd-nom { position: absolute; left: 252px; top: 44px; font: 700 36px "Plex", monospace; white-space: nowrap; }
+        #sd-bio { position: absolute; left: 254px; top: 124px; font: 700 30px "Plex", monospace; white-space: nowrap; color: var(--gris-sombra); }
+        #sd-boton { position: absolute; left: 20px; top: 230px; width: 650px; height: 130px; display: flex; align-items: center; justify-content: center;
+          background: var(--acento); color: var(--papel); font: 700 64px "Plex", monospace; border: 5px solid var(--tinta); box-shadow: 0 10px 0 var(--tinta); }
+        #sd-boton span { position: absolute; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+        #sd-dia { left: 20px; top: 392px; font-size: 52px; }
+        .sd-casa { position: absolute; top: 484px; width: 108px; height: 96px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 5px 5px 0 rgba(var(--tinta-rgb), 0.3); }
+        .sd-casa b { position: absolute; left: 0; width: 100%; top: 4px; text-align: center; font: 700 28px "Plex", monospace; }
+        .sd-casa i { position: absolute; left: 36px; top: 40px; width: 0; height: 0; border-top: 20px solid transparent; border-bottom: 20px solid transparent; border-left: 34px solid var(--acento); }
+        #sd-aviso { left: 700px; top: 440px; font-size: 34px; }
+        #sd-conf { position: absolute; left: 0; top: 0; }
+        .sd-p { position: absolute; width: 22px; height: 22px; opacity: 0; }
+        #sd-cur { left: 960px; top: 1010px; }
+      </style>
+      <div id="root" data-composition-id="escena-siguenos-dia" data-width="1080" data-height="1920">
+        <div id="sd-capa">
+          <div class="w95" id="sd-win">
+            <div class="w95-tit"><span data-pix="pjB" data-px="3"></span>Perfil: {{pj_b}}<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="sd-cuerpo">
+              <span id="sd-cara" data-art="pjBCara" data-px="6"></span>
+              <div id="sd-nom">@{{INSTAGRAM}}</div>
+              <div id="sd-bio">{{BIO}}</div>
+              <div id="sd-boton"><span id="sd-seguir">SEGUIR</span><span id="sd-siguiendo" style="opacity:0"><i data-art="tick" data-px="3"></i>SIGUIENDO</span></div>
+              <div class="pildora oro" id="sd-dia">UN VÍDEO CADA DÍA</div>
+              <div id="sd-casas"></div>
+            </div>
+          </div>
+          <div class="pildora alarma" id="sd-aviso">¡NUEVO!</div>
+          <div id="sd-conf"></div>
+          <div class="cursor95" id="sd-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-siguenos-dia");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const casas = "LMXJVSD".split("").map((d, i) => {
+            const c = document.createElement("div"); c.className = "sd-casa"; c.style.left = 20 + i * 122 + "px";
+            c.innerHTML = "<b>" + d + "</b><i></i>"; $("sd-casas").appendChild(c); return c;
+          });
+          const COLS = ["var(--carpeta)", "var(--apoyo2)", "var(--celeste)", "var(--verde)", "var(--rosa)", "var(--acento-2)"];
+          const conf = [];
+          for (let i = 0; i < 24; i++) {
+            const p = document.createElement("i"); p.className = "sd-p"; p.style.background = COLS[i % COLS.length];
+            p.style.left = "400px"; p.style.top = "700px"; $("sd-conf").appendChild(p);
+            const ang = (i / 24) * Math.PI * 2 + 0.3, r = 200 + ((i * 53) % 140);
+            conf.push([p, Math.cos(ang) * r * 0.9, Math.sin(ang) * r * 0.6 - 60]);
+          }
+          PIXAR($("sd-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#sd-dia", "#sd-aviso", "#sd-cur"], { opacity: 0 });
+          casas.forEach((c) => gsap.set(c, { opacity: 0 }));
+          A.abre($("sd-win"), 0);
+          // «Síguenos»: el ratón pulsa SEGUIR y pasa a SIGUIENDO
+          const tk = Math.max(0.65, E.ancla("siguenos", 0.1) + 0.3);
+          tl.set("#sd-cur", { opacity: 1 }, 0.2);
+          A.cursor($("sd-cur"), -520, -290, 0.2, Math.max(0.3, tk - 0.3));
+          A.clic($("sd-cur"), tk);
+          tl.to("#sd-boton", { y: 8, boxShadow: "0 2px 0 var(--tinta)", duration: 0.07, yoyo: true, repeat: 1 }, tk);
+          tl.set("#sd-seguir", { opacity: 0 }, tk + 0.1);
+          tl.set("#sd-siguiendo", { opacity: 1 }, tk + 0.1);
+          tl.set("#sd-boton", { backgroundColor: "var(--verde-osc)" }, tk + 0.1);
+          conf.forEach(([p, dx, dy], i) => {
+            tl.set(p, { opacity: 1 }, tk + 0.1);
+            tl.fromTo(p, { x: 0, y: 0, rotation: 0 }, { x: dx, y: dy, rotation: 180 + i * 20, duration: 0.5, ease: "power3.out", immediateRender: false }, tk + 0.1);
+            tl.to(p, { y: dy + 600, duration: 1.2, ease: "power2.in" }, tk + 0.6);
+            tl.set(p, { opacity: 0 }, tk + 1.8);
+          });
+          tl.to("#sd-cur", { opacity: 0, duration: 0.01 }, tk + 0.6);
+          // «hay un vídeo cada día»: la etiqueta y, una a una, las siete casillas de la semana con su vídeo
+          const td = Math.max(tk + 0.5, E.ancla("video", 0.3) - 0.1);
+          A.salta($("sd-dia"), td, -2);
+          casas.forEach((c, i) => A.salta(c, td + 0.25 + i * 0.16, 0));
+          // «que te pille avisado»: salta el aviso de vídeo nuevo
+          const ta = Math.max(td + 1.6, E.ancla("avisado", 0.65) - 0.1);
+          A.salta($("sd-aviso"), ta, 4); A.tiembla($("sd-aviso"), ta + 0.3);
+          window.__timelines["escena-siguenos-dia"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

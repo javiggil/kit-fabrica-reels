@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (008, guion 05 v3): «Ojo, que en lo de la casa el INE cuenta un alquiler hasta al que ya la
+           tiene pagada. A ese le queda más.» Ventana nueva: la casa («casa»), el recibo de un alquiler con el sello ALQUILER
+           IMPUTADO que entra a su lado («alquiler»), el cartel PAGADA en la casa («pagada») y debajo, en verde y sin cifra,
+           LE QUEDA MÁS («queda»). Fuente en la barra de abajo (INE, metodología de la EPF y de la ECV).
+           v4 (4-nov-2026), para que se entienda sin voz: el recibo dice CUENTA COMO GASTO ✓ y, con «pagada», SE PAGA ✗.
+           v4.1 (control de calidad): la voz pasa a «Ojo, que el INE le cuenta un alquiler incluso a quien ya tiene la casa
+           pagada. A ese le queda más.»; el sello dice UN ALQUILER QUE NO PAGA (de calle, no «imputado»); la casa entra con la
+           ventana; PAGADA y SE PAGA ✗ con «incluso a quien…» y LE QUEDA MÁS con «pagada» (antes salía en «queda» y se veía
+           0,6 s). */
+        .ai-rl { position: absolute; left: 24px; display: flex; align-items: center; gap: 12px; font: 700 24px "Plex", monospace; white-space: nowrap; }
+        #ai-no { opacity: 0; }
+        #ai-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ai-win { left: 40px; top: 330px; width: 920px; height: 680px; }
+        #ai-c { height: 584px; }
+        #ai-casa { position: absolute; left: 40px; top: 50px; }
+        #ai-pag { left: 96px; top: 150px; font: 700 46px "Pixel", monospace; transform: rotate(-8deg); opacity: 0; }
+        #ai-mas { left: 50px; top: 400px; font: 700 40px "Plex", monospace; background: var(--verde-osc); color: var(--papel); border: 4px solid var(--tinta); opacity: 0; }
+        #ai-rec { position: absolute; left: 500px; top: 40px; width: 350px; height: 330px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 10px 10px 0 rgba(var(--tinta-rgb), 0.3); opacity: 0; }
+        #ai-rec h3 { margin: 22px 0 0 24px; font: 700 34px "Plex", monospace; line-height: 1.15; }
+        #ai-sello { left: 520px; top: 300px; font: 700 34px "Pixel", monospace; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.1; transform: rotate(-7deg); opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-imputado" data-width="1080" data-height="1920">
+        <div id="ai-capa">
+          <div class="w95" id="ai-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Lo de la casa<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="ai-c">
+              <span id="ai-casa" data-art="casa" data-px="8"></span>
+              <div class="pildora clara" id="ai-pag">PAGADA</div>
+              <div class="pildora" id="ai-mas">LE QUEDA MÁS</div>
+              <div id="ai-rec"><h3>RECIBO DE<br />ALQUILER</h3><div class="ai-rl" style="top: 128px">CUENTA COMO GASTO <span data-pix="check" data-px="3"></span></div><div class="ai-rl" style="top: 178px">SE PAGA <span id="ai-no" data-pix="cruz" data-px="3"></span></div></div>
+              <div class="pildora alarma" id="ai-sello"><span>UN ALQUILER</span><span>QUE NO PAGA</span></div>
+              <div class="fuente95">Fuente: INE, metodología de la EPF y de la ECV</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-imputado");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("ai-capa"));
+          const A = ANIM95(tl);
+          // la ventana nueva, con la casa
+          A.abreDesde($("ai-win"), [540, 1880], 0, 0.22);
+          tl.fromTo("#ai-casa", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16, ease: "steps(4)", immediateRender: false }, 0.25);
+          // «el INE cuenta un alquiler»: el recibo entra al lado de la casa con su sello
+          const ta = Math.max(0.5, E.ancla("alquiler", 0.35) - 0.25);
+          tl.set("#ai-rec", { opacity: 1 }, ta);
+          tl.fromTo("#ai-rec", { x: 520 }, { x: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, ta);
+          tl.fromTo("#ai-sello", { scale: 2.2, opacity: 0, rotation: -7 }, { scale: 1, opacity: 1, rotation: -7, duration: 0.16, ease: "steps(4)", transformOrigin: "50% 50%", immediateRender: false }, ta + 0.4);
+          A.tiembla($("ai-rec"), ta + 0.56);
+          // «incluso a quien ya tiene la casa pagada»: PAGADA en la casa y SE PAGA ✗ en el recibo
+          const tp = Math.max(ta + 0.7, E.ancla("incluso", 0.5) - 0.05);
+          tl.fromTo("#ai-pag", { scale: 2.2, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: -8, duration: 0.16, ease: "steps(4)", transformOrigin: "50% 50%", immediateRender: false }, tp);
+          A.salta($("ai-no"), tp + 0.2, 0);
+          // LE QUEDA MÁS ya con «pagada» (la conclusión se queda en pantalla hasta el final de la fila)
+          const tq = Math.max(tp + 0.6, E.ancla("pagada", 0.65) - 0.05);
+          A.salta($("ai-mas"), tq, -2);
+          window.__timelines["escena-imputado"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

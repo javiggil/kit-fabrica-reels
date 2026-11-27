@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · el comenta del 004 v4 (4-nov-2026): «Lo de Estados Unidos ya no me cabe aquí. Si quieres saber si
+           esta cuenta aguanta en España, con una plantilla para hacer la tuya, comenta LIBRE y te lo mando, que tengo prisa».
+           Arriba, la ventana «Lo que falta»: la cuenta × 300 con la bandera de EE. UU. (hecha) → la de España con un «?»
+           (¿Y EN ESPAÑA?) y la hoja PLANTILLA con las casillas vacías. Abajo, los comentarios: se teclea LIBRE, se pulsa
+           Publicar y la bandera con el «?» y la plantilla se meten en un sobre que sale volando a los mensajes.
+           La ventana de arriba deja libre el rincón de arriba a la derecha (x ≥ 760, y 310-570): ahí va el diagrama de quesitos */
+        #lf-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #lf-win { left: 50px; top: 330px; width: 700px; height: 318px; }
+        #lf-cuerpo { height: 222px; }
+        #lf-us { position: absolute; left: 20px; top: 26px; }
+        #lf-x300 { position: absolute; left: 14px; top: 160px; font: 700 30px "Plex", monospace; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+        #lf-flecha { position: absolute; left: 152px; top: 66px; font: 700 64px "Plex", monospace; }
+        #lf-es { position: absolute; left: 228px; top: 26px; }
+        #lf-preg { left: 316px; top: 6px; font: 400 110px "Terminal", monospace; line-height: 0.8; padding: 8px 20px 16px; }
+        #lf-espana { left: 178px; top: 150px; font: 700 30px "Plex", monospace; padding: 4px 14px 6px; z-index: 2; }
+        #lf-pl { position: absolute; left: 468px; top: 16px; width: 196px; height: 190px; background: var(--papel); border: 4px solid var(--tinta); }
+        #lf-pl b { display: block; height: 40px; background: var(--verde-osc); color: var(--papel); font: 700 24px "Pixel", monospace; text-align: center; line-height: 38px; }
+        #lf-rej { position: absolute; left: 10px; top: 52px; width: 168px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        #lf-rej i { height: 28px; border: 3px solid var(--gris-osc); background: var(--papel); }
+        #lf-rej i.t { background: var(--apoyo3); font: 700 14px "Plex", monospace; font-style: normal; color: var(--tinta); display: flex; align-items: center; justify-content: center; }   /* 19-nov: la cabecera de la plantilla dice qué va en cada columna */
+        #lc-win { left: 50px; top: 668px; width: 980px; height: 322px; }
+        #lc-cuerpo { height: 226px; }
+        #lc-nuevo { position: absolute; left: 24px; top: 14px; display: flex; align-items: center; gap: 22px; opacity: 0; }
+        #lc-nuevo .av { width: 64px; height: 64px; border: 4px solid var(--tinta); background: var(--carpeta); }
+        #lc-nuevo b { font: 700 48px "Plex", monospace; background: var(--acento); color: var(--papel); padding: 0 14px; }
+        #lc-caja { position: absolute; left: 24px; top: 100px; width: 600px; height: 104px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc);
+          box-shadow: inset 3px 3px 0 var(--gris-sombra), 0 0 0 4px var(--tinta); display: flex; align-items: center; padding: 0 24px; font: 700 60px "Plex", monospace; }
+        #lc-pal { white-space: nowrap; }
+        #lc-car { display: inline-block; width: 6px; height: 58px; background: var(--tinta); margin-left: 6px; }
+        #lc-pub { position: absolute; left: 652px; top: 108px; width: 270px; }
+        #lc-cur { left: 1000px; top: 1150px; }
+        /* QA 4-nov-2026: la ventana de arriba se llena al empezar y los comentarios se abren pronto, con LIBRE ya escrito
+           y la línea «Comenta LIBRE y te llega por mensaje» (el rótulo COMENTA LIBRE va arriba toda la fila) */
+        #lc-pista { position: absolute; left: 24px; top: 22px; font: 700 36px "Plex", monospace; white-space: nowrap; }
+        #lc-pista b { background: var(--acento); color: var(--papel); padding: 0 10px; }
+        #lf-sobre { position: absolute; left: 720px; top: 600px; opacity: 0; z-index: 40; }
+      </style>
+      <div id="root" data-composition-id="escena-libre" data-width="1080" data-height="1920">
+        <div id="lf-capa">
+          <div class="w95" id="lf-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Lo que falta<span class="w95-btns"><i>_</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="lf-cuerpo">
+              <span id="lf-us" data-art="banderaUS" data-px="2.6"></span>
+              <div id="lf-x300">× 300 <span data-art="tick" data-px="1.2"></span></div>
+              <div id="lf-flecha">→</div>
+              <div id="lf-mete">
+                <span id="lf-es" data-art="banderaES" data-px="2.6"></span>
+                <div class="pildora oro" id="lf-preg">?</div>
+                <div class="pildora alarma" id="lf-espana">¿Y EN ESPAÑA?</div>
+              </div>
+              <div id="lf-pl"><b>PLANTILLA</b><div id="lf-rej"></div></div>
+            </div>
+          </div>
+          <div class="w95" id="lc-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Comentarios<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="lc-cuerpo">
+              <div id="lc-pista">Comenta <b id="lc-pkw"></b> y te llega por mensaje</div>
+              <div id="lc-nuevo"><div class="av"></div><b id="lc-nkw"></b></div>
+              <div id="lc-caja"><span id="lc-pal"></span><i id="lc-car"></i></div>
+              <div class="w95-boton" id="lc-pub">Publicar</div>
+            </div>
+          </div>
+          <span id="lf-sobre" data-art="sobre" data-px="5"></span>
+          <div class="cursor95" id="lc-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-libre");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const KW = window.REEL.keyword;
+          $("lc-pal").textContent = KW; $("lc-nkw").textContent = KW; $("lc-pkw").textContent = KW;
+          if (KW.length > 12) $("lc-caja").style.fontSize = Math.floor(60 * 12 / KW.length) + "px";
+          for (let k = 0; k < 12; k++) { const c = document.createElement("i"); if (k < 3) { c.className = "t"; c.textContent = ["GASTO", "MES", "×300"][k]; } $("lf-rej").appendChild(c); }
+          PIXAR($("lf-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#lf-es", "#lf-preg", "#lf-espana", "#lf-pl", "#lc-win", "#lc-cur", "#lf-flecha"], { opacity: 0 });
+          // «Lo de Estados Unidos ya no me cabe aquí»: la cuenta × 300 de EE. UU., ya contada, y desde el principio lo que
+          // falta: flecha, la bandera de España con el «?» (¿Y EN ESPAÑA?) y la PLANTILLA (QA: la ventana ya no está vacía)
+          A.abre($("lf-win"), 0);
+          const te = Math.min(0.6, Math.max(0.4, E.ancla("unidos", 0.1) + 0.1));
+          tl.fromTo("#lf-flecha", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.2, ease: "steps(4)" }, te - 0.2);
+          A.salta($("lf-es"), te, -3);
+          A.salta($("lf-preg"), te + 0.15, 6);
+          A.salta($("lf-espana"), te + 0.3, -2);
+          A.salta($("lf-pl"), te + 0.55, 3);
+          // «si esta cuenta aguanta en España» / «con una plantilla»: cada cosa da un respingo cuando se dice
+          A.tiembla($("lf-mete"), Math.max(te + 0.8, E.ancla("espana", 0.45)));
+          A.tiembla($("lf-pl"), Math.max(te + 1.0, E.ancla("plantilla", 0.55)));
+          // los comentarios se abren pronto, con la pista y LIBRE ya escrito en la caja
+          const to = Math.max(te + 0.9, Math.min(1.7, E.dur * 0.25));
+          A.abreDesde($("lc-win"), [540, 1880], to, 0.2);
+          tl.fromTo("#lc-car", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: 5, yoyo: true }, to + 0.2);
+          const finTec = A.escribe($("lc-pal"), to + 0.45, 8);
+          // «comenta LIBRE»: el ratón va a Publicar y lo pulsa
+          const tk = Math.max(finTec + 0.3, E.ancla(KW, 0.6) - 0.3);
+          const tpub = Math.max(tk + 0.35, Math.min(E.anclaFin(KW, 0.65) + 0.25, E.dur - 1.2));
+          tl.set("#lc-cur", { opacity: 1 }, tk - 0.4);
+          A.cursor($("lc-cur"), -150, -280, tk - 0.4, Math.max(0.3, tpub - tk + 0.32));
+          A.clic($("lc-cur"), tpub);
+          A.pulsa($("lc-pub"), tpub);
+          tl.to("#lc-pal", { opacity: 0, duration: 0.01 }, tpub + 0.12);
+          tl.to("#lc-pista", { opacity: 0, duration: 0.01 }, tpub + 0.12);
+          tl.fromTo("#lc-nuevo", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, tpub + 0.12);
+          tl.to("#lc-cur", { opacity: 0, duration: 0.01 }, tpub + 0.5);
+          // «y te lo mando»: España con su «?» y la plantilla se meten en el sobre, que sale volando («que tengo prisa»)
+          const tm = Math.max(tpub + 0.35, E.ancla("mando", 0.8) - 0.15);
+          tl.to("#lf-mete", { x: 330, y: 250, scale: 0.25, opacity: 0, duration: 0.3, ease: "power2.in", transformOrigin: "50% 50%" }, tm);
+          tl.to("#lf-pl", { x: 80, y: 280, scale: 0.25, opacity: 0, duration: 0.3, ease: "power2.in", transformOrigin: "50% 50%" }, tm + 0.05);
+          tl.fromTo("#lf-sobre", { opacity: 1, scale: 0.6 }, { scale: 1, duration: 0.15, ease: "back.out(3)", immediateRender: false }, tm + 0.28);
+          const tv = Math.max(tm + 0.6, E.ancla("prisa", 0.92) - 0.2);
+          tl.to("#lf-sobre", { x: -440, y: -640, rotation: -12, scale: 0.5, duration: 0.35, ease: "power2.in" }, tv);
+          tl.set("#lf-sobre", { opacity: 0 }, tv + 0.35);
+          window.__timelines["escena-libre"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

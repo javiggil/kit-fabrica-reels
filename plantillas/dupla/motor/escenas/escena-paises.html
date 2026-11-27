@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 009 v4 (4-nov-2026) · LITERAL y QUE SE ENTIENDA SIN VOZ . La gráfica del reel original es LA PIEZA QUE SE QUEDA: precios de EE. UU., zona euro y Japón
+           desde el mismo punto (dic. 1996 = 0) hasta dic. 2020, año a año, con los datos de FRED (CPIAUCSL,
+           CP0000EZ19M086NEST, JPNCPIALLMINMEI). Se pone grande cuando entra un dato y se encoge a la esquina (escala 0,42,
+           arriba a la derecha) en los piques; las escenas japon, buenamala, martes y cuarenta la siguen pintando ahí.
+           FILA A FILA: cada fila del guion es un estado (ver K abajo) y la escena encadena los de sus filas, así que da igual
+           cómo las agrupe el motor («el mismo gráfico» junta filas). Leyenda fija con color, bandera y nombre; cada cifra con
+           su fuente en la barra de abajo (.fuente95). Sin más cifras que las del guion. */
+        #ip-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ip-win { left: 50px; top: 320px; width: 910px; height: 670px; transform-origin: 0 0; }
+        #ip-cuerpo { height: 574px; }
+        #ip-graf { position: absolute; left: 0; top: 0; }
+        .ip-ano { position: absolute; top: 446px; width: 120px; margin-left: -60px; text-align: center; font: 700 30px "Plex", monospace; opacity: 0; }
+        .ip-ban { position: absolute; left: 0; top: 0; opacity: 0; }
+        .ip-pct { top: 0; left: 625px; font: 700 40px "Plex", monospace; opacity: 0; }
+        .ip-dos { left: 625px; font: 700 26px "Plex", monospace; line-height: 1.12; padding: 6px 12px 8px; opacity: 0; }
+        #ip-cero i { position: absolute; left: 6px; top: 26px; width: 0; height: 9px; background: var(--apoyo2); }
+        /* el interrogante pixel (7 × 10 cuadros de 24 px) y la pregunta */
+        #ip-int { position: absolute; left: 250px; top: 40px; width: 192px; height: 270px; opacity: 0; }
+        #ip-igual { left: 470px; top: 140px; font: 700 34px "Plex", monospace; opacity: 0; }
+        #ip-a24 { left: 276px; top: 446px; font: 700 26px "Plex", monospace; padding: 4px 14px 6px; opacity: 0; }
+        #ip-fuente { white-space: normal; font-size: 21px; line-height: 1.25; }
+        /* leyenda fija: color de la línea, bandera y nombre */
+        #ip-ley { position: absolute; left: 18px; top: 14px; opacity: 0; }
+        .ip-lf { position: relative; height: 56px; display: flex; align-items: center; gap: 10px; font: 700 28px "Plex", monospace; white-space: nowrap; }
+        .ip-lf i { display: block; width: 36px; height: 10px; }
+        /* «mismo punto de salida» */
+        #ip-mismo { left: 236px; top: 268px; font: 700 26px "Plex", monospace; line-height: 1.12; padding: 6px 12px 8px; opacity: 0; }
+        /* «ponte de puntillas»: {{PJ_B}} pixel, abajo, y la flecha que mide lo que le falta */
+        #ip-pjb { position: absolute; left: 250px; top: 822px; opacity: 0; transform-origin: 50% 100%; }
+        #ip-mide { position: absolute; left: 276px; top: 646px; opacity: 0; transform-origin: 50% 100%; }
+        /* «a media altura, como tú»: {{PJ_B}} pixel con la cabeza a la altura del +47 % */
+        #ip-baj { position: absolute; left: 770px; top: 167px; opacity: 0; transform-origin: 50% 100%; }
+        #ip-bajl { left: 772px; top: 384px; font: 700 22px "Plex", monospace; padding: 2px 10px 4px; opacity: 0; }
+        #ip-raya { position: absolute; left: 556px; top: 165px; width: 300px; height: 0; border-top: 5px dashed var(--apoyo2); opacity: 0; }
+        /* la lupa sobre la punta de Japón */
+        #ip-lupa { position: absolute; left: 0; top: 0; opacity: 0; z-index: 5; }
+        #ip-quietos { left: 625px; font: 700 26px "Plex", monospace; line-height: 1.12; padding: 6px 12px 8px; background: var(--verde); color: var(--tinta); border: 4px solid var(--tinta); opacity: 0; }
+        #ip-quietos span { display: inline-block; }
+        #ip-cjp2 { font-size: 23px; }
+        /* el aviso del final */
+        #ip-aviso { left: 120px; top: 432px; width: 760px; height: 340px; z-index: 10; }
+        #ip-aviso .w95-gris { height: 252px; }
+        .ip-av { position: absolute; left: 36px; font: 700 46px "Plex", monospace; white-space: nowrap; display: flex; align-items: center; gap: 18px; }
+        #ip-av1 { top: 22px; } #ip-av2 { top: 92px; }
+        #ip-ok { position: absolute; right: 26px; bottom: 18px; height: 66px; font-size: 32px; padding: 0 30px; }
+      </style>
+      <div id="root" data-composition-id="escena-paises" data-width="1080" data-height="1920">
+        <div id="ip-capa">
+          <div class="w95" id="ip-win">
+            <div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Precios desde 1996<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="ip-cuerpo">
+              <svg id="ip-graf" width="880" height="500" viewBox="0 0 880 500">
+                <defs>
+                  <clipPath id="ip-cus"><rect id="ip-rus" x="0" y="0" width="0" height="500" /></clipPath>
+                  <clipPath id="ip-ceu"><rect id="ip-reu" x="0" y="0" width="0" height="500" /></clipPath>
+                  <clipPath id="ip-cjp"><rect id="ip-rjp" x="0" y="0" width="0" height="500" /></clipPath>
+                </defs>
+                <path d="M140 440 H566" fill="none" stroke="var(--gris-osc)" stroke-width="6" />
+                <path d="M150 400 H556" fill="none" stroke="var(--apoyo1)" stroke-width="4" stroke-dasharray="14 10" />
+                <polyline id="ip-lus" clip-path="url(#ip-cus)" fill="none" stroke="var(--apoyo2)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" />
+                <polyline id="ip-leu" clip-path="url(#ip-ceu)" fill="none" stroke="var(--acento)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" />
+                <polyline id="ip-ljp" clip-path="url(#ip-cjp)" fill="none" stroke="var(--verde-osc)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" />
+                <circle id="ip-punto" cx="150" cy="400" r="12" fill="var(--tinta)" />
+                <g id="ip-flp" opacity="0"><path d="M250 330 L170 390" fill="none" stroke="var(--tinta)" stroke-width="6" /><path d="M172 368 L166 393 L192 390" fill="none" stroke="var(--tinta)" stroke-width="6" /></g>
+                <g id="ip-br" opacity="0">
+                  <path d="M214 466 H486" fill="none" stroke="var(--tinta)" stroke-width="5" />
+                  <path d="M228 454 L212 466 L228 478 M472 454 L488 466 L472 478" fill="none" stroke="var(--tinta)" stroke-width="5" />
+                </g>
+              </svg>
+              <div id="ip-ley" data-layout-allow-overlap data-layout-allow-occlusion>
+                <div class="ip-lf" id="ip-ley-us" data-layout-allow-overlap><i style="background: var(--apoyo2)"></i><span data-art="chapaUS" data-px="2"></span>EE. UU.</div>
+                <div class="ip-lf" id="ip-ley-eu" data-layout-allow-overlap><i style="background: var(--acento)"></i><span data-art="chapaEU" data-px="2"></span>ZONA EURO</div>
+                <div class="ip-lf" id="ip-ley-jp" data-layout-allow-overlap><i style="background: var(--verde-osc)"></i><span data-art="chapaJP" data-px="2"></span>JAPÓN</div>
+              </div>
+              <div class="ip-ano" id="ip-a96" style="left: 150px">1996</div>
+              <div class="ip-ano" id="ip-a20" style="left: 546px">2020</div>
+              <div class="pildora clara" id="ip-a24">24 AÑOS</div>
+              <div class="pildora clara" id="ip-mismo">MISMO PUNTO<br />DE SALIDA</div>
+              <div id="ip-int"><svg id="ip-intsvg" width="192" height="270" viewBox="0 0 192 270"></svg></div>
+              <div class="pildora clara" id="ip-igual">¿IGUAL EN TODOS?</div>
+              <span class="ip-ban" id="ip-bus" data-art="chapaUS" data-px="2"></span>
+              <span class="ip-ban" id="ip-beu" data-art="chapaEU" data-px="2"></span>
+              <span class="ip-ban" id="ip-bjp" data-art="chapaJP" data-px="2"></span>
+              <div id="ip-raya"></div>
+              <span id="ip-baj" data-art="pjBMini" data-px="8"></span>
+              <div class="pildora clara" id="ip-bajl">{{PJ_B_MAY}}</div>
+              <div class="pildora alarma ip-pct" id="ip-pus">+65 %</div>
+              <div class="pildora ip-pct" id="ip-peu">+47 %</div>
+              <div class="pildora clara ip-pct" id="ip-cero">¿0 %?<i></i></div>
+              <div class="pildora ip-pct" id="ip-pjp">+3 %</div>
+              <span id="ip-lupa" data-pix="lupa" data-px="9"></span>
+              <div class="pildora" id="ip-quietos"><span data-pix="tick" data-px="5"></span>PRECIOS<br />QUIETOS</div>
+              <div class="pildora alarma ip-dos" id="ip-cus2">PRECIOS QUE<br />SUBEN MUCHO</div>
+              <div class="pildora ip-dos" id="ip-ceu2">EN MEDIO</div>
+              <div class="pildora oro ip-dos" id="ip-cjp2">PRECIOS QUIETOS,<br />PERO ECONOMÍA Y<br />SUELDOS QUIETOS</div>
+              <div class="fuente95" id="ip-fuente">Fuente: FRED (Reserva Federal de St. Louis), con datos de BLS, Eurostat y OCDE. Dic. 1996 – dic. 2020.</div>
+            </div>
+          </div>
+          <span id="ip-pjb" data-art="pjBMini" data-px="6"></span>
+          <svg id="ip-mide" width="64" height="170" viewBox="0 0 64 170">
+            <path d="M32 14 V156" fill="none" stroke="var(--tinta)" stroke-width="8" stroke-dasharray="16 10" />
+            <path d="M12 30 L32 6 L52 30 M12 140 L32 164 L52 140" fill="none" stroke="var(--tinta)" stroke-width="8" />
+          </svg>
+          <div class="w95" id="ip-aviso" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="aviso" data-px="3"></span>Aviso<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris">
+              <div class="ip-av" id="ip-av1">PRECIOS QUIETOS</div>
+              <div class="ip-av" id="ip-av2"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M4 18 H48 M4 34 H48" stroke="var(--apoyo2)" stroke-width="8" /><path d="M36 2 L16 50" stroke="var(--apoyo2)" stroke-width="8" /></svg>PAÍS QUE VA BIEN</div>
+              <div class="w95-boton" id="ip-ok">Aceptar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-paises");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // variación acumulada de los precios (%), diciembre de cada año, 1996 → 2020 (FRED)
+          const V = {
+            us: [0, 1.7, 3.3, 6.1, 9.7, 11.5, 14.3, 16.6, 20.5, 24.5, 27.7, 32.9, 32.9, 36.6, 38.6, 42.8, 45.3, 47.5, 48.5, 49.4, 52.5, 55.8, 58.9, 62.6, 64.7],
+            eu: [0, 1.6, 2.5, 4.3, 7.0, 9.2, 11.8, 14.0, 16.7, 19.4, 21.7, 25.4, 27.5, 28.7, 31.5, 35.2, 38.2, 39.3, 39.1, 39.5, 41.0, 42.9, 45.0, 47.0, 46.6],
+            jp: [0, 1.8, 2.4, 1.2, 0.8, -0.3, -0.6, -1.0, -0.8, -1.2, -0.9, -0.3, 0.1, -1.6, -1.9, -2.1, -2.3, -0.7, 1.7, 1.9, 2.2, 3.2, 3.5, 4.4, 3.1],
+          };
+          const X = (k) => 150 + 16.5 * k, Y = (v) => 400 - 5 * v;
+          const N = 24, P3 = ["us", "eu", "jp"];
+          P3.forEach((p) => $("ip-l" + p).setAttribute("points", V[p].map((v, k) => X(k).toFixed(1) + "," + Y(v).toFixed(1)).join(" ")));
+          const rect = { us: $("ip-rus"), eu: $("ip-reu"), jp: $("ip-rjp") };
+          const ban = { us: $("ip-bus"), eu: $("ip-beu"), jp: $("ip-bjp") };
+          const pct = { us: $("ip-pus"), eu: $("ip-peu"), jp: $("ip-pjp") };
+          const ley = { us: $("ip-ley-us"), eu: $("ip-ley-eu"), jp: $("ip-ley-jp") };
+          const enPunta = (p, k) => ({ x: X(k) + 10, y: Y(V[p][k]) - 24 });
+          // 009 QA (4-nov): en el hook las puntas de EE. UU. y la zona euro van muy juntas; sus banderas se separan un poco
+          const SEPARA = { us: -16, eu: 14, jp: 0 };
+          const enPuntaH = (p, k) => ({ x: X(k) + 10, y: Y(V[p][k]) - 24 + SEPARA[p] * Math.min(1, k / 11) });
+          const enFila = { us: { x: 66, y: 266 }, eu: { x: 66, y: 322 }, jp: { x: 66, y: 378 } };
+          const ancho = (k) => (k <= 0 ? 0 : X(k) + 8);
+          const arriba = (el, y) => { el.style.top = Math.round(y) + "px"; };
+          P3.forEach((p) => arriba(pct[p], Y(V[p][N]) - 32));
+          arriba($("ip-cero"), Y(V.jp[N]) - 32);
+          arriba($("ip-quietos"), Y(V.jp[N]) - 92);
+          arriba($("ip-cus2"), Y(V.us[N]) - 46);
+          arriba($("ip-ceu2"), Y(V.eu[N]) - 28);
+          arriba($("ip-cjp2"), Y(V.jp[N]) - 62);
+          (function () {
+            const M = [".xxxxx.", "xx...xx", "xx...xx", ".....xx", "....xx.", "...xx..", "...xx..", ".......", "...xx..", "...xx.."];
+            const svg = $("ip-intsvg"), ns = "http://www.w3.org/2000/svg", c = 24;
+            [["var(--tinta)", 10], ["var(--apoyo2)", 0]].forEach(([col, o]) => M.forEach((f, r) => f.split("").forEach((ch, k) => {
+              if (ch !== "x") return;
+              const q = document.createElementNS(ns, "rect");
+              q.setAttribute("x", k * c + o); q.setAttribute("y", r * c + o); q.setAttribute("width", c + 1); q.setAttribute("height", c + 1); q.setAttribute("fill", col);
+              svg.appendChild(q);
+            })));
+          })();
+          PIXAR($("ip-capa"));
+          const A = ANIM95(tl);
+
+          // tamaños de la ventana: grande, alta (por encima de {{PJ_B}}) y en la esquina (la misma que pintan las otras escenas)
+          const VEN = { G: { scale: 1, x: 0, y: 0 }, ALTA: { scale: 0.6, x: 0, y: -84 }, ESQ: { scale: 0.42, x: 528, y: 0 } };
+          const lleva = (est, t) => tl.to("#ip-win", { ...VEN[est], duration: 0.3, ease: "steps(6)" }, t);
+
+          // palabras de cada fila y su tiempo (dentro de la fila: «estados» sale en dos filas seguidas)
+          const pf = (f) => E.palabras.filter((p) => p.i >= f.i0 && p.i <= f.i1);
+          const tieneF = (f, w) => pf(f).some((p) => p.k === w);
+          const aF = (f, w, fr) => { const p = pf(f).find((q) => q.k === w); return p ? p.ls : f.ls + fr * (f.le - f.ls); };
+          const finF = (f, w, fr) => { const p = pf(f).find((q) => q.k === w); return p ? p.le : f.ls + fr * (f.le - f.ls); };
+
+          const K = ["hook", "duda", "sube", "banderas", "eeuu", "euro", "japon", "tres", "pesado", "quietos", "esq", "costes", "basta"];
+          const tipo = (f) => {
+            if (tieneF(f, "partes")) return "hook";
+            if (tieneF(f, "lados")) return "duda";
+            if (tieneF(f, "puntillas")) return "sube";
+            if (tieneF(f, "noventa")) return "banderas";
+            if (tieneF(f, "sesenta")) return "eeuu";
+            if (tieneF(f, "cuarenta")) return "euro";
+            if (tieneF(f, "subieron")) return "japon";
+            if (tieneF(f, "veinticuatro")) return "tres";
+            if (tieneF(f, "pesado")) return "pesado";
+            if (tieneF(f, "parece")) return "quietos";
+            if (tieneF(f, "coste")) return "costes";
+            return "basta";
+          };
+          const ANTES = { hook: null, duda: "hook", sube: "duda", banderas: "sube", eeuu: "banderas", euro: "eeuu", japon: "euro", tres: "japon", pesado: "tres", quietos: "pesado", costes: "esq", basta: "costes" };
+
+          // ---- estado final de una fila, pintado de golpe (para la primera fila de la escena)
+          const ve = (sel, o) => gsap.set(sel, { opacity: o === undefined ? 1 : o });
+          gsap.set(["#ip-pjb", "#ip-mide", "#ip-aviso"], { opacity: 0 });
+          function pinta(k) {
+            const i = K.indexOf(k);
+            gsap.set("#ip-win", k === "sube" ? VEN.ALTA : (k === "pesado" || k === "esq") ? VEN.ESQ : VEN.G);
+            ve("#ip-a96");
+            if (i >= K.indexOf("banderas")) { ve("#ip-a20"); ve("#ip-ley"); }
+            const fija = (p, kk, punta) => { gsap.set(rect[p], { attr: { width: ancho(kk) } }); gsap.set(ban[p], { opacity: 1, ...(punta ? enPunta(p, kk) : enFila[p]) }); };
+            if (k === "hook") P3.forEach((p) => { fija(p, 11, true); gsap.set(ban[p], enPuntaH(p, 11)); });
+            else {
+              fija("us", i >= K.indexOf("eeuu") ? N : 0, i >= K.indexOf("eeuu"));
+              fija("eu", i >= K.indexOf("euro") ? N : 0, i >= K.indexOf("euro"));
+              fija("jp", i >= K.indexOf("japon") ? N : 0, i >= K.indexOf("japon"));
+            }
+            if (i >= K.indexOf("eeuu")) ve(pct.us);
+            if (i >= K.indexOf("euro")) ve(pct.eu);
+            if (i >= K.indexOf("tres")) ve(pct.jp);
+            if (k === "eeuu") { ve([ban.eu, ban.jp, ley.eu, ley.jp], 0.35); }
+            if (k === "duda") { ve("#ip-int"); ve("#ip-igual"); }
+            if (k === "sube") { ve("#ip-pjb"); ve("#ip-mide"); }
+            if (k === "banderas") { ve("#ip-mismo"); ve("#ip-flp"); }
+            if (k === "euro") { ve("#ip-baj"); ve("#ip-bajl"); ve("#ip-raya"); }
+            if (k === "japon") ve("#ip-cero");
+            if (k === "tres") { ve("#ip-cero", 0.75); gsap.set("#ip-cero", { y: -76 }); gsap.set("#ip-cero i", { width: 168 }); ve("#ip-br"); ve("#ip-a24"); }
+            if (k === "costes") { P3.forEach((p) => ve(pct[p], 0)); ve(["#ip-cus2", "#ip-ceu2", "#ip-cjp2"]); }
+          }
+
+          // ---- lo que pasa en cada fila
+          function anima(k, f, primera) {
+            const t0 = primera ? 0.02 : f.ls + 0.02;
+            const tv = Math.max(t0, f.vs - 0.1);
+            if (k === "hook") {
+              // X: «La inflación no es igual en todas partes»: se abre la ventana y las tres líneas salen del mismo punto y se separan
+              A.abre($("ip-win"), 0);
+              A.salta($("ip-a96"), 0.2, 0);
+              const a = 0.3, b = Math.max(a + 0.8, f.ve - 0.1);
+              P3.forEach((p) => { tl.set(ban[p], { opacity: 1, ...enPunta(p, 0) }, a); crece(p, a, b, 0, 11, enPuntaH); });
+            } else if (k === "duda") {
+              // {{PJ_B}}: «¿Los precios no suben igual en todos lados?»: las líneas vuelven al punto de salida, las banderas juntas y el «?»
+              P3.forEach((p) => { vuelve(p, tv, tv + 0.4, 11); tl.to(ban[p], { ...enFila[p], duration: 0.4, ease: "steps(5)" }, tv); });
+              const ti = Math.max(tv + 0.45, aF(f, "precios", 0.6) - 0.1);
+              A.salta($("ip-int"), ti, -6);
+              tl.to("#ip-int", { keyframes: [{ y: -14 }, { y: 0 }], duration: 0.5, ease: "power1.inOut", repeat: 3 }, ti + 0.3);
+              A.salta($("ip-igual"), Math.max(ti + 0.2, aF(f, "igual", 0.75) - 0.1), 2);
+            } else if (k === "sube") {
+              // X: «Saluda tú y ponte de puntillas, que no llegas al gráfico»: la ventana sube muy por encima de {{PJ_B}}
+              tl.set(["#ip-int", "#ip-igual"], { opacity: 0 }, t0);
+              lleva("ALTA", t0 + 0.3);
+              const tb = Math.max(t0 + 0.7, aF(f, "puntillas", 0.45) - 0.35);
+              A.salta($("ip-pjb"), tb, 0);
+              const tp = Math.max(tb + 0.25, aF(f, "puntillas", 0.5));
+              [0, 0.32, 0.64].forEach((d) => tl.to("#ip-pjb", { keyframes: [{ y: -30, scaleY: 1.08 }, { y: 0, scaleY: 1 }], duration: 0.28, ease: "power1.inOut" }, tp + d));
+              const tm = Math.max(tp + 0.3, aF(f, "llegas", 0.75) - 0.1);
+              tl.fromTo("#ip-mide", { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: 0.25, ease: "steps(6)", immediateRender: false }, tm);
+              A.tiembla($("ip-win"), tm + 0.3);
+            } else if (k === "banderas") {
+              // X: «Son los precios de Estados Unidos, Europa y Japón, desde el mismo punto en 1996»
+              tl.set(["#ip-pjb", "#ip-mide"], { opacity: 0 }, t0);
+              lleva("G", t0);
+              const tu = Math.max(t0 + 0.35, aF(f, "estados", 0.3) - 0.05);
+              const te = Math.max(tu + 0.25, aF(f, "europa", 0.45) - 0.05);
+              const tj = Math.max(te + 0.25, aF(f, "japon", 0.55) - 0.05);
+              tl.set("#ip-ley", { opacity: 1 }, tu);
+              [["us", tu], ["eu", te], ["jp", tj]].forEach(([p, t]) => {
+                tl.fromTo(ley[p], { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.18, ease: "steps(4)", immediateRender: false }, t);
+                tl.fromTo(ban[p], { scale: 1 }, { keyframes: [{ scale: 1.35 }, { scale: 1 }], duration: 0.3, ease: "steps(3)", immediateRender: false }, t);
+              });
+              gsap.set(P3.map((p) => ley[p]), { opacity: 0 });
+              const tpu = Math.max(tj + 0.2, aF(f, "punto", 0.7) - 0.05);
+              tl.fromTo("#ip-punto", { attr: { r: 12 } }, { keyframes: [{ attr: { r: 22 } }, { attr: { r: 12 } }, { attr: { r: 22 } }, { attr: { r: 12 } }], duration: 0.6, ease: "steps(4)", immediateRender: false }, tpu);
+              tl.set("#ip-flp", { opacity: 1 }, tpu);
+              A.salta($("ip-mismo"), tpu + 0.05, -2);
+              const tn = Math.max(tpu + 0.2, aF(f, "noventa", 0.85) - 0.1);
+              tl.fromTo("#ip-a96", { scale: 1 }, { keyframes: [{ scale: 1.5 }, { scale: 1 }], duration: 0.4, ease: "steps(4)", immediateRender: false }, tn);
+              A.salta($("ip-a20"), tn + 0.3, 0);
+            } else if (k === "eeuu") {
+              // X: «Hasta 2020, en Estados Unidos suben un 65 %»: las otras dos esperan en gris
+              tl.set(["#ip-mismo", "#ip-flp"], { opacity: 0 }, t0);
+              tl.set([ban.eu, ban.jp, ley.eu, ley.jp], { opacity: 0.35 }, t0);
+              tl.fromTo("#ip-a20", { scale: 1 }, { keyframes: [{ scale: 1.5 }, { scale: 1 }], duration: 0.4, ease: "steps(4)", immediateRender: false }, Math.max(t0, aF(f, "veinte", 0.2) - 0.1));
+              const a = Math.max(t0 + 0.3, aF(f, "estados", 0.4) - 0.1), b = Math.max(a + 0.8, aF(f, "sesenta", 0.75) - 0.05);
+              tl.set(ban.us, enPunta("us", 0), a);
+              crece("us", a, b, 0, N);
+              A.salta(pct.us, b + 0.05, -3);
+            } else if (k === "euro") {
+              // X: «En la zona euro, un 47 %: se queda a media altura, como tú»
+              tl.set([ban.eu, ley.eu], { opacity: 1 }, t0);
+              const a = Math.max(t0 + 0.05, aF(f, "zona", 0.15) - 0.1), b = Math.max(a + 0.8, aF(f, "cuarenta", 0.5) - 0.05);
+              tl.set(ban.eu, enPunta("eu", 0), a);
+              crece("eu", a, b, 0, N);
+              A.salta(pct.eu, b + 0.05, 3);
+              // «media altura»: la raya roja a la altura del +47 %; el pique: {{PJ_B}} pixel, con la cabeza justo ahí
+              const tm = Math.max(b + 0.3, aF(f, "media", 0.6) - 0.05);
+              tl.fromTo("#ip-raya", { opacity: 1, scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.2, ease: "steps(5)", immediateRender: false }, tm);
+              const tb = Math.max(tm + 0.25, aF(f, "bajito", 0.85) - 0.12);
+              A.salta($("ip-baj"), tb, 0);
+              A.salta($("ip-bajl"), tb + 0.12, -3);
+            } else if (k === "japon") {
+              // X: «Y en Japón, los precios no subieron nada»
+              tl.set(["#ip-baj", "#ip-bajl", "#ip-raya"], { opacity: 0 }, t0);
+              tl.set([ban.jp, ley.jp], { opacity: 1 }, t0);
+              const a = Math.max(t0 + 0.05, aF(f, "japon", 0.1) - 0.05), b = Math.max(a + 0.8, aF(f, "nada", 0.7) - 0.35);
+              tl.set(ban.jp, enPunta("jp", 0), a);
+              crece("jp", a, b, 0, N);
+              A.salta($("ip-cero"), b + 0.05, -3);
+            } else if (k === "tres") {
+              // {{PJ_B}}: «Nada no: un 3 % en 24 años»: el 0 % se tacha, la lupa va a la punta y sale el +3 %
+              const tt = Math.max(t0 + 0.05, tv);
+              tl.to("#ip-cero i", { width: 168, duration: 0.2, ease: "steps(4)" }, tt);
+              const tlu = tt + 0.25;
+              tl.fromTo("#ip-lupa", { opacity: 1, x: 760, y: 120 }, { x: 494, y: 330, duration: 0.35, ease: "steps(6)", immediateRender: false }, tlu);
+              const t3 = Math.max(tlu + 0.4, aF(f, "tres", 0.5) - 0.15);
+              tl.to("#ip-cero", { y: -76, opacity: 0.75, duration: 0.2, ease: "steps(4)" }, t3);
+              A.salta(pct.jp, t3 + 0.12, 3);
+              tl.to("#ip-lupa", { opacity: 0, duration: 0.1 }, t3 + 0.9);
+              const t24 = Math.max(t3 + 0.35, aF(f, "veinticuatro", 0.65) - 0.1);
+              tl.set("#ip-br", { opacity: 1 }, t24);
+              A.salta($("ip-a24"), t24 + 0.05, 0);
+            } else if (k === "pesado") {
+              // X: «Eso iba a decirlo yo, pesado»: la gráfica se encoge a la esquina con las tres cifras a la vista
+              tl.set(["#ip-cero", "#ip-br", "#ip-a24", "#ip-lupa"], { opacity: 0 }, t0);
+              lleva("ESQ", Math.max(t0 + 0.05, tv));
+              A.tiembla($("ip-win"), Math.max(t0 + 0.5, aF(f, "pesado", 0.8) - 0.05));
+            } else if (k === "quietos") {
+              // {{PJ_B}}: «Pues eso suena muy bien»: vuelve grande; Japón, PRECIOS QUIETOS con su visto bueno; las otras dos, al fondo
+              lleva("G", t0);
+              const ts = Math.max(t0 + 0.35, aF(f, "suena", 0.2) - 0.1);
+              tl.to(["#ip-lus", "#ip-leu", ban.us, ban.eu], { opacity: 0.25, duration: 0.15, ease: "steps(3)" }, ts);
+              tl.to([pct.us, pct.eu, pct.jp], { opacity: 0, duration: 0.1, ease: "steps(2)" }, ts);
+              A.salta($("ip-quietos"), ts + 0.15, -3);
+              tl.fromTo("#ip-ljp", { attr: { "stroke-width": 10 } }, { attr: { "stroke-width": 16 }, duration: 0.2, ease: "steps(3)", immediateRender: false }, ts + 0.15);
+            } else if (k === "costes") {
+              // X: «Cada país va por su camino, y cada camino tiene su coste»: vuelve grande y cada línea dice su coste.
+              // 009 QA (4-nov): las tres etiquetas salen ya con «Cada país va por su camino» (no al final de la frase) y se
+              // quedan puestas durante la fila siguiente hasta que salta el aviso, para que se lean sin voz.
+              lleva("G", t0);
+              const tc = Math.max(t0 + 0.35, aF(f, "cada", 0.45) - 0.05);
+              tl.to([pct.us, pct.eu, pct.jp], { opacity: 0, duration: 0.05 }, tc);
+              const sal = [["us", "#ip-cus2", -2], ["eu", "#ip-ceu2", 2], ["jp", "#ip-cjp2", -1]];
+              sal.forEach(([p, el, g], i) => {
+                const t = tc + i * 0.35;
+                tl.fromTo("#ip-l" + p, { attr: { "stroke-width": 10 } }, { keyframes: [{ attr: { "stroke-width": 18 } }, { attr: { "stroke-width": 10 } }], duration: 0.3, ease: "steps(2)", immediateRender: false }, t);
+                tl.fromTo(ban[p], { scale: 1 }, { keyframes: [{ scale: 1.25 }, { scale: 1 }], duration: 0.3, ease: "steps(3)", immediateRender: false }, t);
+                A.salta($(el.slice(1)), t + 0.05, g);
+              });
+              // «cada camino tiene su coste»: las tres etiquetas laten a la vez
+              const tk = Math.max(tc + 1.2, aF(f, "coste", 0.9) - 0.1);
+              tl.to(["#ip-cus2", "#ip-ceu2", "#ip-cjp2"], { keyframes: [{ scale: 1.08 }, { scale: 1 }], duration: 0.3, ease: "steps(3)" }, tk);
+            } else if (k === "basta") {
+              // {{PJ_B}}: «tener los precios quietos no basta para que un país vaya bien»: Japón se ilumina y salta el aviso.
+              // 009 QA (4-nov): las etiquetas de coste siguen puestas hasta que salta el aviso
+              tl.to(["#ip-lus", "#ip-leu", ban.us, ban.eu], { opacity: 0.25, duration: 0.15, ease: "steps(3)" }, t0 + 0.1);
+              tl.fromTo("#ip-ljp", { attr: { "stroke-width": 10 } }, { attr: { "stroke-width": 18 }, duration: 0.2, ease: "steps(3)", immediateRender: false }, Math.max(t0 + 0.2, aF(f, "quietos", 0.3) - 0.1));
+              tl.fromTo("#ip-cjp2", { scale: 1 }, { keyframes: [{ scale: 1.1 }, { scale: 1 }], duration: 0.3, ease: "steps(3)", immediateRender: false }, Math.max(t0 + 0.2, aF(f, "quietos", 0.3) - 0.1));
+              const tb = Math.max(t0 + 0.5, aF(f, "basta", 0.6) - 0.2);
+              tl.to(["#ip-cus2", "#ip-ceu2", "#ip-cjp2"], { opacity: 0, duration: 0.1 }, tb);
+              A.abre($("ip-aviso"), tb);
+              A.tiembla($("ip-aviso"), tb + 0.2);
+            }
+          }
+          // la línea crece año a año (a saltos, como en un ordenador de los 90) y la bandera va en la punta
+          function crece(p, a, b, de, hasta, punta) {
+            const paso = (b - a) / Math.max(1, hasta - de);
+            for (let k = de + 1; k <= hasta; k++) {
+              const t = a + (k - de) * paso;
+              tl.set(rect[p], { attr: { width: ancho(k) } }, t);
+              tl.set(ban[p], (punta || enPunta)(p, k), t);
+            }
+          }
+          function vuelve(p, a, b, de) {
+            const paso = (b - a) / Math.max(1, de);
+            for (let k = de - 1; k >= 0; k--) tl.set(rect[p], { attr: { width: ancho(k) } }, a + (de - k) * paso);
+          }
+
+          E.filas.forEach((f, i) => {
+            const k = tipo(f);
+            if (i === 0 && ANTES[k]) pinta(ANTES[k]);
+            anima(k, f, i === 0);
+          });
+          window.__timelines["escena-paises"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

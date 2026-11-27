@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (guion v2, sin analogías): a la izquierda se desenrolla el ticket de los gastos del mes;
+           «multiplícalos por trescientos» salta el × 300; «lo que necesitas invertido» se abre la hucha y el total del
+           ticket cae dentro; «para no volver a trabajar» sale su etiqueta. Fila de {{PJ_B}} («¿Trescientas veces?»): salta un
+           interrogante enorme encima del × 300 */
+        #hc-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #hc-tk { left: 50px; top: 330px; width: 430px; height: 650px; }
+        #hc-tc { height: 554px; background: var(--apoyo1); }
+        #hc-papel { position: absolute; left: 34px; top: 0; width: 356px; height: 500px; background: var(--papel); border: 4px solid var(--tinta); border-top: none; overflow: hidden; transform-origin: 50% 0; }
+        .hc-fila { position: absolute; left: 20px; width: 316px; height: 66px; display: flex; align-items: center; gap: 18px; }
+        .hc-fila b { font: 700 26px "Plex", monospace; color: var(--tinta); white-space: nowrap; }   /* 19-nov: el nombre de cada gasto, sin importes inventados */
+        #hc-total { position: absolute; left: 20px; top: 424px; width: 316px; height: 60px; border-top: 6px dashed var(--tinta); font: 700 40px "Plex", monospace; padding-top: 8px; }
+        #hc-hw { left: 560px; top: 330px; width: 470px; height: 650px; }
+        #hc-hc { height: 554px; }
+        #hc-hucha { position: absolute; left: 22px; top: 70px; }
+        #hc-etq { left: 600px; top: 760px; font-size: 40px; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.15; }
+        #hc-p300 { left: 380px; top: 560px; font-size: 66px; }
+        #hc-mon { position: absolute; left: 190px; top: 760px; opacity: 0; }
+        #hc-preg { left: 410px; top: 330px; font: 400 200px "Terminal", monospace; line-height: 0.8; padding: 10px 34px 26px; }
+      </style>
+      <div id="root" data-composition-id="escena-hucha300" data-width="1080" data-height="1920">
+        <div id="hc-capa">
+          <div class="w95" id="hc-tk">
+            <div class="w95-tit"><span data-pix="ticket" data-px="3"></span>Gastos del mes</div>
+            <div class="w95-cuerpo" id="hc-tc">
+              <div id="hc-papel">
+                <div id="hc-filas"></div>
+                <div id="hc-total">TOTAL</div>
+              </div>
+              <div class="fuente95">Fuente: Bengen, 1994</div>
+            </div>
+          </div>
+          <div class="w95" id="hc-hw">
+            <div class="w95-tit"><span data-pix="hucha" data-px="3"></span>Hucha<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="hc-hc"><span id="hc-hucha" data-art="hucha" data-px="7"></span><div class="fuente95">Fuente: Bengen, 1994</div></div>
+          </div>
+          <div class="pildora oro" id="hc-etq"><span>NO VOLVER</span><span>A TRABAJAR</span></div>
+          <span id="hc-mon" data-art="moneda" data-px="5"></span>
+          <div class="pildora alarma" id="hc-p300">× 300</div>
+          <div class="pildora oro" id="hc-preg">?</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-hucha300");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // el ticket: una fila por gasto del mes (icono pixel + su nombre, sin importes: los pone cada uno)
+          const ICON = ["casa", "bombilla", "carro", "cafe", "ticket", "billete"];
+          const NOM = ["CASA", "LUZ Y AGUA", "SÚPER", "CAFÉS", "RECIBOS", "OTROS"];
+          const filas = ICON.map((n, i) => {
+            const f = document.createElement("div"); f.className = "hc-fila"; f.style.top = 10 + i * 67 + "px";
+            f.innerHTML = '<span data-pix="' + (n === "casa" ? "carpeta" : n) + '" data-px="4"></span><b>' + NOM[i] + '</b>';
+            $("hc-filas").appendChild(f); return f;
+          });
+          PIXAR($("hc-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#hc-hw", "#hc-etq", "#hc-p300", "#hc-preg"], { opacity: 0 });
+
+          // «Coge tus gastos del mes»: el ticket se abre y se desenrolla desde el primer fotograma
+          A.abre($("hc-tk"), 0, 0.12);
+          const tg = Math.min(0.5, Math.max(0.12, E.anclaFin("mes", 0.12) - 0.4));
+          tl.fromTo("#hc-papel", { scaleY: 0.05 }, { scaleY: 1, duration: 0.45, ease: "steps(8)" }, 0.1);
+          filas.forEach((f, i) => tl.fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.14 + i * 0.06));
+          tl.fromTo("#hc-total", { opacity: 0 }, { opacity: 1, duration: 0.01 }, tg + 0.3);
+          // «multiplícalos por trescientos»
+          const tm = Math.max(0.7, E.ancla("trescientos", 0.3) - 0.05);
+          A.salta($("hc-p300"), tm, -4);
+          // «lo que necesitas invertido»: se abre la hucha y el total del ticket cae dentro
+          const ti = Math.max(tm + 0.35, E.ancla("invertido", 0.55) - 0.2);
+          A.abreDesde($("hc-hw"), [795, 1880], ti, 0.2);
+          tl.set("#hc-mon", { opacity: 1 }, ti + 0.25);
+          tl.fromTo("#hc-mon", { x: 0, y: 0 }, { keyframes: [{ x: 300, y: -260, duration: 0.22, ease: "power2.out" }, { x: 610, y: -320, duration: 0.2, ease: "power2.in" }] }, ti + 0.25);
+          tl.set("#hc-mon", { opacity: 0 }, ti + 0.68);
+          A.tiembla($("hc-hw"), ti + 0.68);
+          // «para no volver a trabajar»
+          const tt = Math.max(ti + 0.75, E.ancla("volver", 0.8) - 0.1);
+          A.salta($("hc-etq"), tt, -3);
+          // fila de {{PJ_B}}: «¿Trescientas veces tus gastos?»
+          if (E.filas.length > 1) {
+            const f2 = E.filas[1];
+            const tq = Math.max(f2.ls + 0.05, E.ancla("trescientas", (f2.vs + 0.1) / E.dur) - 0.05);
+            A.salta($("hc-preg"), tq, 6);
+            A.tiembla($("hc-p300"), tq + 0.15);
+            // v3: «Tú te has dado un golpe en la cabeza»: el interrogante se tambalea con «golpe»
+            const ts = Math.max(tq + 0.4, E.ancla("golpe", (f2.vs + 0.9) / E.dur) - 0.05);
+            tl.fromTo("#hc-preg", { rotation: 6 }, { keyframes: [{ rotation: -8 }, { rotation: 10 }, { rotation: 6 }], duration: 0.4, ease: "none" }, ts);
+          }
+          window.__timelines["escena-hucha300"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

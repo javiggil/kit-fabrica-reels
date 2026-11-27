@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (010-deuda-vence, 3-nov-2026): los intereses de un año de la deuda de EE. UU., a escala.
+           1.ª vez: «pasan de trescientos ochenta y nueve mil millones» → crece la barra de 2021 (389.000 M$); «a más de un billón»
+           → crece la de 2026 (1,07 BILLONES $, ×2,75); «el doble» → salta un ×2 encima.
+           2.ª vez ({{PJ_B}} corrige): el ×2 se tacha con una cruz roja, sale ×2,75 y la diferencia entre las dos barras se enciende en
+           rojo (+680.000 M$). 3.ª vez: la misma ventana, acabada, vuelve a asomar desde abajo. Fuente abajo */
+        #fc-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #fc-win { left: 50px; top: 320px; width: 980px; height: 670px; }
+        #fc-cuerpo { height: 574px; }
+        #fc-suelo { position: absolute; left: 60px; top: 440px; width: 820px; height: 6px; background: var(--tinta); }
+        .fc-b { position: absolute; bottom: 128px; width: 170px; border: 5px solid var(--tinta); border-bottom: none; background: var(--acento); overflow: hidden; }
+        #fc-b1 { left: 120px; } #fc-b2 { left: 470px; }
+        #fc-dif { position: absolute; left: 0; right: 0; top: 0; background: var(--apoyo2); opacity: 0; }
+        .fc-ano { position: absolute; top: 452px; width: 170px; text-align: center; font: 700 40px "Plex", monospace; }
+        .fc-et { font-size: 34px; }
+        #fc-e1 { left: 70px; } #fc-e2 { left: 380px; }
+        #fc-x2 { left: 300px; top: 30px; font-size: 64px; }
+        #fc-cruz { position: absolute; left: 318px; top: 6px; z-index: 6; }
+        #fc-x3 { font-size: 50px; }
+        #fc-mas { font-size: 30px; }
+      </style>
+      <div id="root" data-composition-id="escena-factura" data-width="1080" data-height="1920">
+        <div id="fc-capa">
+          <div class="w95" id="fc-win">
+            <div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Intereses de un año<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="fc-cuerpo">
+              <div id="fc-suelo"></div>
+              <div class="fc-b" id="fc-b1"></div>
+              <div class="fc-b" id="fc-b2"><div id="fc-dif"></div></div>
+              <div class="fc-ano" style="left:120px">2021</div><div class="fc-ano" style="left:470px">2026</div>
+              <div class="pildora clara fc-et" id="fc-e1">389.000 M$</div>
+              <div class="pildora clara fc-et" id="fc-e2">1,07 BILLONES $</div>
+              <div class="pildora oro" id="fc-x2">×2</div>
+              <span id="fc-cruz" data-pix="cruz" data-px="11"></span>
+              <div class="pildora alarma" id="fc-x3">×2,75</div>
+              <div class="pildora alarma" id="fc-mas">+680.000 M$ MÁS QUE EN 2021</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU., años fiscales 2021 y 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-factura");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("fc-capa"));
+          const A = ANIM95(tl);
+          // a escala: 1.068,5 mil millones = 300 px; 389 mil millones = 109 px; la diferencia (679,4) = 191 px
+          const H2 = 300, H1 = Math.round(H2 * 389 / 1068.5);
+          const SUELO = 440;   // la base de las barras (top del suelo)
+          const pon = (el, h) => gsap.set(el, { height: h });
+          gsap.set("#fc-dif", { height: H2 - H1 });
+          // las etiquetas encima de cada barra
+          gsap.set("#fc-e1", { top: SUELO - H1 - 66 }); gsap.set("#fc-e2", { top: SUELO - H2 - 62 });
+          gsap.set("#fc-x2", { left: 690, top: SUELO - H2 + 10 }); gsap.set("#fc-cruz", { left: 690, top: SUELO - H2 - 6 });
+          gsap.set("#fc-x3", { left: 650, top: SUELO - H2 + 130 }); gsap.set("#fc-mas", { left: 24, top: 8 });
+          const todo = ["#fc-e1", "#fc-e2", "#fc-x2", "#fc-cruz", "#fc-x3", "#fc-mas"];
+          if (E.n === 1) {
+            gsap.set(todo, { opacity: 0 }); pon("#fc-b1", 0); pon("#fc-b2", 0);
+            A.abreDesde($("fc-win"), [100, 1880], 0, 0.2);
+            // «de trescientos ochenta y nueve mil millones»
+            const t1 = Math.max(0.3, E.ancla("trescientos", 0.2) - 0.1);
+            tl.to("#fc-b1", { height: H1, duration: 0.3, ease: "steps(5)" }, t1);
+            A.salta($("fc-e1"), t1 + 0.25, -2);
+            // «a más de un billón»
+            const t2 = Math.max(t1 + 0.6, E.ancla("billon", 0.5) - 0.3);
+            tl.to("#fc-b2", { height: H2, duration: 0.4, ease: "steps(8)" }, t2);
+            A.salta($("fc-e2"), t2 + 0.35, 2);
+            // fila 2: «Vamos, que pagan el doble de intereses»: ×2 encima de la barra de 2026
+            if (E.filas.length > 1) {
+              // (QA 3-nov: en «doble» se veía menos de medio segundo antes del barrido; sale en «pagan»)
+              const tx = Math.max(E.filas[1].ls + 0.1, E.ancla("pagan", (E.filas[1].ls + 0.3) / E.dur) - 0.05);
+              A.salta($("fc-x2"), tx, -6);
+            }
+          } else if (E.n === 2) {
+            // {{PJ_B}} corrige: «Casi el triple…»: el ×2 se tacha y sale ×2,75; «seiscientos ochenta mil millones más»: la diferencia en rojo
+            gsap.set(["#fc-cruz", "#fc-x3", "#fc-mas"], { opacity: 0 });
+            pon("#fc-b1", H1); pon("#fc-b2", H2);
+            const tc = Math.max(0.15, E.ancla("casi", 0.05));
+            tl.fromTo("#fc-cruz", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.14, ease: "power4.in" }, tc);
+            A.tiembla($("fc-x2"), tc + 0.14);
+            A.salta($("fc-x3"), Math.max(tc + 0.25, E.ancla("triple", 0.12) - 0.05), -2);
+            const td = Math.max(tc + 0.6, E.ancla("seiscientos", 0.3) - 0.08);
+            tl.fromTo("#fc-dif", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "steps(3)" }, td);
+            A.salta($("fc-mas"), td + 0.15, 2);
+          } else {
+            // 3.ª vez: la ventana, acabada, vuelve a asomar desde abajo
+            pon("#fc-b1", H1); pon("#fc-b2", H2);
+            gsap.set(["#fc-dif", "#fc-cruz"], { opacity: 1 });
+            tl.fromTo("#fc-win", { y: 760 }, { y: 0, duration: 0.45, ease: "back.out(1.4)" }, 0.1);
+          }
+          window.__timelines["escena-factura"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

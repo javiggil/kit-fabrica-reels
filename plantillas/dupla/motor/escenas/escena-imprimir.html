@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (006, 3-nov-2026): «pudo imprimir más dinero»: una impresora saca billetes nuevos uno
+           detrás de otro; «lo gastó en carreteras y puentes»: los billetes vuelan a la derecha y allí se va dibujando una
+           carretera con su puente */
+        #im-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #im-win { left: 50px; top: 340px; width: 910px; height: 620px; }
+        #im-cuerpo { height: 524px; }
+        #im-imp { position: absolute; left: 30px; top: 40px; }
+        .im-b { position: absolute; left: 100px; top: 200px; }
+        #im-mas { left: 40px; top: 420px; font-size: 32px; }
+        #im-pte { position: absolute; left: 430px; top: 200px; }
+        #im-flecha { position: absolute; left: 330px; top: 70px; font: 400 120px "Terminal", monospace; line-height: 1; color: var(--tinta); }
+        #im-et { left: 520px; top: 30px; font-size: 32px; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.15; }
+      </style>
+      <div id="root" data-composition-id="escena-imprimir" data-width="1080" data-height="1920">
+        <div id="im-capa">
+          <div class="w95" id="im-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Imprimir dinero<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="im-cuerpo">
+              <span id="im-imp" data-art="impresora" data-px="5"></span>
+              <div id="im-bs"></div>
+              <div class="pildora" id="im-mas">MÁS DINERO</div>
+              <div id="im-flecha">→</div>
+              <span id="im-pte" data-art="puente" data-px="6"></span>
+              <div class="pildora clara" id="im-et"><span>CARRETERAS</span><span>Y PUENTES</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-imprimir");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const N = 6;
+          const bs = [];
+          for (let k = 0; k < N; k++) {
+            const s = document.createElement("span"); s.className = "im-b"; s.setAttribute("data-art", "billete"); s.setAttribute("data-px", "3");
+            s.setAttribute("data-layout-allow-overlap", ""); $("im-bs").appendChild(s); bs.push(s);
+          }
+          PIXAR($("im-capa"));
+          const A = ANIM95(tl);
+          gsap.set(bs.concat(["#im-mas", "#im-flecha", "#im-et"]), { opacity: 0 });
+          gsap.set("#im-pte", { clipPath: "inset(0 100% 0 0)" });
+
+          A.abre($("im-win"), 0, 0.12);
+          // «pudo imprimir más dinero»: la impresora tiembla y saca billetes que se apilan debajo
+          const ti = Math.max(0.15, E.ancla("imprimir", 0.15) - 0.1);
+          const tg = Math.max(ti + 0.9, E.ancla("gasto", 0.5) - 0.1);
+          const paso = Math.min(0.16, (tg - ti - 0.2) / N);
+          bs.forEach((b, k) => {
+            const t = ti + k * paso;
+            A.tiembla($("im-imp"), t);
+            tl.fromTo(b, { opacity: 0, y: -60, x: 0 }, { opacity: 1, y: 50 + k * -8, x: (k % 2) * 14, duration: 0.14, ease: "steps(3)" }, t);
+          });
+          A.salta($("im-mas"), ti + 0.25, -3);
+          // «lo gastó en carreteras y puentes»: los billetes vuelan a la derecha y se dibuja la carretera con su puente
+          A.sale($("im-flecha"), tg);
+          bs.forEach((b, k) => tl.to(b, { x: 470 + (k % 3) * 120, y: 180 + (k % 2) * 30, opacity: 0, duration: 0.3, ease: "power2.in" }, tg + 0.05 + k * 0.06));
+          const tc = Math.max(tg + 0.3, E.ancla("carreteras", 0.65) - 0.1);
+          tl.to("#im-pte", { clipPath: "inset(0 0% 0 0)", duration: Math.max(0.5, E.ancla("puentes", 0.85) - tc + 0.2), ease: "steps(8)" }, tc);
+          A.salta($("im-et"), Math.max(tc + 0.3, E.ancla("puentes", 0.85)), 2);
+          window.__timelines["escena-imprimir"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

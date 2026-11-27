@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (010-deuda-vence, 3-nov-2026): la bomba de relojería del original.
+           1.ª vez (hook): ventana «Deuda de EE. UU.» con un montón de recibos y la bandera; la bomba cae encima con el reloj en
+           marcha y la mecha encendida; salta la etiqueta +7 BILLONES $ y la fuente abajo. {{PJ_B}}: «¿De qué bomba…?» → aviso
+           ¿QUÉ BOMBA? y un interrogante encima del reloj.
+           2.ª vez (cierre): «la bomba explota el martes que viene» → calendario de la semana, la bomba encima del martes, que se
+           rodea en rojo, y el reloj corre más deprisa */
+        #bm-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #bm-win { left: 50px; top: 320px; width: 980px; height: 670px; }
+        #bm-cuerpo { height: 574px; }
+        .bm-rec { position: absolute; }
+        #bm-band { position: absolute; left: 70px; top: 250px; transform-origin: 0 100%; }
+        #bm-bomba { position: absolute; left: 470px; top: 6px; z-index: 3; }
+        #bm-aguja { position: absolute; left: 0; top: 0; z-index: 4; }
+        #bm-chispa { position: absolute; z-index: 4; }
+        #bm-tag { left: 30px; top: 30px; font-size: 44px; z-index: 5; }
+        #bm-q { position: absolute; z-index: 6; font: 700 150px "Pixel", monospace; color: var(--apoyo2); text-shadow: 6px 6px 0 var(--tinta); opacity: 0; }
+        /* QA 3-nov: con 540 px, «BOMBA?» se salía del aviso por la derecha */
+        #bm-aviso { left: 60px; top: 760px; width: 740px; height: 250px; z-index: 8; }
+        #bm-aviso .w95-gris { height: 162px; }
+        #bm-avi { position: absolute; left: 24px; top: 24px; }
+        #bm-avt { position: absolute; left: 140px; top: 40px; font: 700 54px "Pixel", monospace; white-space: nowrap; }
+        /* 2.ª vez: el calendario */
+        #bm-cal { left: 50px; top: 600px; width: 980px; height: 370px; }
+        #bm-calc { height: 274px; }
+        .bm-dia { position: absolute; top: 14px; width: 120px; text-align: center; font: 700 44px "Plex", monospace; }
+        .bm-cel { position: absolute; top: 80px; width: 120px; height: 170px; border: 4px solid var(--gris-claro); background: var(--papel); }
+        .bm-dia.finde { color: var(--apoyo2); }   /* 19-nov: el fin de semana, en rojo como en el calendario de Windows; sin casillas grises */
+        #bm-aro { position: absolute; left: 126px; top: 70px; width: 140px; height: 190px; border: 12px solid var(--apoyo2); opacity: 0; }
+        #bm-pill { left: 380px; top: 480px; font-size: 34px; }
+      </style>
+      <div id="root" data-composition-id="escena-bomba" data-width="1080" data-height="1920">
+        <div id="bm-capa">
+          <div class="w95" id="bm-win">
+            <div class="w95-tit"><span data-art="banderaUS" data-px="1.2"></span>Deuda de EE. UU.<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="bm-cuerpo">
+              <div id="bm-pila"></div>
+              <span id="bm-band" data-art="banderaUS" data-px="4"></span>
+              <div class="pildora alarma" id="bm-tag">+7 BILLONES $</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU., sep-2026</div>
+            </div>
+          </div>
+          <div class="w95" id="bm-cal">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>La semana que viene<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="bm-calc"><div id="bm-sem"></div><div id="bm-aro"></div></div>
+          </div>
+          <span id="bm-bomba" data-art="bomba" data-px="7"></span>
+          <svg id="bm-aguja" width="140" height="140" viewBox="-70 -70 140 140"><line x1="0" y1="0" x2="0" y2="-48" stroke="var(--apoyo2)" stroke-width="10" stroke-linecap="square" /><line x1="0" y1="0" x2="30" y2="0" stroke="var(--tinta)" stroke-width="10" stroke-linecap="square" /><rect x="-8" y="-8" width="16" height="16" fill="var(--tinta)" /></svg>
+          <span id="bm-chispa" data-art="chispa" data-px="6"></span>
+          <div id="bm-q">?</div>
+          <div class="w95" id="bm-aviso" data-layout-allow-overlap>
+            <div class="w95-tit alarma"><span data-pix="aviso" data-px="3"></span>Aviso<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris"><span id="bm-avi" data-art="aviso" data-px="2.6"></span><div id="bm-avt">¿QUÉ BOMBA?</div></div>
+          </div>
+          <div class="pildora alarma" id="bm-pill">EL MARTES QUE VIENE</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-bomba");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const cierre = E.n > 1;
+          // el montón de recibos (1.ª vez)
+          [[300, 330, -6], [420, 340, 4], [540, 334, -3], [660, 340, 6], [780, 332, -4], [360, 270, 3], [480, 262, -5], [600, 268, 4], [720, 262, -2]].forEach(([x, y, r]) => {
+            const s = document.createElement("span"); s.className = "bm-rec"; s.setAttribute("data-art", "recibo"); s.setAttribute("data-px", "4.4");
+            s.style.left = x + "px"; s.style.top = y + "px"; s.style.transform = "rotate(" + r + "deg)"; $("bm-pila").appendChild(s);
+          });
+          // la semana (2.ª vez)
+          "LMXJVSD".split("").forEach((d, i) => {
+            const x = 6 + i * 128;
+            const c = document.createElement("div"); c.className = "bm-dia" + (i > 4 ? " finde" : ""); c.style.left = x + "px"; c.textContent = d; $("bm-sem").appendChild(c);
+            const q = document.createElement("div"); q.className = "bm-cel" + (i > 4 ? " finde" : ""); q.style.left = x + "px"; $("bm-sem").appendChild(q);
+          });
+          // la bomba: px y sitio según la vez; la aguja y la chispa van pegadas a la esfera (22,29) y a la mecha (33,3)
+          const px = cierre ? 5 : 7, bx = cierre ? 148 : 534, by = cierre ? 360 : 410;
+          $("bm-bomba").setAttribute("data-px", px);
+          PIXAR($("bm-capa"));
+          gsap.set("#bm-bomba", { left: bx, top: by });
+          gsap.set("#bm-aguja", { left: bx + 22 * px - 70, top: by + 29 * px - 70, scale: px / 7, transformOrigin: "50% 50%" });
+          gsap.set("#bm-chispa", { left: bx + 33 * px - 36, top: by + 3 * px - 36 });
+          gsap.set("#bm-q", { left: bx + 22 * px - 52, top: by + 29 * px - 100 });
+          const A = ANIM95(tl);
+          gsap.set(["#bm-aviso", "#bm-pill"], { opacity: 0 });
+          gsap.set(cierre ? "#bm-win" : "#bm-cal", { display: "none" });
+          gsap.set(["#bm-bomba", "#bm-aguja", "#bm-chispa"], { opacity: 0 });
+
+          const tb = Math.max(0.12, E.ancla("bomba", 0.1) - 0.12);
+          if (!cierre) {
+            A.abreDesde($("bm-win"), [100, 1880], 0, 0.2);
+            gsap.set(["#bm-tag", "#bm-band"], { opacity: 0 });
+            tl.fromTo("#bm-band", { opacity: 0, y: -300, rotation: -20 }, { opacity: 1, y: 0, rotation: 0, duration: 0.2, ease: "power4.in" }, 0.25);
+          } else {
+            A.abreDesde($("bm-cal"), [800, 1880], 0, 0.2);
+          }
+          // «la bomba»: cae encima (del montón o del martes) y rebota
+          tl.fromTo(["#bm-bomba", "#bm-aguja", "#bm-chispa"], { opacity: 0, y: -420 }, { opacity: 1, y: 0, duration: 0.26, ease: "power4.in" }, tb);
+          A.tiembla($(cierre ? "bm-cal" : "bm-win"), tb + 0.26);
+          // «de relojería»: la aguja da vueltas a saltos todo el rato (más deprisa en el cierre) y la chispa parpadea
+          const tr = tb + 0.3, vueltas = Math.max(1, Math.round((E.dur - tr) * (cierre ? 1.6 : 0.7)));
+          tl.to("#bm-aguja", { rotation: 360 * vueltas, duration: Math.max(0.3, E.dur - tr), ease: "steps(" + vueltas * 12 + ")" }, tr);
+          for (let t = tr; t < E.dur - 0.1; t += 0.24) tl.set("#bm-chispa", { scale: Math.round((t - tr) / 0.24) % 2 ? 0.7 : 1.15 }, t);
+          if (!cierre) {
+            // «siete billones de dólares»: la etiqueta
+            const tt = Math.max(tr + 0.1, E.ancla("siete", 0.4) - 0.08);
+            A.salta($("bm-tag"), tt, -3);
+            // {{PJ_B}}: «¿De qué bomba me hablas…?»: interrogante encima del reloj y aviso ¿QUÉ BOMBA?
+            if (E.filas.length > 1) {
+              const f2 = E.filas[1];
+              const tq = Math.max(f2.vs, E.palabras.filter((p) => p.k === "bomba").length > 1 ? E.t("bomba", 1) - 0.1 : f2.vs + 0.5);
+              tl.fromTo("#bm-q", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(3)" }, tq);
+              A.abre($("bm-aviso"), tq + 0.12);
+              A.tiembla($("bm-aviso"), tq + 0.32);
+            }
+          } else {
+            // «explota»: la bomba tiembla; «el martes»: aro rojo en el martes y la etiqueta
+            const te = Math.max(tr, E.ancla("explota", 0.35) - 0.05);
+            A.tiembla($("bm-bomba"), te); A.tiembla($("bm-aguja"), te);
+            tl.to("#bm-chispa", { scale: 1.8, duration: 0.2, ease: "steps(3)" }, te);
+            const tm = Math.max(te + 0.25, E.ancla("martes", 0.6) - 0.08);
+            tl.fromTo("#bm-aro", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "steps(4)", transformOrigin: "50% 50%" }, tm);
+            A.salta($("bm-pill"), tm + 0.15, -2);
+          }
+          window.__timelines["escena-bomba"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

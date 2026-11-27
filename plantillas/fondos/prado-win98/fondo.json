@@ -1,0 +1,15 @@
+{
+  "_ayuda": "Fondo prado-win98 (estilo v2, 1-nov-2026): escritorio de los 90 con prado verde, colinas, nubes y cielo azul, con paralaje en los barridos. Todas las claves son opcionales: sin ellas sale el de siempre. cuenta.yaml puede cambiar cualquiera con estilo.fondo_ajustes. La paleta recomendada para este fondo va en «colores» (cuenta.yaml estilo.colores manda sobre ella).",
+  "colores": {
+    "fondo": "#13857a", "papel": "#ffffff", "tinta": "#111111", "acento": "#0b1a8c",
+    "apoyo1": "#c3c3c3", "apoyo2": "#e0344e", "apoyo3": "#e3dcc4",
+    "_estilo": "papel = interior de las ventanas; acento = azul de la barra de título y de la palabra que suena; apoyo1 = gris de Windows; apoyo2 = el ÚNICO color de alarma."
+  },
+  "parametros": {
+    "_ayuda": "Lo que lee fondo.js (window.FONDO). cielo = paradas del degradado; nubes = [x, y, escala]; y = altura de cada capa; paralaje = cuánto se mueve cada capa por px de cámara.",
+    "sol": true,
+    "prado": { "y": 1560 },
+    "colina": { "y": 1190 },
+    "lejos": { "y": 1060 }
+  }
+}

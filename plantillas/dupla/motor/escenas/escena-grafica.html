@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        .gr-abs { position: absolute; }
+        #gr-tarjeta { left: 60px; top: 400px; width: 900px; height: 640px; background: var(--papel); border: 7px solid var(--tinta); border-radius: 44px; box-shadow: 12px 14px 0 rgba(var(--tinta-rgb), 0.22); overflow: hidden; }
+        #gr-dias { left: 90px; top: 428px; width: 840px; height: 580px; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(5, 1fr); gap: 8px; }
+        #gr-dias div { border: 3px solid rgba(var(--tinta-rgb), 0.10); border-radius: 14px; font-size: 24px; font-weight: 700; color: rgba(var(--tinta-rgb), 0.22); padding: 6px 10px; }
+        .gr-cap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      </style>
+
+      <div id="root" data-composition-id="escena-grafica" data-width="1080" data-height="1920">
+        <div id="gr-tarjeta" class="gr-abs"></div>
+        <div id="gr-dias" class="gr-abs" data-layout-ignore></div>
+
+        <!-- capa 1: linea plana (queda al final) -->
+        <svg id="gr-plana" class="gr-cap" viewBox="0 0 1080 1920" style="opacity: 0">
+          <path d="M140 920 H900" fill="none" stroke="var(--acento)" stroke-width="14" stroke-linecap="round" />
+        </svg>
+        <!-- capa 2: dientes de sierra (suben un poco con cada video y vuelven siempre al punto de partida) -->
+        <svg id="gr-sierra" class="gr-cap" viewBox="0 0 1080 1920">
+          <path id="gr-sierra-p" d="M140 920 H170 L225 848 L236 920 H295 L350 848 L361 920 H420 L475 848 L486 920 H545 L600 848 L611 920 H670 L725 848 L736 920 H795 L850 848 L861 920 H900" fill="none" stroke="var(--acento)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000" />
+        </svg>
+        <!-- iconos de video en cada cima -->
+        <svg id="gr-iconos" class="gr-cap" data-layout-allow-overflow viewBox="0 0 1080 1920"></svg>
+      </div>
+
+      <script>
+        (function () {
+          const E = ESC("escena-grafica");
+          /* ---- PALABRAS DE EJEMPLO (cambialas aqui): con cual empieza a dibujarse la linea y con cual se queda plana ---- */
+          const P_INICIO = "por", P_PLANA = "progresa";
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const NS = "http://www.w3.org/2000/svg";
+
+          // fondo de calendario: 35 casillas con los numeros del 1 al 31
+          const dias = $("gr-dias");
+          for (let i = 0; i < 35; i++) { const d = document.createElement("div"); d.textContent = i < 31 ? String(i + 1) : ""; dias.appendChild(d); }
+
+          tl.fromTo([$("gr-tarjeta"), $("gr-dias")], { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.5)" }, 0);
+
+          // iconos de video en las seis cimas
+          const cimas = [225, 350, 475, 600, 725, 850];
+          const iconos = $("gr-iconos"), ic = [];
+          cimas.forEach((x, k) => {
+            const g = document.createElementNS(NS, "g");
+            g.innerHTML = '<circle cx="' + x + '" cy="800" r="30" fill="var(--papel)" stroke="var(--tinta)" stroke-width="6"/><path d="M' + (x - 8) + ' 786 L' + (x + 14) + ' 800 L' + (x - 8) + ' 814 Z" fill="var(--tinta)"/>';
+            g.style.opacity = "0";
+            iconos.appendChild(g); ic.push(g);
+          });
+
+          // sierra: se dibuja de izquierda a derecha cuando suena P_INICIO y se aplasta cuando suena P_PLANA (o por fracciones de la escena si el guion no las dice)
+          const tIni = Math.max(0.05, E.ancla(P_INICIO, 0.1) - 0.05);
+          const tPlana = Math.max(tIni + 0.6, Math.min(E.ancla(P_PLANA, 0.75) + 0.05, E.dur - 0.3));
+          const dSierra = tPlana - 0.05 - tIni;
+          tl.to($("gr-sierra-p"), { strokeDashoffset: 0, duration: dSierra, ease: "none" }, tIni);
+          ic.forEach((g, k) => tl.fromTo(g, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2.4)", transformOrigin: "50% 50%" }, tIni + 0.02 + k * (dSierra / 6.5)));
+          // "queda plana": los dientes se aplastan sobre la linea de partida
+          tl.set($("gr-plana"), { opacity: 1 }, tPlana);
+          tl.to($("gr-sierra"), { scaleY: 0, duration: 0.22, ease: "power2.in", transformOrigin: "540px 920px" }, tPlana);
+          tl.to($("gr-iconos"), { y: 70, opacity: 0, duration: 0.22, ease: "power2.in" }, tPlana);
+
+          window.__timelines["escena-grafica"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

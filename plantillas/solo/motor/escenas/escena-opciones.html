@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 006 v4 (4-nov-2026): las opciones de un Gobierno, que se QUEDAN ABIERTAS EN FILA . Arriba sigue la tira de EL CIRCUITO (TIRA). Sale cinco veces (E.n):
+             1) el GOBIERNO con la cartera vacía (NO LLEGA) y tres ventanas cerradas en fila: OPCIÓN 1, 2 y 3;
+             2) la 1 se abre: IMPRIMIR → la etiqueta del precio sube (SUBEN LOS PRECIOS) → pancartas (PROTESTAS);
+             3) la 2 se abre al lado: el recibo de IMPUESTOS crece → pancartas (PROTESTAS);
+             4) la 3: el recibo de DEUDA se alarga (MÁS DEUDA) y el de la tira de arriba también;
+             5) aparece la 4 al final de la fila: CRECER, la gráfica que sube (PRODUCE MÁS) y la barra de lo que se produce
+                en un año, que crece un poco al lado de la de la deuda. Las abiertas antes se quedan, con la barra en gris */
+        #op-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        .op-card { top: 490px; width: 216px; height: 520px; overflow: hidden; }
+        .op-card .w95-tit { height: 54px; font-size: 26px; gap: 6px; padding: 0 6px 0 10px; }
+        .op-card .w95-tit b { font: 400 50px "Terminal", monospace; line-height: 1; }
+        .op-card .w95-cuerpo { height: 432px; }
+        .op-card .op-gen { position: absolute; left: 44px; }
+        #op-c1 { left: 50px; } #op-c2 { left: 282px; } #op-c3 { left: 514px; } #op-c4 { left: 746px; }
+        .op-a { position: absolute; }
+        .op-l { position: absolute; left: 0; right: 0; text-align: center; font: 700 24px "Pixel", monospace; line-height: 1.1; }
+        .op-l.rojo { color: var(--apoyo2); }
+        .op-l.verde { color: var(--verde-osc); }
+        .op-ab { position: absolute; left: 0; right: 0; text-align: center; font: 400 56px "Terminal", monospace; line-height: 1; color: var(--acento); }
+        /* 1 · imprimir */
+        #op-imp { left: 46px; top: 6px; }
+        #op-etq { left: 26px; top: 152px; }
+        #op-fl1 { left: 128px; top: 140px; }
+        .op-pan { position: absolute; top: 312px; }
+        /* 2 · impuestos */
+        #op-imu { position: absolute; left: 18px; top: 10px; width: 160px; height: 70px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.3); padding: 8px 10px; overflow: hidden; box-sizing: border-box; }
+        #op-imu h4 { font: 700 18px "Pixel", monospace; margin-bottom: 4px; letter-spacing: -0.5px; white-space: nowrap; }   /* 006 v4.1: que quepa la S */
+        #op-imu .ln, #op-deu .ln { display: flex; gap: 4px; margin: 8px 0; }   /* 19-nov: el recibo crece en monedas y billetes, no en rayas grises */
+        /* 3 · pedir más */
+        #op-deu { position: absolute; left: 18px; top: 10px; width: 160px; height: 90px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.3); padding: 8px 10px; overflow: hidden; box-sizing: border-box; }
+        #op-deu h4 { font: 700 26px "Pixel", monospace; color: var(--apoyo2); margin-bottom: 4px; }
+        /* 4 · crecer */
+        #op-graf { position: absolute; left: 6px; top: 8px; }
+        .op-bar { position: absolute; bottom: 74px; width: 64px; border: 4px solid var(--tinta); border-bottom: none; box-sizing: border-box; transform-origin: 50% 100%; }
+        #op-bd { left: 26px; height: 120px; background: var(--apoyo2); }
+        #op-bp { left: 112px; height: 39px; background: var(--verde-osc); }
+        #op-bb { position: absolute; left: 14px; right: 14px; bottom: 70px; height: 5px; background: var(--tinta); }
+        .op-be { position: absolute; bottom: 38px; width: 100px; text-align: center; font: 700 15px "Pixel", monospace; }
+        /* 1) el Gobierno sin dinero */
+        #op-gob { left: 120px; top: 520px; }
+        #op-cart { left: 470px; top: 560px; }
+        #op-no { left: 660px; top: 600px; font-size: 40px; }
+        #op-x { position: absolute; left: 460px; top: 540px; width: 190px; height: 160px; }
+      </style>
+      <div id="root" data-composition-id="escena-opciones" data-width="1080" data-height="1920">
+        <div id="op-capa">
+          <span class="op-a" id="op-gob" data-art="gobierno" data-px="3.4"></span>
+          <span class="op-a" id="op-cart" data-art="cartera" data-px="3"></span>
+          <svg id="op-x" viewBox="0 0 190 160"><path d="M20 20 L170 140 M170 20 L20 140" stroke="var(--apoyo2)" stroke-width="16" stroke-linecap="square" /></svg>
+          <div class="pildora alarma" id="op-no">NO LLEGA</div>
+
+          <div class="w95 op-card" id="op-c1">
+            <div class="w95-tit"><b>1</b><span class="op-nom">Imprimir</span><span class="op-gen">Opción</span></div>
+            <div class="w95-cuerpo">
+              <span class="op-a" id="op-imp" data-art="impresora" data-px="1.8"></span>
+              <div class="op-ab" style="top:94px">↓</div>
+              <span class="op-a" id="op-etq" data-art="etiqueta" data-px="2.2"></span>
+              <span class="op-a" id="op-fl1" data-art="flecha" data-px="1.4"></span>
+              <div class="op-l rojo" id="op-l1" style="top:214px">SUBEN LOS<br>PRECIOS</div>
+              <div class="op-ab" style="top:264px">↓</div>
+              <div id="op-pan1"></div>
+              <div class="op-l" id="op-p1" style="top:392px">PROTESTAS</div>
+            </div>
+          </div>
+          <div class="w95 op-card" id="op-c2">
+            <div class="w95-tit"><b>2</b><span class="op-nom">Impuestos</span><span class="op-gen">Opción</span></div>
+            <div class="w95-cuerpo">
+              <div id="op-imu"><h4>IMPUESTOS</h4><div class="ln"><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span></div><div class="ln"><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span></div><div class="ln"><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span></div><div class="ln"><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span></div><div class="ln"><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span></div><div class="ln"><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span></div><div class="ln"><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span><span data-pix="moneda" data-px="2"></span></div></div>
+              <div class="op-l rojo" id="op-l2" style="top:218px">SUBEN</div>
+              <div class="op-ab" style="top:250px">↓</div>
+              <div id="op-pan2"></div>
+              <div class="op-l" id="op-p2" style="top:392px">PROTESTAS</div>
+            </div>
+          </div>
+          <div class="w95 op-card" id="op-c3">
+            <div class="w95-tit"><b>3</b><span class="op-nom">Pedir más</span><span class="op-gen">Opción</span></div>
+            <div class="w95-cuerpo">
+              <div id="op-deu"><h4>DEUDA</h4><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div><div class="ln"><span data-pix="billete" data-px="2"></span><span data-pix="billete" data-px="2"></span></div></div>
+              <div class="op-l rojo" id="op-l3" style="top:384px">MÁS DEUDA</div>
+            </div>
+          </div>
+          <div class="w95 op-card" id="op-c4">
+            <div class="w95-tit"><b>4</b><span class="op-nom">Crecer</span><span class="op-gen">Opción</span></div>
+            <div class="w95-cuerpo">
+              <svg id="op-graf" width="190" height="130" viewBox="0 0 190 150" preserveAspectRatio="none">
+                <path d="M6 4 V144 H186" fill="none" stroke="var(--gris-osc)" stroke-width="5" />
+                <polyline id="op-linea" points="16,134 40,124 60,128 82,108 104,112 124,86 146,90 164,58 180,20" fill="none" stroke="var(--verde-osc)" stroke-width="9" stroke-linejoin="round" />
+              </svg>
+              <div class="op-l verde" id="op-l4" style="top:146px">PRODUCE<br>MÁS</div>
+              <div class="op-bar" id="op-bd"></div>
+              <div class="op-bar" id="op-bp"></div>
+              <div id="op-bb"></div>
+              <div class="op-be" style="left:8px">DEUDA</div>
+              <div class="op-be" style="left:94px">PRODUCE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-opciones");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const n = E.n;
+          const pancartas = (cont, lista) => lista.map(([x, y]) => {
+            const s = document.createElement("span"); s.className = "op-pan"; s.setAttribute("data-art", "pancarta"); s.setAttribute("data-px", "1.4");
+            s.style.left = x + "px"; s.style.top = y + "px"; s.setAttribute("data-layout-allow-overlap", ""); $(cont).appendChild(s); return s;
+          });
+          const pan1 = pancartas("op-pan1", [[14, 312], [74, 318], [134, 312]]);
+          const pan2 = pancartas("op-pan2", [[14, 312], [74, 318], [134, 312]]);
+          PIXAR($("op-capa"));
+          const T = TIRA($("op-capa"), "op-t");
+          const A = ANIM95(tl);
+          T.gira(tl, 0, E.dur);
+          const C = ["#op-c1", "#op-c2", "#op-c3", "#op-c4"];
+          const ALTO = 520, CERRADA = 70;
+          const inactiva = (k) => gsap.set(C[k] + " .w95-tit", { background: "var(--gris-osc)" });
+          // estado de partida: abiertas (y en gris) las de las veces anteriores; la tira con su recibo
+          const abiertas = n - 2;          // n = 2 abre la 1 (k = 0): antes de ella no hay ninguna abierta
+          C.forEach((c, k) => {
+            if (k < abiertas) { gsap.set(c, { height: ALTO, opacity: 1 }); inactiva(k); }
+            else if (k < 3 && n >= 2) gsap.set(c, { height: CERRADA, opacity: 1 });
+            else gsap.set(c, { opacity: 0, height: CERRADA });
+          });
+          if (n >= 5) gsap.set(T.barra, { width: 440 });
+          // los finales de cada ventana abierta antes (sin animar)
+          if (abiertas > 0) { gsap.set("#op-fl1", { y: -30 }); gsap.set("#op-etq", { y: -30 }); }
+          if (abiertas > 1) gsap.set("#op-imu", { height: 196 });
+          if (abiertas > 2) gsap.set("#op-deu", { height: 350 });
+          gsap.set(["#op-gob", "#op-cart", "#op-x", "#op-no"], { opacity: 0 });
+          // lo de dentro de las ventanas que se van a abrir ahora, escondido
+          const k = n - 2;
+          const ocultos = { 0: ["#op-fl1", "#op-l1", "#op-p1"].concat(pan1), 1: ["#op-l2", "#op-p2"].concat(pan2), 2: ["#op-l3"], 3: ["#op-l4", "#op-bp"] };
+          if (ocultos[k]) gsap.set(ocultos[k], { opacity: 0 });
+          // cerradas: «Opción»; al abrirse, su nombre
+          C.forEach((c, kk) => { const ab = kk < abiertas; gsap.set(c + " .op-nom", { opacity: ab ? 1 : 0 }); gsap.set(c + " .op-gen", { opacity: ab ? 0 : 1 }); });
+          const activa = (kk, t) => { tl.set(C[kk] + " .w95-tit", { background: "linear-gradient(90deg, var(--acento), var(--acento-2))" }, t); tl.set(C[kk] + " .op-nom", { opacity: 1 }, t); tl.set(C[kk] + " .op-gen", { opacity: 0 }, t); };
+          const abre = (kk, t) => { activa(kk, t); tl.to(C[kk], { height: ALTO, duration: 0.24, ease: "steps(6)" }, t); };
+          if (n === 1) {
+            // «Cuando no llega el dinero»: el Gobierno con la cartera vacía
+            const fila = E.filas[0];
+            const tg = Math.max(0.1, E.ancla("cuando", 0.3) - 0.2);
+            A.salta($("op-gob"), tg, 0);
+            A.salta($("op-cart"), tg + 0.15, -4);
+            const tn = Math.max(tg + 0.4, E.ancla("llega", 0.45) - 0.05);
+            tl.fromTo("#op-x", { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.14, ease: "steps(4)", transformOrigin: "50% 50%" }, tn);
+            A.salta($("op-no"), tn + 0.1, 4);
+            // «le quedan tres opciones»: tres ventanas cerradas en fila, con su número
+            const t3 = Math.max(tn + 0.4, E.ancla("tres", 0.75) - 0.1);
+            [0, 1, 2].forEach((kk) => { gsap.set(C[kk], { y: 310, height: CERRADA }); tl.fromTo(C[kk], { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, t3 + kk * 0.14); A.tiembla($(C[kk].slice(1)), t3 + 0.5 + kk * 0.1); });
+            [0, 1, 2].forEach((kk) => inactiva(kk));
+          } else {
+            if (n === 2) {
+              // de la primera a la segunda: el Gobierno se va y las tres ventanas suben a su fila
+              gsap.set(["#op-gob", "#op-cart", "#op-x", "#op-no"], { opacity: 1 });
+              tl.to(["#op-gob", "#op-cart", "#op-x", "#op-no"], { opacity: 0, duration: 0.12, ease: "steps(3)" }, 0);
+              [0, 1, 2].forEach((kk) => { inactiva(kk); tl.fromTo(C[kk], { y: 310 }, { y: 0, duration: 0.24, ease: "steps(5)", immediateRender: true }, 0.02); });
+            } else [0, 1, 2].forEach((kk) => { if (kk >= abiertas) inactiva(kk); });
+            const pal = ["imprimir", "subir", "pedir", "crecer"][k];
+            const ta = Math.max(n === 2 ? 0.3 : 0.05, E.ancla(pal, 0.1) - 0.2);
+            if (k === 3) { inactiva(3); A.salta($("op-c4"), Math.max(0.02, ta - 0.25), 0); }
+            abre(k, ta);
+            const t1 = ta + 0.3;
+            if (k === 0) {
+              // IMPRIMIR → «inflación»: la etiqueta del precio sube con su flecha → «protestas»: pancartas
+              A.tiembla($("op-imp"), t1);
+              const ti = Math.max(t1 + 0.3, E.ancla("inflacion", 0.4) - 0.1);
+              A.sale($("op-fl1"), ti);
+              tl.to(["#op-etq", "#op-fl1"], { y: -30, duration: 0.3, ease: "steps(4)" }, ti + 0.05);
+              A.salta($("op-l1"), ti + 0.2, -2);
+              const tp = Math.max(ti + 0.5, E.ancla("protestas", 0.6) - 0.1);
+              pan1.forEach((p, j) => { A.salta(p, tp + j * 0.1, j % 2 ? 6 : -6); tl.fromTo(p, { y: 0 }, { keyframes: [{ y: -10 }, { y: 0 }, { y: -8 }, { y: 0 }], duration: 0.8, ease: "none" }, tp + 0.3 + j * 0.1); });
+              A.sale($("op-p1"), tp + 0.3);
+            } else if (k === 1) {
+              // SUBIR IMPUESTOS: el recibo crece → «protestas»: pancartas
+              const tu = Math.max(t1, E.ancla("impuestos", 0.3) - 0.1);
+              tl.fromTo("#op-imu", { height: 70 }, { height: 196, duration: 0.5, ease: "steps(7)" }, tu);
+              A.salta($("op-l2"), tu + 0.4, 2);
+              const tp = Math.max(tu + 0.6, E.ancla("protestas", 0.7) - 0.1);
+              pan2.forEach((p, j) => { A.salta(p, tp + j * 0.08, j % 2 ? 6 : -6); tl.fromTo(p, { y: 0 }, { keyframes: [{ y: -10 }, { y: 0 }, { y: -8 }, { y: 0 }], duration: 0.8, ease: "none" }, tp + 0.3 + j * 0.08); });
+              A.sale($("op-p2"), tp + 0.3);
+            } else if (k === 2) {
+              // PEDIR MÁS: el recibo DEUDA se alarga hacia abajo, y el de la tira de arriba también
+              const tm = Math.max(t1, E.ancla("todavia", 0.35) - 0.1);
+              const d = Math.max(0.6, E.anclaFin("prestado", 0.85) - tm);
+              tl.fromTo("#op-deu", { height: 90 }, { height: 350, duration: d, ease: "steps(10)" }, tm);
+              T.crece(tl, tm, d, 440);
+              A.salta($("op-l3"), tm + d - 0.1, -2);
+            } else {
+              // CRECER: la gráfica sube y la barra de lo que se produce en un año crece un poco al lado de la de la deuda
+              const L = $("op-linea"), largo = 400;
+              L.style.strokeDasharray = largo; L.style.strokeDashoffset = largo;
+              tl.to(L, { strokeDashoffset: 0, duration: 0.7, ease: "steps(12)" }, t1);
+              A.salta($("op-l4"), t1 + 0.5, 2);
+              tl.set("#op-bp", { opacity: 1 }, t1 + 0.3);
+              tl.fromTo("#op-bp", { scaleY: 0.75 }, { scaleY: 1.25, duration: 0.6, ease: "steps(6)", immediateRender: false }, Math.max(t1 + 0.4, E.ancla("siempre", 0.6) - 0.3));
+            }
+          }
+          window.__timelines["escena-opciones"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

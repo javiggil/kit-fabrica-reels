@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 003 v4 (4-nov-2026): el síguenos.
+           «Lleva cuarenta años diciéndolo»: salen alertas «MARTES: GRAN CRISIS» en rejilla, de 1986 a 2026; cada una se tacha
+           cuando llega la siguiente (no pasó nada) y un contador sube hasta 40 AÑOS. «Síguenos»: se minimizan, entra el perfil
+           de {{PJ_B}} y el ratón pulsa un SEGUIR enorme que pasa a SIGUIENDO (confeti). «Con el sueldo bien repartido»: una etiqueta
+           SUELDO BIEN REPARTIDO señala al diagrama de quesitos de la esquina. Sin «No te vengas arriba» (fuera desde el 4-nov).
+           Deja libre arriba a la derecha (x ≥ 760, y < 570): ahí está el diagrama. */
+        #sg-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        .sg-al { width: 335px; height: 150px; }
+        .sg-al .w95-tit { height: 46px; font-size: 26px; }
+        .sg-al .w95-gris { height: 92px; }
+        .sg-al .sg-y { position: absolute; left: 18px; top: 2px; font: 400 60px "Terminal", monospace; line-height: 1; }
+        .sg-al .sg-c { position: absolute; left: 136px; top: 20px; font: 700 20px "Pixel", monospace; line-height: 1.25; color: var(--apoyo2); white-space: nowrap; }
+        .sg-al .sg-raya { position: absolute; left: 8px; top: 38px; width: 300px; height: 9px; background: var(--tinta); }
+        #sg-cont { position: absolute; left: 60px; top: 826px; height: 84px; padding: 0 22px; display: flex; align-items: center; gap: 16px; background: var(--papel);
+          border: 5px solid var(--tinta); box-shadow: 8px 8px 0 rgba(var(--tinta-rgb), 0.3); font: 700 40px "Plex", monospace; white-space: nowrap; opacity: 0; }
+        #sg-num { position: relative; width: 56px; height: 50px; }
+        #sg-num span { position: absolute; right: 0; top: 0; line-height: 50px; opacity: 0; }
+        #sg-per { left: 50px; top: 380px; width: 700px; height: 540px; }
+        #sg-pc { height: 447px; }
+        #sg-cara { position: absolute; left: 20px; top: 24px; }
+        #sg-nom { position: absolute; left: 252px; top: 45px; font: 700 43px "Plex", monospace; white-space: nowrap; }
+        #sg-bio { position: absolute; left: 254px; top: 128px; font: 700 30px "Plex", monospace; white-space: nowrap; color: var(--gris-sombra); }
+        #sg-boton { position: absolute; left: 20px; top: 256px; width: 650px; height: 140px; display: flex; align-items: center; justify-content: center;
+          background: var(--acento); color: var(--papel); font: 700 64px "Plex", monospace; border: 5px solid var(--tinta); box-shadow: 0 10px 0 var(--tinta); }
+        #sg-boton span { position: absolute; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+        #sg-conf { position: absolute; left: 0; top: 0; }
+        .sg-p { position: absolute; width: 22px; height: 22px; opacity: 0; }
+        #sg-cur { left: 960px; top: 1150px; }
+        #sg-rep { position: absolute; left: 764px; top: 604px; width: 196px; padding: 8px 10px 10px; background: var(--carpeta); border: 5px solid var(--tinta);
+          box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.3); font: 700 26px "Plex", monospace; line-height: 1.15; text-align: center; opacity: 0; }
+        #sg-rep:before { content: ""; position: absolute; left: 76px; top: -34px; border-left: 22px solid transparent; border-right: 22px solid transparent; border-bottom: 30px solid var(--tinta); }
+      </style>
+      <div id="root" data-composition-id="escena-seguir" data-width="1080" data-height="1920">
+        <div id="sg-capa">
+          <div id="sg-alertas"></div>
+          <div id="sg-cont"><div id="sg-num"></div>AÑOS DICIÉNDOLO</div>
+          <div class="w95" id="sg-per">
+            <div class="w95-tit"><span data-pix="pjB" data-px="3"></span>Perfil: {{pj_b}}<span class="w95-btns"><i>_</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="sg-pc">
+              <span id="sg-cara" data-art="pjBCara" data-px="6"></span>
+              <div id="sg-nom">@{{INSTAGRAM}}</div>
+              <div id="sg-bio">{{BIO}}</div>
+              <div id="sg-boton"><span id="sg-seguir">SEGUIR</span><span id="sg-siguiendo" style="opacity:0"><i data-art="tick" data-px="3"></i>SIGUIENDO</span></div>
+            </div>
+          </div>
+          <div id="sg-rep" data-layout-allow-overlap>SUELDO BIEN<br>REPARTIDO</div>
+          <div id="sg-conf"></div>
+          <div class="cursor95" id="sg-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-seguir");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // seis alertas: cuarenta años diciendo lo mismo, todas para un martes
+          const ANOS = ["1986", "1994", "2001", "2008", "2016", "2026"];
+          const alertas = ANOS.map((a, i) => {
+            const w = document.createElement("div"); w.className = "w95 sg-al"; w.setAttribute("data-layout-allow-overlap", "");
+            w.style.left = 60 + (i % 2) * 355 + "px"; w.style.top = 330 + Math.floor(i / 2) * 160 + "px";
+            w.innerHTML = '<div class="w95-tit alarma"><span data-pix="aviso" data-px="3"></span>¡Alerta!<span class="w95-btns"><i>×</i></span></div>' +
+              '<div class="w95-gris"><div class="sg-y">' + a + '</div><div class="sg-c">MARTES:<br>GRAN CRISIS</div><i class="sg-raya"></i></div>';
+            $("sg-alertas").appendChild(w); return w;
+          });
+          // el contador de años (0 → 40)
+          const NUMS = [0, 5, 10, 15, 20, 25, 30, 35, 40].map((n) => { const s = document.createElement("span"); s.textContent = n; $("sg-num").appendChild(s); return s; });
+          // confeti pixel (posiciones fijas, sin azar)
+          const COLS = ["var(--carpeta)", "var(--apoyo2)", "var(--celeste)", "var(--verde)", "var(--rosa)", "var(--acento-2)"];
+          const conf = [];
+          for (let i = 0; i < 26; i++) {
+            const p = document.createElement("i"); p.className = "sg-p"; p.style.background = COLS[i % COLS.length];
+            p.style.left = "400px"; p.style.top = "750px"; $("sg-conf").appendChild(p);
+            const ang = (i / 26) * Math.PI * 2 + 0.3, r = 220 + ((i * 53) % 150);
+            conf.push([p, Math.cos(ang) * r * 0.9, Math.sin(ang) * r * 0.7 - 80]);
+          }
+          PIXAR($("sg-capa"));
+          const A = ANIM95(tl);
+
+          // «Lleva cuarenta años diciéndolo»: llueven las alertas; cada una se tacha cuando llega la siguiente
+          const t0 = Math.max(0.05, E.ancla("cuarenta", 0.05) - 0.3), t1 = Math.max(t0 + 1.0, E.anclaFin("diciendolo", 0.2) + 0.2);
+          alertas.forEach((w, i) => {
+            const t = t0 + i * (t1 - t0) / (alertas.length - 1);
+            A.abre(w, t, 0.1);
+            const raya = w.querySelector(".sg-raya");
+            gsap.set(raya, { rotation: -7, scaleX: 0, transformOrigin: "0 50%" });
+            if (i < alertas.length - 1) tl.fromTo(raya, { scaleX: 0 }, { scaleX: 1, duration: 0.12, ease: "steps(4)", immediateRender: false }, t + (t1 - t0) / (alertas.length - 1) - 0.02);
+          });
+          A.sale($("sg-cont"), t0);
+          NUMS.forEach((s, k) => { const t = t0 + (k * (t1 - t0)) / (NUMS.length - 1); tl.set(s, { opacity: 1 }, t); if (k < NUMS.length - 1) tl.set(s, { opacity: 0 }, t + (t1 - t0) / (NUMS.length - 1)); });
+          tl.fromTo("#sg-cont", { scale: 1 }, { scale: 1.15, duration: 0.08, yoyo: true, repeat: 1, ease: "steps(2)", transformOrigin: "0 50%", immediateRender: false }, t1);
+          // «por si un martes acierta»: la última alerta (la de este año) tiembla
+          const ta = Math.max(t1 + 0.1, E.ancla("acierta", 0.3) - 0.1);
+          A.tiembla(alertas[alertas.length - 1], ta);
+          // «síguenos»: fuera alertas y contador, perfil de {{PJ_B}} y el ratón pulsa SEGUIR
+          const ts = Math.max(ta + 0.4, E.ancla("siguenos", 0.4) - 0.35);
+          alertas.slice().reverse().forEach((w, i) => A.minimiza(w, ts - 0.3 + i * 0.04, 0.18));
+          A.minimiza($("sg-cont"), ts - 0.3, 0.18);
+          A.abreDesde($("sg-per"), [300, 1880], ts, 0.2);
+          const tk = ts + 0.75;
+          tl.fromTo("#sg-cur", { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, ts + 0.2);
+          A.cursor($("sg-cur"), -559, -394, ts + 0.2, 0.5);
+          A.clic($("sg-cur"), tk);
+          tl.to("#sg-boton", { y: 8, boxShadow: "0 2px 0 var(--tinta)", duration: 0.07, yoyo: true, repeat: 1 }, tk);
+          tl.set("#sg-seguir", { opacity: 0 }, tk + 0.1);
+          tl.set("#sg-siguiendo", { opacity: 1 }, tk + 0.1);
+          tl.set("#sg-boton", { backgroundColor: "var(--verde-osc)" }, tk + 0.1);
+          conf.forEach(([p, dx, dy], i) => {
+            tl.set(p, { opacity: 1 }, tk + 0.1);
+            tl.fromTo(p, { x: 0, y: 0, rotation: 0 }, { x: dx, y: dy, rotation: 180 + i * 20, duration: 0.5, ease: "power3.out", immediateRender: false }, tk + 0.1);
+            tl.to(p, { y: dy + 700, duration: 1.3, ease: "power2.in" }, tk + 0.6);
+            tl.set(p, { opacity: 0 }, tk + 1.9);
+          });
+          tl.to("#sg-cur", { opacity: 0, duration: 0.01 }, tk + 0.6);
+          // «con el sueldo bien repartido»: la etiqueta señala al diagrama de la esquina
+          // (plantilla, 4-nov: solo si se dice «repartido»; es la del 003, que señala al quesito de la esquina)
+          if (E.tiene("repartido")) {
+            const tr = Math.max(tk + 0.3, E.ancla("repartido", 0.5) - 0.15);
+            A.salta($("sg-rep"), tr, -3);
+            tl.to("#sg-rep", { y: -10, duration: 0.1, yoyo: true, repeat: 3, ease: "steps(1)" }, tr + 0.3);
+          }
+          window.__timelines["escena-seguir"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

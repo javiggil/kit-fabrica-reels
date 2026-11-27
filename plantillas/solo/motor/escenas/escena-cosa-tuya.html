@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: a un lado, el manual «cómo funciona» (lo que cuentan ellos); al otro, tu cartera.
+           El ratón —tú— la agarra y la mete en tu carpeta: lo que hagas con tu dinero es cosa tuya */
+        #ct-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ct-libro { left: 50px; top: 330px; width: 490px; height: 400px; }
+        #ct-lc { height: 304px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font: 700 40px "Plex", monospace; }
+        #ct-cartera { position: absolute; left: 600px; top: 360px; transform-origin: 50% 50%; }
+        #ct-pd { left: 640px; top: 650px; font-size: 40px; }
+        #ct-tu { left: 380px; top: 770px; }
+        #ct-tu b { font-size: 40px; }
+        #ct-cur { left: 960px; top: 1100px; }
+      </style>
+      <div id="root" data-composition-id="escena-cosa-tuya" data-width="1080" data-height="1920">
+        <div id="ct-capa">
+          <div class="w95" id="ct-libro">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Manual.txt<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="ct-lc"><span data-art="libro" data-px="5"></span>cómo funciona</div>
+          </div>
+          <div class="icono95" id="ct-tu"><span id="ct-carp" data-art="carpeta" data-px="4"></span><b>TÚ</b></div>
+          <span id="ct-cartera" data-art="cartera" data-px="6"></span>
+          <div class="pildora clara" id="ct-pd">TU DINERO</div>
+          <div class="cursor95" id="ct-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-cosa-tuya");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("ct-capa"));
+          const A = ANIM95(tl);
+
+          // «Yo te cuento cómo funciona»: se abre el manual
+          A.abreDesde($("ct-libro"), [200, 1880], 0, 0.2);
+          // «Lo que hagas con tu dinero»: aparece tu cartera y tu carpeta
+          const tl1 = Math.max(0.6, E.ancla("lo", 0.4) - 0.1);
+          A.salta($("ct-cartera"), tl1);
+          A.salta($("ct-pd"), tl1 + 0.12);
+          A.salta($("ct-tu"), tl1 + 0.25);
+          // «es cosa tuya»: el ratón (tú) agarra la cartera y la mete en tu carpeta
+          const tg = Math.max(tl1 + 0.4, E.ancla("dinero", 0.65) - 0.1);
+          const tk = Math.max(tg + 0.6, E.ancla("cosa", 0.8) + 0.15);
+          tl.fromTo("#ct-cur", { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: 0.01 }, tg - 0.3);
+          A.cursor($("ct-cur"), -200, -620, tg - 0.3, 0.3);
+          A.clic($("ct-cur"), tg);
+          tl.to("#ct-pd", { opacity: 0, duration: 0.01 }, tg + 0.05);
+          A.arrastra($("ct-cartera"), $("ct-cur"), -284, 352, -484, -268, tg + 0.08, tk - tg - 0.08);
+          tl.to("#ct-cartera", { scale: 0.35, duration: tk - tg - 0.08, ease: "power2.in" }, tg + 0.08);
+          tl.set("#ct-cartera", { opacity: 0 }, tk);
+          tl.fromTo("#ct-carp", { scale: 1 }, { keyframes: [{ scale: 1.25 }, { scale: 1 }], duration: 0.2, ease: "steps(3)" }, tk);
+          tl.to("#ct-cur", { opacity: 0, duration: 0.01 }, tk + 0.3);
+          window.__timelines["escena-cosa-tuya"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

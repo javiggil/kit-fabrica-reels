@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        .bi-card { position: absolute; background: var(--papel); border: 7px solid var(--tinta); border-radius: 44px; box-shadow: 12px 14px 0 rgba(var(--tinta-rgb), 0.22); }
+        .bi-tit { position: absolute; left: 0; right: 0; text-align: center; font-size: 84px; font-weight: 900; letter-spacing: -0.04em; }
+        #bi-card { left: 60px; top: 400px; width: 900px; height: 660px; overflow: hidden; }
+        .bi-b { position: absolute; }
+        #bi-ayer { position: absolute; left: 280px; top: 390px; padding: 10px 30px 14px; border: 7px solid var(--tinta); border-radius: 999px; background: var(--acento); font-size: 54px; font-weight: 900; white-space: nowrap; box-shadow: 8px 10px 0 rgba(var(--tinta-rgb), 0.22); }
+      </style>
+      <div id="root" data-composition-id="escena-billetes" data-width="1080" data-height="1920">
+        <div id="bi-card" class="bi-card">
+          <div class="bi-tit" style="top:34px">los billetes</div>
+          <div id="bi-pila" data-layout-allow-overlap></div>
+          <div id="bi-ayer">contados ayer ✓</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-billetes");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          tl.fromTo($("bi-card"), { y: 0, opacity: 0, scale: 1.15 }, { y: 0, opacity: 1, scale: 1, duration: 0.26, ease: "back.out(2)", transformOrigin: "50% 50%" }, 0);
+          // un fajo de billetes que cae en abanico, uno a uno, con «billetes»
+          const t0 = E.ancla("billetes", 0.2);
+          [[110, 150, -9], [190, 190, -2], [280, 170, 5], [350, 230, 11]].forEach(([x, y, r], i) => {
+            const b = document.createElement("div"); b.className = "bi-b"; b.setAttribute("data-layout-allow-overlap", "");
+            b.style.left = x + "px"; b.style.top = y + "px"; b.style.transform = "rotate(" + r + "deg)";
+            b.innerHTML = ICONO("billete", { tam: 400 }); $("bi-pila").appendChild(b);
+            gsap.set(b, { opacity: 0 });
+            tl.fromTo(b, { y: -120, opacity: 0, scale: 0.8 }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2)", transformOrigin: "50% 50%" }, t0 + i * 0.16);
+          });
+          gsap.set($("bi-ayer"), { opacity: 0 });
+          tl.fromTo($("bi-ayer"), { scale: 0.2, opacity: 0, rotation: -12 }, { scale: 1, opacity: 1, rotation: -3, duration: 0.26, ease: "back.out(2.6)", transformOrigin: "50% 50%" }, E.ancla("ayer", 0.78));
+          window.__timelines["escena-billetes"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

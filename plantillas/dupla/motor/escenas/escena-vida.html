@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (010-deuda-vence, 3-nov-2026): «En España, la deuda vence a casi ocho años de media»: dos
+           ventanas de calendario con las fechas en que vence la deuda, desde HOY: la de EE. UU. con un montón de fechas pegadas
+           a hoy (menos de 1 año: 7,12 billones $) y la de España con las fechas repartidas y la media en 7,85 AÑOS.
+           X: «Aquí la subida llega más despacio»: una raya roja con una flecha que sube avanza igual de deprisa en las dos y
+           pone en rojo las fechas que alcanza: en EE. UU. casi todas enseguida; en España, pocas. Sin escalas inventadas */
+        #vm-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        .vm-win { width: 980px; height: 330px; left: 50px; }
+        #vm-us { top: 320px; } #vm-es { top: 668px; }
+        .vm-c { height: 234px; }
+        .vm-eje { position: absolute; left: 40px; top: 128px; width: 860px; height: 6px; background: var(--tinta); }
+        .vm-hoy { position: absolute; left: 20px; top: 144px; font: 700 30px "Plex", monospace; }
+        .vm-m { position: absolute; top: 72px; }
+        .vm-m i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--apoyo2); opacity: 0; }
+        .vm-et { font-size: 30px; }
+        #vm-e1 { left: 110px; top: 152px; font-size: 26px; }
+        #vm-e2 { left: 380px; top: 150px; }
+        #vm-media { position: absolute; top: 62px; width: 8px; height: 88px; background: var(--acento); }
+        .vm-raya { position: absolute; left: 40px; top: 10px; width: 10px; height: 160px; background: var(--apoyo2); z-index: 4; opacity: 0; }
+        .vm-raya svg { position: absolute; left: -25px; top: -14px; }
+      </style>
+      <div id="root" data-composition-id="escena-vida" data-width="1080" data-height="1920">
+        <div id="vm-capa">
+          <div class="w95 vm-win" id="vm-us">
+            <div class="w95-tit"><span data-art="banderaUS" data-px="1.2"></span>Vencimientos EE. UU.<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo vm-c" id="vm-cus"><div class="vm-eje"></div><div class="vm-hoy">HOY</div>
+              <div class="pildora alarma vm-et" id="vm-e1">MENOS DE 1 AÑO: 7,12 BILLONES $</div>
+              <div class="vm-raya" id="vm-r1"><svg width="60" height="40" viewBox="0 0 60 40"><polygon points="30,2 58,38 2,38" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="5" /></svg></div></div>
+          </div>
+          <div class="w95 vm-win" id="vm-es">
+            <div class="w95-tit"><span data-art="banderaES" data-px="1.2"></span>Vencimientos España<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo vm-c" id="vm-ces"><div class="vm-eje"></div><div class="vm-hoy">HOY</div><div id="vm-media"></div>
+              <div class="pildora vm-et" id="vm-e2" style="font-size:28px">VIDA MEDIA: 7,85 AÑOS</div>
+              <div class="vm-raya" id="vm-r2"><svg width="60" height="40" viewBox="0 0 60 40"><polygon points="30,2 58,38 2,38" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="5" /></svg></div>
+              <div class="fuente95">Fuente: Tesoro Público, sep-2026</div></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-vida");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // fechas de vencimiento (posición en el eje, en px desde HOY): EE. UU. con muchas pegadas a hoy; España repartidas
+          const US = [60, 92, 124, 156, 188, 76, 108, 140, 172, 330, 480, 640, 800];
+          const ES = [70, 200, 300, 400, 470, 540, 620, 700, 780, 850];
+          const marcas = (cont, xs, fila) => xs.map((x, k) => {
+            const d = document.createElement("div"); d.className = "vm-m"; d.style.left = 40 + x - 22 + "px"; d.style.top = (fila && fila[k] ? 22 : 72) + "px";
+            d.innerHTML = PIX("calendario", 3.2) + "<i></i>"; cont.appendChild(d); return { el: d, x };
+          });
+          const mus = marcas($("vm-cus"), US, US.map((x, k) => k >= 5 && k < 9));
+          const mes = marcas($("vm-ces"), ES);
+          gsap.set("#vm-media", { left: 40 + 470 - 4 });
+          gsap.set("#vm-e2", { left: 330, top: 8 });
+          PIXAR($("vm-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#vm-e1", "#vm-e2", "#vm-media", "#vm-es"], { opacity: 0 });
+          gsap.set([...mus, ...mes].map((m) => m.el), { opacity: 0 });
+          // EE. UU. primero (lo de antes), con sus fechas
+          A.abreDesde($("vm-us"), [100, 1880], 0, 0.2);
+          mus.forEach((m, k) => tl.set(m.el, { opacity: 1 }, 0.25 + k * 0.03));
+          A.salta($("vm-e1"), 0.55, -1);
+          // «En España»: la ventana de España, con las fechas repartidas
+          const te = Math.max(0.6, E.ancla("espana", 0.1) - 0.1);
+          A.abreDesde($("vm-es"), [800, 1880], te, 0.2);
+          mes.forEach((m, k) => tl.set(m.el, { opacity: 1 }, te + 0.25 + k * 0.05));
+          // «casi ocho años de media»
+          const to = Math.max(te + 0.6, E.ancla("ocho", 0.5) - 0.1);
+          tl.fromTo("#vm-media", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.2, ease: "steps(4)", transformOrigin: "50% 100%" }, to);
+          A.salta($("vm-e2"), to + 0.1, 1);
+          // fila de X: «la subida llega más despacio»: la raya roja avanza igual en las dos y enciende las fechas que alcanza
+          if (E.filas.length > 1) {
+            const f2 = E.filas[1];
+            const ts = Math.max(f2.ls + 0.05, E.ancla("subida", (f2.ls + 0.3) / E.dur) - 0.15);
+            const recorrido = 280, dur = Math.max(0.8, Math.min(2.2, E.dur - ts - 0.3));
+            [["#vm-r1", mus], ["#vm-r2", mes]].forEach(([r, ms]) => {
+              tl.set(r, { opacity: 1, x: 0 }, ts);
+              tl.to(r, { x: recorrido, duration: dur, ease: "none" }, ts);
+              ms.forEach((m) => { if (m.x <= recorrido) tl.set(m.el.querySelector("i"), { opacity: 0.85 }, ts + dur * (m.x / recorrido)); });
+            });
+          }
+          window.__timelines["escena-vida"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

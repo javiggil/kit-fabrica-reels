@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: la libreta de {{PJ_B}} (un bloc de notas de Windows): se teclea una y otra vez «Martes:
+           llega la crisis» y cada línea se tacha en rojo; las hojas pasan. «Ya sabes: regla número uno…»: se abre Warren.txt con sus dos reglas */
+        #lb-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #lb-win { left: 50px; top: 320px; width: 706px; height: 640px; }   /* 004 (QA 4-nov): x ≤ 756, el rincón del diagrama de quesitos libre */
+        #lb-cuerpo { height: 494px; }
+        #lb-hoja { position: absolute; left: 0; top: 0; width: 680px; height: 480px; }
+        .lb-l { position: absolute; left: 24px; font: 700 40px "Plex", monospace; white-space: nowrap; }
+        .lb-l i { position: absolute; left: -6px; top: 26px; height: 8px; width: 0; background: var(--apoyo2); }
+        #lb-pag { position: absolute; right: 20px; bottom: 14px; font: 700 28px "Pixel", monospace; color: var(--gris-osc); }
+        #lbw-win { left: 90px; top: 600px; width: 900px; height: 270px; }
+        #lbw-win .w95-gris { height: 182px; }
+        .lbw-l { position: absolute; left: 34px; font: 700 40px "Plex", monospace; white-space: nowrap; opacity: 0; }
+        #lbw-l1 { top: 26px; } #lbw-l2 { top: 96px; }
+        /* 004 v4 (4-nov-2026): el contador de años, abajo a la derecha (arriba a la derecha va el diagrama de quesitos), y la
+           variante «Apúntalo»: entre los martes tachados se teclea «Hoy: X me ha dado la razón.» y se rodea en rojo */
+        #lb-cont { right: 26px; bottom: 22px; font-size: 52px; background: var(--apoyo2); }
+        #lb-cont span { position: absolute; right: 18px; top: 8px; opacity: 0; }
+        #lb-cont b { visibility: hidden; font-weight: 700; }
+        #lb-hoy { position: absolute; left: 22px; top: 300px; font: 700 38px "Plex", monospace; white-space: nowrap; }
+        #lb-aro { position: absolute; left: 4px; top: 280px; width: 676px; height: 92px; border: 8px solid var(--apoyo2); border-radius: 50%; opacity: 0; }
+        #lb-ex { left: 560px; top: 392px; font-size: 60px; }
+        /* «tomo» (3-nov-2026): la libreta va por el tomo 6; etiqueta que salta al decirlo */
+        #lb-tomo { left: 680px; top: 915px; font-size: 46px; opacity: 0; transform: rotate(-5deg); }   /* QA 3-nov noche: más abajo, sin tapar el final del martes que se teclea */
+      </style>
+      <div id="root" data-composition-id="escena-libreta" data-width="1080" data-height="1920">
+        <div id="lb-capa">
+          <div class="w95" id="lb-win">
+            <div class="w95-tit" id="lb-tit"><span data-pix="documento" data-px="3"></span>Libreta de {{PJ_B}}.txt<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-menu"><span>Archivo</span><span>Edición</span><span>Buscar</span></div>
+            <div class="w95-cuerpo" id="lb-cuerpo"><div id="lb-hoja"></div><div id="lb-pag"></div>
+              <div class="pildora" id="lb-cont"><b>40 AÑOS</b></div>
+              <div id="lb-hoy">Hoy: X me ha dado la razón.</div><div id="lb-aro"></div><div class="pildora alarma" id="lb-ex">¡!</div></div>
+          </div>
+          <div class="pildora oro" id="lb-tomo" data-layout-allow-overlap>TOMO 6</div>
+          <div class="w95" id="lbw-win" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Warren.txt<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris"><div class="lbw-l" id="lbw-l1">Regla nº 1: no pierdas dinero.</div><div class="lbw-l" id="lbw-l2">Regla nº 2: no olvides la nº 1.</div></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-libreta");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // dos hojas de cinco líneas: en cada línea, «Martes: llega la crisis.», tachada
+          const lineas = [];
+          for (let k = 0; k < 10; k++) {
+            const d = document.createElement("div"); d.className = "lb-l"; d.setAttribute("data-layout-allow-overlap", ""); d.style.top = 20 + (k % 5) * 72 + "px";
+            d.innerHTML = '<span class="tx">Martes: llega la crisis.</span><i></i>'; $("lb-hoja").appendChild(d); lineas.push(d);
+          }
+          PIXAR($("lb-capa"));
+          const A = ANIM95(tl);
+
+          A.abre($("lb-win"), 0);
+          gsap.set(lineas, { opacity: 0 });
+          gsap.set(["#lb-hoy", "#lb-ex", "#lb-aro"], { opacity: 0 });
+          if (E.tiene("apuntalo")) {
+            // 004 v4, «Apúntalo, que esto no pasa todos los días»: tres martes tachados de fondo y la línea nueva, rodeada
+            gsap.set(["#lb-cont", "#lbw-win"], { opacity: 0 });
+            lineas.forEach((d, k) => { if (k < 3) { d.style.opacity = "0.45"; d.querySelector("i").style.width = "600px"; } else d.style.display = "none"; });
+            gsap.set("#lb-hoy", { opacity: 1 });
+            const th = Math.max(0.2, E.ancla("apuntalo", 0.1) + 0.15);
+            const fin = A.escribe($("lb-hoy"), th, Math.max(16, 27 / Math.max(0.6, E.anclaFin("pasa", 0.6) - th)));
+            tl.fromTo("#lb-aro", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: "steps(4)", transformOrigin: "50% 50%" }, fin + 0.05);
+            A.salta($("lb-ex"), Math.min(E.dur - 0.3, Math.max(fin + 0.2, E.ancla("dias", 0.85) - 0.1)), 8);
+            window.__timelines["escena-libreta"] = tl;
+            return;
+          }
+          // 004 v4: el contador, 4, 8, … 40 AÑOS, uno por cada martes tachado (no en la variante «tomo»)
+          const cuentas = [];
+          for (let k = 1; k <= 10; k++) { const sp = document.createElement("span"); sp.textContent = k * 4 + " AÑOS"; $("lb-cont").appendChild(sp); cuentas.push(sp); }
+          gsap.set("#lb-cont", { opacity: 0 });
+          let t1;
+          if (E.tiene("tomo")) {
+            // «tomo» (3-nov-2026; 005, 006, 008, 009 y 010 lo pidieron cada uno a su manera): la libreta va por el tomo 6. La hoja
+            // ya está llena de martes tachados desde que se abre (teclear diez y borrar la hoja a la sexta parpadeaba, 006); se
+            // teclea uno más en la quinta línea, se tacha, y salta la etiqueta TOMO 6 al decir «tomo».
+            $("lb-tit").childNodes[1].textContent = "Libreta de {{PJ_B}} · tomo 6.txt";
+            lineas.slice(0, 4).forEach((d) => { gsap.set(d, { opacity: 1 }); gsap.set(d.querySelector("i"), { width: 600 }); });
+            const d = lineas[4], tm = Math.max(0.2, E.ancla("martes", 0.15) - 0.1);
+            tl.set(d, { opacity: 1 }, tm);
+            tl.fromTo(d.querySelector(".tx"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "steps(8)" }, tm);
+            const tt = Math.max(tm + 0.7, Math.min(E.dur - 0.4, tm + 1.4));
+            tl.to(d.querySelector("i"), { width: 600, duration: 0.25, ease: "steps(4)" }, tt);
+            A.salta($("lb-tomo"), Math.max(0.3, E.ancla("tomo", 0.6) - 0.1), -5);
+            t1 = tt + 0.3;
+          } else {
+          // «lleva cuarenta años diciéndolo»: líneas que se teclean y se tachan; a la quinta, hoja nueva
+          const t0 = 0.1; t1 = Math.max(t0 + 0.7, Math.min(E.dur - 0.5, E.anclaFin("diciendolo", 0.55) - 0.45));   // 004 (QA 4-nov): que se vea el 40
+          const paso = (t1 - t0) / lineas.length;
+          lineas.forEach((d, k) => {
+            const t = t0 + k * paso;
+            if (k === 5) { tl.set(lineas.slice(0, 5), { opacity: 0 }, t - 0.01); tl.fromTo("#lb-hoja", { y: 40 }, { y: 0, duration: 0.12, ease: "steps(3)" }, t - 0.01); }
+            tl.set(d, { opacity: 1 }, t);
+            tl.fromTo(d.querySelector(".tx"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: paso * 0.5, ease: "steps(8)" }, t);
+            tl.to(d.querySelector("i"), { width: 600, duration: paso * 0.3, ease: "steps(4)" }, t + paso * 0.55);
+            const tc = t + paso * 0.85;
+            if (k === 0) tl.set("#lb-cont", { opacity: 1 }, tc);
+            if (k > 0) tl.set(cuentas[k - 1], { opacity: 0 }, tc);
+            tl.set(cuentas[k], { opacity: 1 }, tc);
+          });
+          A.tiembla($("lb-cont"), t0 + 10 * paso);
+          }
+          // «Ya sabes: regla número uno… regla número dos…» (solo si se dice)
+          gsap.set("#lbw-win", { opacity: 0 });
+          if (E.tiene("regla")) {   // la regla de Warren solo si alguien la dice (decisión 3-nov)
+            const tw = Math.max(t1 + 0.1, E.ancla("sabes", 0.6) - 0.1);
+            A.abre($("lbw-win"), tw);
+            tl.to("#lbw-l1", { opacity: 1, duration: 0.12, ease: "steps(3)" }, tw + 0.25);
+            const t2 = Math.max(tw + 0.6, E.ancla("dos", 0.82) - 0.05);
+            tl.to("#lbw-l2", { opacity: 1, duration: 0.12, ease: "steps(3)" }, t2);
+          }
+          window.__timelines["escena-libreta"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

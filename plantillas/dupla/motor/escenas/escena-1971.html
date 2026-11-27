@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (006, 3-nov-2026): ventana con la fecha en la barra de título (15 DE AGOSTO DE 1971);
+           dentro, un billete de dólar = un lingote de oro. «dejó de cambiar el dólar por oro»: el = se tacha con una cruz
+           roja y el lingote se aparta. Fuente abajo: Federal Reserve History */
+        #ds-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ds-win { left: 50px; top: 340px; width: 910px; height: 600px; }
+        #ds-cuerpo { height: 504px; }
+        #ds-bil { position: absolute; left: 40px; top: 120px; }
+        #ds-oro { position: absolute; left: 560px; top: 150px; }
+        #ds-igual { position: absolute; left: 375px; top: 90px; font: 400 230px "Terminal", monospace; line-height: 1; color: var(--tinta); }
+        #ds-tacha { position: absolute; left: 370px; top: 140px; width: 150px; height: 150px; }
+        .ds-et { position: absolute; top: 330px; font: 700 40px "Plex", monospace; }
+        #ds-et1 { left: 110px; } #ds-et2 { left: 650px; }
+        /* 006 v4 (4-nov): lo que pasa, dicho en la propia ventana: antes se cambiaba; desde 1971, ya no */
+        #ds-p1, #ds-p2 { left: 50%; top: 22px; transform: translateX(-50%); font-size: 36px; }
+      </style>
+      <div id="root" data-composition-id="escena-1971" data-width="1080" data-height="1920">
+        <div id="ds-capa">
+          <div class="w95" id="ds-win">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>15 DE AGOSTO DE 1971<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="ds-cuerpo">
+              <span id="ds-bil" data-art="billete" data-px="6"></span>
+              <div id="ds-igual">=</div>
+              <svg id="ds-tacha" viewBox="0 0 150 150"><path d="M14 14 L136 136 M136 14 L14 136" stroke="var(--apoyo2)" stroke-width="22" stroke-linecap="square" /></svg>
+              <span id="ds-oro" data-art="lingote" data-px="7"></span>
+              <div class="ds-et" id="ds-et1">DÓLAR</div>
+              <div class="ds-et" id="ds-et2">ORO</div>
+              <div class="pildora clara" id="ds-p1">ANTES: SE CAMBIABA</div>
+              <div class="pildora alarma" id="ds-p2">DESDE 1971: YA NO</div>
+              <div class="fuente95">Fuente: Federal Reserve History</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-1971");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("ds-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#ds-bil", "#ds-oro", "#ds-igual", "#ds-et1", "#ds-et2", "#ds-p1", "#ds-p2"], { opacity: 0 });
+          gsap.set("#ds-tacha", { opacity: 0 });
+
+          // «Empezó en el setenta y uno»: la ventana con la fecha
+          const t0 = 0;
+          A.abre($("ds-win"), t0);
+          // antes de 1971: dólar = oro
+          A.salta($("ds-bil"), t0 + 0.2, -3); A.sale($("ds-et1"), t0 + 0.3);
+          A.salta($("ds-igual"), t0 + 0.35, 0);
+          A.salta($("ds-oro"), t0 + 0.5, 3); A.sale($("ds-et2"), t0 + 0.6);
+          A.sale($("ds-p1"), t0 + 0.7);
+          // «dejó de cambiar el dólar por oro»: el = se tacha y el lingote se aparta
+          const tt = Math.max(t0 + 0.9, E.ancla("dejo", 0.65) - 0.05);
+          tl.fromTo("#ds-tacha", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.16, ease: "steps(4)", transformOrigin: "50% 50%" }, tt);
+          A.tiembla($("ds-win"), tt + 0.16);
+          tl.set("#ds-p1", { opacity: 0 }, tt); A.sale($("ds-p2"), tt + 0.05);
+          const to = Math.max(tt + 0.35, E.ancla("oro", 0.85) - 0.1);
+          tl.to(["#ds-oro", "#ds-et2"], { x: 60, y: 30, rotation: 8, duration: 0.25, ease: "steps(5)" }, to);
+          window.__timelines["escena-1971"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

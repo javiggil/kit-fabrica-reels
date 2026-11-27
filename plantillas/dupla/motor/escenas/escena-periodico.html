@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: un montón de ventanas grises iguales («otra cuenta de economía») que se cuelgan;
+           se minimizan todas y se abre UNA de color, enorme: {{pj_b}}.exe con la cara de {{PJ_B}} */
+        #pe-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        .pe-otra { width: 540px; height: 300px; }
+        .pe-otra .w95-tit { font-size: 30px; height: 56px; }
+        .pe-otra .w95-cuerpo { height: 214px; padding: 26px 26px; background: var(--apoyo1); }
+        /* 19-nov: en vez de rayas de relleno, lo que dice la voz; todas iguales y apagadas */
+        .pe-otra .pe-txt { width: 300px; font: 700 36px "Plex", monospace; line-height: 1.2; color: var(--gris-sombra); }
+        .pe-otra .pe-arena { position: absolute; right: 26px; top: 24px; }
+        .pe-otra .pe-nr { display: none; }
+        #pe-icono { left: 120px; top: 760px; }
+        #pe-pjb { left: 50px; top: 330px; width: 980px; height: 640px; }
+        #pe-bc { height: 540px; }
+        #pe-cara { position: absolute; left: 30px; top: 50px; }
+        #pe-cab { position: absolute; left: 446px; top: 46px; font: 700 128px "Pixel", monospace; line-height: 1; color: var(--acento); }
+        #pe-lema { position: absolute; left: 450px; top: 210px; font: 700 40px "Plex", monospace; line-height: 1.2; }
+        #pe-dist { left: 500px; top: 830px; font-size: 46px; }
+      </style>
+      <div id="root" data-composition-id="escena-periodico" data-width="1080" data-height="1920">
+        <div id="pe-capa">
+          <div id="pe-otras"></div>
+          <div class="icono95" id="pe-icono"><span data-art="pjBCara" data-px="4"></span>{{pj_b}}.exe</div>
+          <div class="w95" id="pe-pjb">
+            <div class="w95-tit"><span data-pix="pjB" data-px="3"></span>{{pj_b}}.exe<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="pe-bc">
+              <span id="pe-cara" data-art="pjBCara" data-px="11"></span>
+              <div id="pe-cab">{{PJ_B_MAY}}</div>
+              <div id="pe-lema">la economía<br>de cada día,<br>contada fácil</div>
+            </div>
+          </div>
+          <div class="pildora oro" id="pe-dist"><span data-art="tick" data-px="2"></span>DISTINTA</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-periodico");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // ocho ventanas grises iguales en cascada
+          const NOMBRES = ["Economía_101.exe", "MásEconomía.exe", "Economía_PRO.exe", "OtraMás.exe", "Economía_YA.exe", "Finanzas_2.exe", "Economía_v9.exe", "OtraCuenta.exe"];
+          const otras = NOMBRES.map((n, i) => {
+            const w = document.createElement("div"); w.className = "w95 pe-otra"; w.setAttribute("data-layout-allow-overlap", "");
+            w.style.left = 60 + i * 60 + "px"; w.style.top = 330 + i * 52 + "px";
+            w.innerHTML = '<div class="w95-tit inactiva"><span data-pix="documento" data-px="3"></span><span class="pe-n">' + n + '</span><span class="pe-nr">(No responde)</span><span class="w95-btns"><i>_</i><i>×</i></span></div>' +
+              '<div class="w95-cuerpo"><div class="pe-txt" data-layout-allow-overlap data-layout-allow-occlusion>¿Otra cuenta de economía?</div><span class="pe-arena" data-art="arena" data-px="4"></span></div>';
+            $("pe-otras").appendChild(w); return w;
+          });
+          PIXAR($("pe-capa"));
+          const A = ANIM95(tl);
+
+          // «¿Otra cuenta de economía?»: van saliendo, todas iguales (cuatro ya en el fotograma 0)
+          const tf = Math.max(1.4, E.ancla("favor", 0.45));
+          otras.forEach((w, i) => { if (i > 3) A.abre(w, 0.15 + (i - 4) * ((tf - 0.4) / 4)); });
+          // «¡Qué pereza!»: se cuelgan todas (No responde) y los relojes dan vueltas
+          const tp = Math.max(0.6, E.ancla("pereza", 0.25));
+          otras.forEach((w) => { tl.set(w.querySelector(".pe-n"), { display: "none" }, tp); tl.set(w.querySelector(".pe-nr"), { display: "inline" }, tp); });
+          document.querySelectorAll(".pe-arena").forEach((a) => tl.to(a, { rotation: 180, duration: 0.2, ease: "steps(2)", repeat: 7, repeatDelay: 0.25 }, 0.25));
+          // «Soy {{PJ_B}}»: fuera las grises (a la barra de tareas) y se abre {{pj_b}}.exe desde su icono
+          const tb = Math.max(tf + 0.3, E.ancla("{{pj_b}}", 0.65) - 0.75);
+          otras.slice().reverse().forEach((w, i) => A.minimiza(w, Math.max(tf + 0.1, tb - 0.75) + i * 0.06, 0.2));
+          A.salta($("pe-icono"), tb - 0.25);
+          A.abreDesde($("pe-pjb"), [150, 780], tb + 0.05);
+          tl.fromTo("#pe-cara", { y: 30 }, { y: 0, duration: 0.2, ease: "steps(3)" }, tb + 0.27);
+          A.escribe($("pe-cab"), tb + 0.3, 14);
+          A.sale($("pe-lema"), tb + 0.6);
+          // «Y esta es distinta»
+          A.salta($("pe-dist"), Math.max(tb + 0.7, E.ancla("distinta", 0.9) - 0.1));
+          window.__timelines["escena-periodico"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (008, guion 05 v4, el COMENTA): «Te he dicho cuatro partidas y el INE cuenta trece. Si quieres
+           las trece y una plantilla para hacer tu propia cuenta, comenta CUENTAS y te lo mando todo, que tengo prisa.»
+           Se entiende sin voz: la ventana CUENTAS DEL MES vuelve con trece líneas; las cuatro del vídeo llenas, con su icono y su
+           cifra («cuatro»), y las otras nueve en gris con un candado («trece»); el contador 4 / 13 lo dice. Al lado, la hoja
+           PLANTILLA: TU CUENTA con los huecos vacíos («plantilla»). Con «comenta» sale la caja de comentarios, se teclea la
+           palabra, se pulsa Publicar y la lista y la plantilla se meten en un sobre que sale volando («mando»).
+           Fuente en la barra de abajo: INE, EPF 2024 (13 grupos de gasto). */
+        #tc-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #tc-win { left: 40px; top: 330px; width: 610px; height: 680px; }
+        #tc-c { height: 584px; }
+        #tc-head { position: absolute; left: 16px; right: 16px; top: 8px; height: 48px; display: flex; align-items: center; font: 700 26px "Plex", monospace; white-space: nowrap; }
+        #tc-cont { margin-left: auto; font: 700 34px "Plex", monospace; padding: 2px 14px 4px; position: relative; box-shadow: none; }
+        #tc-cont b { color: var(--tinta); }
+        #tc-cont .de { opacity: 0; }
+        .tc-l { position: absolute; left: 0; right: 0; height: 36px; display: flex; align-items: center; white-space: nowrap; opacity: 0; }
+        .tc-l .ic { width: 94px; padding-left: 10px; display: flex; align-items: center; gap: 3px; }
+        .tc-l .tx { font: 700 21px "Plex", monospace; }
+        .tc-l .m { margin-left: auto; margin-right: 14px; font: 700 24px "Plex", monospace; color: var(--apoyo2); }
+        .tc-l.gris .tx { color: var(--gris-osc); }   /* 19-nov: los nueve grupos que faltan, con su nombre del INE (EPF 2024, COICOP 2018) */
+        .tc-l.gris .ic { padding-left: 30px; }
+        .tc-l.gris .m { color: var(--gris-osc); }
+        #tc-plan { position: absolute; left: 668px; top: 400px; width: 292px; height: 520px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 10px 10px 0 rgba(var(--tinta-rgb), 0.3); opacity: 0; }
+        #tc-plan h3 { margin: 18px 0 0 18px; font: 700 28px "Plex", monospace; line-height: 1.15; }
+        .tc-p { position: absolute; left: 18px; right: 18px; font: 700 22px "Plex", monospace; white-space: nowrap; display: flex; align-items: flex-end; gap: 8px; }
+        .tc-p i { flex: 1; height: 0; border-bottom: 4px dotted var(--gris-osc); margin-bottom: 6px; }
+        #tc-cm { left: 70px; top: 706px; width: 900px; height: 300px; opacity: 0; z-index: 20; }
+        #tc-cmc { height: 204px; }
+        #tc-caja { position: absolute; left: 22px; top: 40px; width: 540px; height: 120px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc);
+          box-shadow: inset 3px 3px 0 var(--gris-sombra), 0 0 0 4px var(--tinta); display: flex; align-items: center; padding: 0 24px; font: 700 64px "Plex", monospace; }
+        #tc-pal { white-space: nowrap; }
+        #tc-car { display: inline-block; width: 6px; height: 64px; background: var(--tinta); margin-left: 6px; }
+        #tc-pub { position: absolute; left: 596px; top: 56px; width: 260px; }
+        #tc-cur { left: 900px; top: 986px; opacity: 0; z-index: 40; }
+        #tc-sobre { position: absolute; left: 470px; top: 470px; opacity: 0; z-index: 30; }
+        #tc-env { left: 360px; top: 380px; font: 700 30px "Plex", monospace; opacity: 0; z-index: 31; }
+      </style>
+      <div id="root" data-composition-id="escena-trece" data-width="1080" data-height="1920">
+        <div id="tc-capa">
+          <div class="w95" id="tc-win">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>Cuentas del mes<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="tc-c">
+              <div id="tc-head"><span>GASTOS DEL INE</span><span class="pildora oro" id="tc-cont"><b id="tc-n">4</b><span class="de">&nbsp;/ 13</span></span></div>
+              <div id="tc-lineas"></div>
+              <div class="fuente95" style="font-size: 20px">Fuente: INE, EPF 2024 (13 grupos de gasto)</div>
+            </div>
+          </div>
+          <div id="tc-plan">
+            <h3>PLANTILLA:<br />TU CUENTA</h3>
+            <div class="tc-p" style="top: 130px">INGRESOS<i></i></div>
+            <div class="tc-p" style="top: 190px">− CASA<i></i></div>
+            <div class="tc-p" style="top: 250px">− SÚPER<i></i></div>
+            <div class="tc-p" style="top: 310px">− ...<i></i></div>
+            <div class="tc-p" style="top: 400px; color: var(--verde-osc)">= TE QUEDA<i></i></div>
+          </div>
+          <div class="w95" id="tc-cm">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Comentarios<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="tc-cmc">
+              <div id="tc-caja"><span id="tc-pal"></span><i id="tc-car"></i></div>
+              <div class="w95-boton" id="tc-pub">Publicar</div>
+            </div>
+          </div>
+          <span id="tc-sobre" data-art="sobre" data-px="8"></span>
+          <div class="pildora oro" id="tc-env">LAS 13 + PLANTILLA</div>
+          <div class="cursor95" id="tc-cur"><span data-pix="cursor" data-px="8"></span></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-trece");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const KW = window.REEL.keyword;
+          $("tc-pal").textContent = KW;
+          if (KW.length > 12) $("tc-caja").style.fontSize = Math.floor(64 * 12 / KW.length) + "px";
+          // las trece líneas: las cuatro del vídeo (iconos y cifras del guion) y nueve en gris con candado
+          const L = [
+            { ic: [["casa", 0.8]], tx: "CASA, LUZ, AGUA Y GAS", m: "−919 €" },
+            { ic: [["carro", 0.68]], tx: "SUPERMERCADO", m: "−449 €" },
+            { ic: [["bus", 0.75], ["coche", 0.78]], tx: "TRANSPORTE", m: "−323 €" },
+            { ic: [["cafe", 0.75], ["plato", 0.72]], tx: "BARES, RESTAURANTES, HOTELES", m: "−281 €" },
+          ];
+          // los otros nueve grupos de gasto de la EPF 2024, por orden (INE, nota de prensa del 26-jun-2025)
+          const OTROS = ["ALCOHOL Y TABACO", "VESTIDO Y CALZADO", "MUEBLES Y HOGAR", "SANIDAD", "INFORMACIÓN Y COMUNICACIONES",
+            "OCIO, DEPORTE Y CULTURA", "EDUCACIÓN", "SEGUROS Y SERV. FINANCIEROS", "CUIDADO PERSONAL Y OTROS"];
+          const filas = [];
+          for (let k = 0; k < 13; k++) {
+            const f = document.createElement("div"); f.style.top = 62 + k * 36 + "px";
+            if (k < 4) {
+              const d = L[k]; f.className = "tc-l";
+              f.innerHTML = '<span class="ic">' + d.ic.map(([n, px]) => PIXART(n, px)).join("") + '</span><span class="tx">' + d.tx + '</span><span class="m">' + d.m + "</span>";
+            } else {
+              f.className = "tc-l gris";
+              f.innerHTML = '<span class="ic">' + PIX("candado", 2) + '</span><span class="tx">' + OTROS[k - 4] + '</span><span class="m">−? €</span>';
+            }
+            $("tc-lineas").appendChild(f); filas.push(f);
+          }
+          PIXAR($("tc-capa"));
+          const A = ANIM95(tl);
+
+          // la ventana vuelve, grande
+          A.abreDesde($("tc-win"), [540, 1880], 0, 0.2);
+          // «Te he dicho cuatro partidas»: las cuatro llenas, una tras otra, y el contador en 4
+          const t4 = Math.max(0.25, E.ancla("cuatro", 0.05) - 0.1);
+          filas.slice(0, 4).forEach((f, k) => tl.fromTo(f, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.12, ease: "steps(3)", immediateRender: false }, t4 + k * 0.1));
+          tl.fromTo("#tc-n", { scale: 2 }, { scale: 1, duration: 0.2, ease: "back.out(2)", transformOrigin: "50% 50%", immediateRender: false }, t4);
+          // «y el INE cuenta trece»: las nueve que faltan, en gris y con candado, y el contador pasa a 4 / 13
+          const t13 = Math.max(t4 + 0.6, E.ancla("trece", 0.18) - 0.15);
+          filas.slice(4).forEach((f, k) => tl.fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "steps(1)", immediateRender: false }, t13 + k * 0.06));
+          tl.set("#tc-cont .de", { opacity: 1 }, t13 + 0.3);
+          A.tiembla($("tc-cont"), t13 + 0.3);
+          // «Si quieres las trece»: las grises parpadean; «y una plantilla para hacer tu propia cuenta»: la hoja entra al lado
+          const tq = E.tiene("quieres") ? Math.max(t13 + 0.7, E.t("quieres") + 0.2) : t13 + 0.9;
+          tl.fromTo(filas.slice(4), { opacity: 1 }, { opacity: 0.35, duration: 0.12, ease: "steps(1)", yoyo: true, repeat: 3, immediateRender: false }, tq);
+          const tp = Math.max(tq + 0.3, E.ancla("plantilla", 0.4) - 0.15);
+          tl.set("#tc-plan", { opacity: 1 }, tp);
+          tl.fromTo("#tc-plan", { x: 420, rotation: 8 }, { x: 0, rotation: 2, duration: 0.3, ease: "power2.out", immediateRender: false }, tp);
+          // «comenta CUENTAS»: la caja de comentarios, la palabra que se teclea y Publicar
+          // v4.1 (008): la caja entra ~1 s antes de «comenta» y la palabra se teclea con «comenta», para que se lea más rato
+          const tc = Math.max(tp + 0.7, E.ancla("comenta", 0.6) - 1.0);
+          A.abre($("tc-cm"), tc, 0.16);
+          tl.fromTo("#tc-car", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: 3, yoyo: true, immediateRender: false }, tc);
+          const tk = Math.max(tc + 0.3, E.ancla("comenta", 0.6) - 0.05);
+          const finTec = A.escribe($("tc-pal"), tk, 26);
+          const tm = Math.max(finTec + 0.3, E.ancla("mando", 0.8) - 0.1);
+          const tpub = Math.max(finTec + 0.05, tm - 0.3);
+          tl.set("#tc-cur", { opacity: 1 }, tk);
+          A.cursor($("tc-cur"), -80, -150, tk, Math.max(0.25, tpub - tk - 0.06));
+          A.clic($("tc-cur"), tpub);
+          A.pulsa($("tc-pub"), tpub);
+          // «y te lo mando todo»: la lista de trece y la plantilla se meten en el sobre, que sale volando
+          tl.to("#tc-cur", { opacity: 0, duration: 0.01 }, tm);
+          tl.set("#tc-sobre", { opacity: 1 }, tm);
+          tl.fromTo("#tc-sobre", { scale: 0.3 }, { scale: 1, duration: 0.18, ease: "back.out(2)", transformOrigin: "50% 50%", immediateRender: false }, tm);
+          tl.to("#tc-win", { x: 120, y: 120, scale: 0.08, opacity: 0, duration: 0.24, ease: "power2.in", transformOrigin: "100% 100%" }, tm + 0.05);
+          tl.to("#tc-plan", { x: -260, y: 60, scale: 0.1, opacity: 0, duration: 0.24, ease: "power2.in", transformOrigin: "0 100%" }, tm + 0.08);
+          A.salta($("tc-env"), tm + 0.25, -3);
+          tl.to("#tc-sobre", { keyframes: [{ y: -14 }, { y: 0 }], duration: 0.2 }, tm + 0.32);
+          const tv = Math.min(E.dur - 0.5, tm + 0.6);
+          tl.to(["#tc-sobre", "#tc-env"], { x: 760, y: -60, rotation: 10, duration: 0.42, ease: "power1.in" }, tv);
+          window.__timelines["escena-trece"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+# Paquetes de Python de la fábrica (Python 3.11). Sacados de los imports reales del repo.
+#
+# El Python principal (motor/, guiones/, radar/, miniaturas/, personajes/):
+#   python3.11 -m pip install -r requirements.txt
+PyYAML>=6.0          # cuentas/<nombre>/cuenta.yaml (motor/cuenta.py)
+numpy>=1.26          # motor de vídeo, voz, portadas y medidas del original
+Pillow>=10.0         # portadas (miniaturas/) y tarjetas de texto
+soundfile>=0.12      # voz (plantillas/*/motor/voz.py)
+#
+# Las voces van cada una en SU entorno (no en este), porque arrastran torch:
+#   - ~/venvs/voz        numpy + soundfile: lo que corre plantillas/*/motor/voz.py (otra ruta: FABRICA_PYTHON_VOZ
+#                        o python_voz en plantilla.json)
+#   - ~/venvs/chatterbox chatterbox-tts (MIT), torch, torchaudio, huggingface_hub   ← recomendado para uso comercial
+#   - ~/venvs/kokoro     kokoro (Apache 2.0)
+#   - F5-TTS (f5-tts) solo para uso NO comercial: el modelo F5-Spanish es CC-BY-NC 4.0. Si lo usas, instálalo
+#     en ~/venvs/voz junto a numpy y soundfile.
+# Opcional:
+#   - demucs (MIT), en su propio venv (FABRICA_DEMUCS=<venv>/bin/demucs): separa la música del reel original.

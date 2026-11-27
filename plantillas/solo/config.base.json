@@ -1,0 +1,139 @@
+{
+  "_ayuda": "BASE DEL CONFIG.JSON de la plantilla solo. NO es el config del proyecto: motor/proyecto.py lo copia y le añade lo de la cuenta (personajes, voces, fondo, colores, música, aviso legal, idioma, textos) y escribe config.json en el proyecto. Lo que se cambia aquí vale para todas las cuentas. Las claves con _ son comentarios.",
+  "plantilla": "solo",
+  "keyword": "COMENTA",
+  "_keyword": "Palabra por defecto del cierre; la de cada reel llega con --keyword (la PALABRA del guion).",
+  "colores": {
+    "_ayuda": "Paleta por defecto; manda la del fondo (fondos/<nombre>/fondo.json) y, por encima, la de cuenta.yaml (estilo.colores).",
+    "fondo": "#13857a",
+    "papel": "#ffffff",
+    "tinta": "#111111",
+    "acento": "#0b1a8c",
+    "apoyo1": "#c3c3c3",
+    "apoyo2": "#e0344e",
+    "apoyo3": "#e3dcc4"
+  },
+  "huecos": {
+    "_ayuda": "SOLO: un personaje, en el hueco B (abajo a la derecha, medio cuerpo, como en la dupla v2) toda la pieza; entra con un muelle y no hay barridos. pantalla = dónde cae su ancla; escala = px por unidad del rig; salida = [dx, dy, giro].",
+    "B": {
+      "pantalla": [
+        815,
+        1405
+      ],
+      "escala": 2.0,
+      "salida": [
+        620,
+        760,
+        16
+      ],
+      "lado": "derecha"
+    }
+  },
+  "personaje": {
+    "_ayuda": "Plan B sin rigs: el SVG por piezas del Prompt 11 (personaje.svg en el proyecto). Con los personajes de la cuenta (lo normal) proyecto.py escribe personaje.rig (hueco B) y personaje.rigX (hueco X) y esto no se usa.",
+    "archivo": "personaje.svg",
+    "izquierda": 445,
+    "arriba": 1062,
+    "escala": 0.92,
+    "giro_brazo": {
+      "x": 150,
+      "y": 410
+    },
+    "_giro_brazo": "PLAN B. El motor lee primero el punto de giro del hombro de los comentarios del SVG (el Prompt 11 pide marcarlo, por ejemplo: hombro (112,428)). Solo si no lo encuentra usa este, en coordenadas del propio SVG. construir.py dice de donde lo ha sacado.",
+    "angulo_entrada": -55,
+    "_angulo_entrada": "Grados desde los que sube el brazo hasta su pose (negativo = viene desde abajo cuando el brazo animado es el de la izquierda del espectador, que es lo que pide el Prompt 11). Si tu brazo sube al reves, cambia el signo."
+  },
+  "subtitulos": {
+    "_ayuda": "Bloque de subtitulos palabra a palabra: siempre en el mismo sitio, a la izquierda del personaje y sin pisarlo. Si tu personaje es mas ancho, reduce ancho.",
+    "izquierda": 100,
+    "arriba": 1028,
+    "ancho": 840,
+    "_estilo": "Estilo v2: cajita clara centrada entre la escena y las cabezas de los personajes (y 1028-1130)."
+  },
+  "cierre": {
+    "_ayuda": "Textos de la escena del mensaje directo del cierre. Boton: hasta unas 14 letras a tamano grande (mas largo se encoge). Sello: una palabra corta en mayusculas.",
+    "boton": "Abrir el enlace",
+    "sello": "NUEVO"
+  },
+  "siglas": {
+    "_ayuda": "Tabla de pronunciacion de siglas, para que la boca las abra como suenan. Clave = la sigla en minusculas y sin puntos. silabas = como se dice en voz alta (la i, la a). tonica = la silaba con el acento, contando desde 0. Si una sigla de tu guion no esta aqui, la boca la trata como una palabra y se abre mal: anadela.",
+    "ia": {
+      "silabas": [
+        "i",
+        "a"
+      ],
+      "tonica": 1
+    },
+    "kpi": {
+      "silabas": [
+        "ka",
+        "pe",
+        "i"
+      ],
+      "tonica": 2
+    },
+    "seo": {
+      "silabas": [
+        "se",
+        "o"
+      ],
+      "tonica": 0
+    }
+  },
+  "ritmo": {
+    "_ayuda": "Ritmo reel (opcional): sin dupla, el personaje cambia de sitio en cada corte (der, izq, y G = mas cerca), golpe de zoom en cada escena, subtitulos al lado contrario, fondo de puntos que se mueve, whoosh en cada corte y pop en la palabra clave. Sin esta clave, el reel sale tranquilo como el de Concha.",
+    "posiciones": [
+      "der",
+      "izq",
+      "derG",
+      "izq",
+      "der",
+      "izqG"
+    ],
+    "golpes": {
+      "_ayuda": "Golpes de zoom calcados del original (19-nov-2026, motor/calco.py): solo donde el vídeo original tiene un movimiento o un zoom, alineado por frase; si el original apenas se mueve, el nuestro tampoco. Sin el original medido (original/movimiento.json), ninguno. Nunca sobre vídeo real ni en el hook. Los sonidos de lo que pasa en pantalla van siempre.",
+      "activo": true,
+      "volumen": 1.0
+    },
+    "zoom": 1.0,
+    "subsDerecha": 0,
+    "dxIzq": -598,
+    "grande": 1.22,
+    "energia": 1.7,
+    "volumen_whoosh": 0.55,
+    "volumen_pop": 0.35,
+    "subs": "reel",
+    "escalaEscena": 1.0,
+    "iconosFondo": 0,
+    "musica": {
+      "_ayuda": "La música es de la cuenta (cuenta.yaml estilo.musica, FUERA del repo). proyecto.py pone aquí su ruta; plantillas/kit/exportar.sh la mezcla bajo la voz.",
+      "archivo": null,
+      "volumen_db": -12,
+      "desde": 0
+    },
+    "deriva": 1.0,
+    "_deriva": "DUPLA v2: la camara se acerca despacio en cada escena (1 = quieta).",
+    "_estilo": "Estilo v2: la pantalla no hace zoom ni se acerca (zoom, escalaEscena y deriva a 1) y no hay iconos de fondo; los barridos de cámara de la dupla se quedan."
+  },
+  "voz": {
+    "_ayuda": "Ajustes de voz comunes. La voz de cada personaje (motor, referencia, velocidad, tempo, tono, filtro, pronunciación…) sale de su voz/config.json; proyecto.py la pone en la raíz (hueco B) y en voz.x (hueco X).",
+    "pausa": 0.12,
+    "inicio": 0.25,
+    "intentos": 3,
+    "parecido_minimo": 0.85,
+    "nivel_lufs": -16,
+    "_nivel_lufs": "Todas las frases se igualan a este volumen al juntarlas (una voz salía 8 dB más baja que la otra).",
+    "pausa_oraciones": 0.12,
+    "_pausa_oraciones": "Silencio entre oraciones de una misma frase (cada oración se genera aparte y se le recorta su silencio). Decisión 1-nov: 0,4 «eterna», 0,12 bien.",
+    "seg_por_letra_min": 0.055,
+    "seg_por_letra": 0.068,
+    "_seg_por_letra": "Red de seguridad (1-nov): si una oración sale más corta que seg_por_letra_min × letras, se repite con fix_duration a seg_por_letra × letras.",
+    "aprieta": true,
+    "pausa_frases": 0.06,
+    "pausa_coma": 0.15,
+    "pausa_punto": 0.22,
+    "_aprieta": "3-nov-2026: al juntar, cada frase se aprieta sola (huecos > 0,12 s a 0,06) y entre frases quedan pausa_frases s. En las voces F5 se meten pausas en cada coma (pausa_coma) y en cada punto (pausa_punto): F5 no para en las comas y Chatterbox sí.",
+    "_ajustes_f5": "trocea_comas (F5 por trozos entre comas) y sin_pausas (frases del tirón) van en el voz/config.json del personaje con voz F5.",
+    "pronunciacion": {}
+  }
+}

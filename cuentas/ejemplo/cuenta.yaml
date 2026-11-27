@@ -1,0 +1,151 @@
+# cuentas/<nombre>/cuenta.yaml · la configuración de UNA cuenta de Reels (contrato: ESPEC.md).
+# Lo lee motor/cuenta.py (cargar(nombre)), que valida todo y falla con la lista de lo que hay que arreglar:
+#     python3 -m motor.cuenta --cuenta <nombre>
+# Aquí NO van secretos ni emails: van en ~/.config/fabrica/<nombre>.env (permisos 600) con estas variables:
+#     ZERNIO_API_KEY, ZERNIO_WEBHOOK_SECRET, RECURSOS_SECRET, FABRICA_SECRET, CORREO_A,
+#     y CORREO_SMTP_HOST, CORREO_SMTP_USER, CORREO_SMTP_PASS y CORREO_IMAP_HOST (o CORREO_PUENTE, un enviar.py compatible)
+#     (opcional CORREO_SMTP_PORT, 465 por defecto con SSL; 587 con STARTTLS).
+# Las rutas admiten ~ y <datos> (= rutas.datos). Personajes, voces, música y datos viven FUERA del repo: el preflight
+# (python3 -m motor.preflight --cuenta <nombre>) lo comprueba.
+
+nombre: ejemplo                   # id corto [a-z0-9-], igual que la carpeta cuentas/<nombre>/
+marca: "Cuenta de ejemplo"        # el nombre que se dice (correos: «Fábrica · <marca>»)
+instagram: cuentadeejemplo
+idioma: es-ES                     # castellano de España por defecto
+moneda: EUR
+nicho: "economía y finanzas personales explicadas"
+publico: "España, 20-45 años"
+# va en el vídeo, la portada, el caption y el magnet, tal cual (la puerta de los magnets lo exige)
+aviso_legal: "Personajes inventados. No es asesoramiento financiero."
+aviso_magnet_extra: ""            # opcional: lo que se añade al aviso al final del magnet
+# la puerta del magnet y del caption las rechaza (palabra entera, sin distinguir tildes ni mayúsculas)
+prohibidas: [compra, vende, "invierte en", deberías, "te recomiendo", "es momento"]
+
+radar:                            # lo usa radar/radar.py
+  semillas: []                    # handles de referencia (opcional; si no, los busca el radar)
+  hashtags: []
+  reels_por_tanda: 20
+  fuera: []                       # handles que el radar no usa nunca (p. ej. por formato)
+
+personajes:
+  dir: ~/personajes-de-mi-cuenta  # FUERA del repo; cada carpeta cumple personajes/CONTRATO.md (CARTA.md, rig/, voz/)
+  lista:                          # 1 o 2. papel: explica | contrapunto. marca: la letra de sus filas en el guion («X: …»)
+    # nombre: cómo se le llama (por defecto, el id con mayúscula). nombre_publico (opcional): cómo se le llama en TODO lo
+    # que lee el público (guía, caption, portada, DMs, votos) si no es su nombre; p. ej. X → "el vecino".
+    # Con nombre_publico, su `nombre` pasa a la lista de nombres prohibidos de la cuenta: los verificadores (magnet,
+    # caption, gráficos, textos del bot) fallan si sale como palabra suelta, y los prompts reciben la regla
+    # ({{NOMBRES_PUBLICOS}}). Las etiquetas del guion («X:», PLANO) no cambian. caracter: opcional, una o dos frases de cómo es por
+    # dentro; si no, los prompts leen las secciones de carácter/habla/papel de su CARTA.md (nunca las del dibujo)
+    # rig: y voz: en línea (opcionales): mismo formato que rig/rig.json y voz/config.json del personaje, para los que aún
+    # no los tienen (personajes/CONTRATO.md). Lo de la cuenta manda sobre lo de la carpeta. Ejemplo:
+    #   rig: {ancla: [260, 290], cara: {centro: [260, 262], medio: [86, 92]}}
+    #   voz: {motor: chatterbox, referencia: referencia/ana.wav, velocidad: 1.1, tempo: 1.05}   # rutas desde <carpeta>/voz/
+    - {id: ana, carpeta: ana, papel: explica, marca: A}
+    # - {id: leo, carpeta: leo, papel: contrapunto, marca: L, nombre: "Leo"}
+# nombres_prohibidos: []          # opcional: más nombres que no se escriben nunca en lo publicado (lista, o
+                                  # {nombre: cómo se le llama}); los de nombre_publico ya entran solos
+dinamica: solo                    # solo (por defecto, 1 personaje) | dupla-mal (con piques) | dupla-bien (se llevan bien)
+lore: []                          # frases o rasgos recurrentes opcionales que la receta puede usar
+
+# lo común de las voces (opcional): va sobre plantillas/<p>/config.base.json → voz; lo de cada personaje manda
+voz:
+  pronunciacion: {}               # cómo se le escribe a la voz lo que no se lee en el idioma de la cuenta
+  # pausa_frases: 0.06            # silencio entre frases al juntar
+  # silencios: {minimo: 0.06, deja: 0.04, borde: 0.01}   # aprieta todos los huecos (sin esto, el ritmo por defecto)
+
+estilo:
+  plantilla: solo                 # solo | dupla (sale de len(personajes.lista) si no se pone): plantillas/<plantilla>/
+  # plantilla_dir: /ruta/a/otra/plantilla   # opcional: usar otra carpeta como plantilla (pruebas)
+  # kit: /ruta/al/kit                       # opcional: con-gpu.sh, con-render.sh, exportar.sh (si la plantilla no lo trae)
+  fondo: prado-win98              # fondos de plantillas/fondos/
+  musica: ~/musica-de-mi-cuenta/pista.mp3   # FUERA del repo (licencia de la cuenta); sin música, se exporta sin ella
+  musica_db: -12
+  # bio: "…"                      # la línea del perfil en las escenas de síguenos (por defecto, el nicho)
+  # palabra_defecto: COMENTA      # la del cierre si un guion no trae palabra (por defecto, el nombre de la cuenta)
+  duracion_max_s: 90              # más largo: aviso en el correo (no bloquea)
+
+portada:
+  estilo: A                       # A | B | C (la elige la cuenta tras la prueba de estilos). Sin poner: A provisional
+  # provisional: true             # si aún no está elegido de verdad (el correo lo avisa)
+  # reglas_texto: "…"             # cómo escribe el prompt del caption el texto de la portada (por defecto: 3-6 palabras
+  #                               # en mayúsculas que abren una curiosidad que solo cierra el vídeo, sin clickbait falso)
+
+publicacion:
+  zona: Europe/Madrid
+  tanda: {dia: miercoles, hora: "00:30"}    # la rutina semanal (launchd: python3 -m motor.plist)
+  aviso_manana: "10:00"           # el aviso del día: un correo por Reel de hoy (vídeo, PALABRA, guía, caption y portada);
+                                  # si el dueño no contesta, sale tal cual; si contesta, se aplica (null: sin aviso ni veto)
+  respuestas_cada_min: 15         # cada cuánto se miran las respuestas a esos correos (del aviso a la última franja + 2 h)
+  aviso_diario: "21:30"           # correo de lo publicado ese día (null: sin aviso diario)
+  por_dia: 1                      # ritmo de arranque; la regla del ritmo lo cambia en el estado, no aquí
+  franjas: {"1": ["20:00"], "2": ["13:00", "20:00"]}
+  ritmo_auto: true                # sube a 2 y baja a 1 según las métricas por Reel (motor/ritmo.py)
+  etiqueta_ia: manual             # Zernio no la expone para Instagram: el correo pide ponerla a mano
+  inicio: "2026-01-01"            # día del primer Reel (las semanas de la regla del ritmo cuentan desde aquí)
+  margen_horas: 2                 # una franja que empieza antes de ahora + margen no se rellena
+  ritmo: {desde_semana: 3, umbral_caida: 0.15, min_reels: 5, max_por_dia: 2, semanas_tras_bajar: 2}
+
+zernio:
+  account_id: "000000000000000000000000"    # cuenta de Instagram en Zernio (24 hex); la API key va en el env
+  profile_id: "000000000000000000000000"
+  # clave_prefijo: fabrica-ejemplo           # prefijo de las Idempotency-Key (por defecto fabrica-<nombre>)
+
+embudo:
+  web_base: https://mi-embudo.vercel.app    # la app de embudo/ desplegada (o una web con el módulo instalado)
+  ruta_guia: /guia
+  privacidad: /privacidad
+  firma: "Ana"                    # cómo firma el bot y la guía
+  # el repo de la web, conectado a Vercel por GitHub: python3 -m motor.desplegar_web lo despliega por push sin nadie
+  # web_repo: ~/Developer/mi-web
+  # web_dir: .                    # la Root Directory de Vercel dentro del repo
+  # web_rama: main
+  # web_rutas: [lib/embudo]       # lo único que el script commitea
+  # los leads nuevos del día en el correo diario: GET ?desde&hasta con Bearer FABRICA_SECRET → {ok, total, personas_nuevas,
+  # bajas, recursos: [{key, palabra, titulo, nuevos}]} (embudo/modulo/rutas.ts). Sin la clave, el correo no lleva leads
+  recuento: /api/leads/recuento
+  # LA VOZ DEL BOT: todo lo que dice el bot (DMs y respuestas públicas) lo dice el personaje que lleva la cuenta, con
+  # su carácter, nunca con frases de plantilla. Escribe aquí sus textos (las claves de Textos en embudo/modulo/reglas.ts;
+  # las que no pongas salen neutras). El aviso de privacidad y la BAJA van siempre enteros: usa {aviso} y {guardado}.
+  # {firma}, {marca}, {aviso}, {guardado} y {ejemplo_email} los pone motor/embudo_textos.py; {titulo}, {url} y {privacidad}, el bot.
+  # Se suben a la web con: python3 -m motor.embudo_textos --cuenta <nombre> --vercel <ruta-de-la-web>
+  # El modelo: cuentas/ejemplo/cuenta.yaml (el jubilado X).
+  voz: "el personaje que lleva la cuenta"
+  # textos_por_video: con true, cada vídeo lleva sus propias respuestas (públicas, petición del email y entregas), escritas
+  # con la voz de arriba y el tema del vídeo al hacer el magnet (motor/textos_video.py). Con false (por defecto), todos
+  # los vídeos usan los de la cuenta (embudo.textos) o, si no hay, los genéricos.
+  textos_por_video: false
+  textos: {}
+  # votos: {PALABRA: [respuestas públicas]}: la palabra sola en un comentario → una respuesta pública, sin DM
+  votos: {}
+
+guiones:
+  saltar: []                      # números de guion que no se producen hasta soltarlos
+  grupos: {}                      # {"Tema": [1, 4, 9]}: dos del mismo grupo nunca salen seguidos
+  # grupos_nota: ~/vault/…/guiones.md   # opcional: si se puede leer, manda (líneas «- **Tema:** 01, 04.» de su sección)
+  # grupos_seccion: "Al publicar"
+  quitar_lineas: []               # regex: líneas del guion que se quitan antes de dárselo a un claude -p
+  stock_minimo_semanas: 3         # con menos, la tanda pide guiones nuevos (radar/radar.py → guiones/escribir.py)
+  # receta: ~/…/receta.md          # opcional: la receta de la dinámica que leen los prompts
+  modelos_aprobados: []           # opcional: proyectos que el dueño dio por buenos (los prompts los ponen de modelo)
+
+produccion:
+  videos_a_la_vez: 3              # video.py en paralelo (la voz va en serie por la cola de la GPU)
+  retomas_auto: 2                 # semanas que la rutina retoma sola una producción en «error»
+  intentos_contenido: 2           # intentos del magnet antes de dejarlo aplazado para siempre
+  modelos: {video: opus, escritor: opus, revisor: sonnet, respuestas: sonnet}   # respuestas: el que lee lo que contestas al aviso del día
+  venvs: [~/venvs/voz, ~/venvs/chatterbox]   # los Python de las voces que el preflight exige al producir
+
+rutas:                            # datos de la cuenta, FUERA del repo
+  datos: ~/fabrica-datos/ejemplo  # estado (rutina.json), producciones <fecha>/<NN>/, logs
+  guiones: <datos>/guiones        # los guiones NN-slug.md con su ficha (Palabra de COMENTA, Lead magnet, Fuentes)
+  proyectos: <datos>/proyectos    # una copia de la plantilla por vídeo
+  finales: <datos>/finales        # los MP4 finales <NN>-<slug>.mp4
+  manifiestos: <datos>/manifiestos   # un JSON por vídeo (final, palabra, magnet, portada, caption, post de Zernio)
+  contenido: <datos>/contenido    # magnet, caption y portada de cada vídeo
+  # copias: ~/videos               # opcional: copia de cada final en <copias>/<proyecto>/reel-final.mp4
+  # bitacora_vault: ~/vault/03-operaciones/bitacora-fabrica.md   # opcional: una línea por corrida, con commit de esa ruta
+
+correo:
+  # puente: ~/…/enviar.py          # opcional: el enviar.py si no está CORREO_PUENTE en el env
+
+# env_respaldo: ~/.config/otra/cosa.env   # opcional: si no existe ~/.config/fabrica/<nombre>.env

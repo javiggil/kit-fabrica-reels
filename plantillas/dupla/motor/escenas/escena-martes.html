@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: la semana que viene en el calendario; una nube negra cruza el escritorio, se para
+           encima del martes, cae un rayo y salta la alerta roja: llega la gran crisis */
+        #ma-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ma-win { left: 50px; top: 620px; width: 910px; height: 370px; }   /* 003, 008 y 009 (QA 4-nov): hasta x 960, fuera del margen derecho de Instagram */
+        #ma-cuerpo { height: 274px; }
+        .ma-dia { position: absolute; top: 14px; width: 114px; text-align: center; font: 700 44px "Plex", monospace; }
+        .ma-cel { position: absolute; top: 80px; width: 114px; height: 170px; border: 4px solid var(--gris-claro); background: var(--papel); }
+        .ma-dia.finde { color: var(--apoyo2); }   /* 19-nov: el fin de semana, en rojo como en el calendario de Windows; sin casillas grises */
+        #ma-aro { position: absolute; left: 117px; top: 70px; width: 134px; height: 190px; border: 12px solid var(--apoyo2); opacity: 0; }
+        #ma-nube { position: absolute; left: 90px; top: 290px; }
+        #ma-rayo { position: absolute; left: 205px; top: 575px; opacity: 0; }
+        #ma-alerta { left: 340px; top: 300px; width: 420px; height: 290px; }   /* 003 v4: deja libre la esquina del diagrama de quesitos (x ≥ 770) */
+        #ma-alerta .w95-gris { height: 202px; }
+        #ma-ico { position: absolute; left: 20px; top: 26px; }
+        #ma-t { position: absolute; left: 160px; top: 20px; font: 700 52px "Pixel", monospace; line-height: 1.1; color: var(--apoyo2); }
+        /* modo «precios» (009, 3-nov-2026; solo si se dice «precios»): «el martes que viene, los precios suben de golpe»: en vez de la nube, una línea de precios
+           que sale del martes disparada hacia arriba y el aviso PRECIOS · DE GOLPE */
+        #ma-precio { position: absolute; left: 0; top: 0; opacity: 0; }
+        #ma-etq { left: 80px; top: 420px; font-size: 34px; opacity: 0; }
+        #ma-flash { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: var(--papel); opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-martes" data-width="1080" data-height="1920">
+        <div id="ma-capa">
+          <div class="w95" id="ma-win">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>La semana que viene<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="ma-cuerpo"><div id="ma-sem"></div><div id="ma-aro"></div></div>
+          </div>
+          <span id="ma-nube" data-art="nube" data-px="6"></span>
+          <span id="ma-rayo" data-art="trueno" data-px="7"></span>
+          <div class="w95" id="ma-alerta">
+            <div class="w95-tit alarma"><span data-pix="aviso" data-px="3"></span>¡Alerta!<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris"><span id="ma-ico" data-art="aviso" data-px="3"></span><div id="ma-t">GRAN<br>CRISIS</div></div>
+          </div>
+          <svg id="ma-precio" width="1080" height="1000" viewBox="0 0 1080 1000">
+            <defs><clipPath id="ma-clip"><rect id="ma-rect" x="0" y="0" width="0" height="1000" /></clipPath></defs>
+            <g clip-path="url(#ma-clip)">
+              <polyline points="230,880 270,872 300,876 330,864 370,858 520,760 640,640 720,500 780,380" fill="none" stroke="var(--apoyo2)" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" />
+              <path d="M742 406 L780 380 L782 426" fill="none" stroke="var(--apoyo2)" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" />
+            </g>
+          </svg>
+          <div class="pildora alarma" id="ma-etq">SUBEN DE GOLPE</div>
+          <div id="ma-flash"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-martes");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const sem = $("ma-sem");
+          "LMXJVSD".split("").forEach((d, i) => {
+            const x = 6 + i * 122;
+            const c = document.createElement("div"); c.className = "ma-dia" + (i > 4 ? " finde" : ""); c.style.left = x + "px"; c.textContent = d; sem.appendChild(c);
+            const q = document.createElement("div"); q.className = "ma-cel" + (i > 4 ? " finde" : ""); q.style.left = x + "px"; sem.appendChild(q);
+          });
+          PIXAR($("ma-capa"));
+          const A = ANIM95(tl);
+
+          A.abreDesde($("ma-win"), [800, 1880], 0, 0.2);
+          if (E.tiene("precios")) {
+            // «Tú apunta: el martes que viene»: se rodea el martes; «los precios suben de golpe»: la línea sale disparada
+            gsap.set(["#ma-nube", "#ma-rayo", "#ma-alerta"], { opacity: 0 });
+            const tm = Math.max(0.3, E.ancla("martes", 0.3) - 0.1);
+            tl.fromTo("#ma-aro", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "steps(4)", transformOrigin: "50% 50%" }, tm);
+            const tp = Math.max(tm + 0.35, E.ancla("precios", 0.6) - 0.1);
+            const tg = Math.max(tp + 0.3, E.ancla("golpe", 0.85) - 0.15);
+            // 009 QA: la línea cruza la barra de título por el hueco libre (x 540–880), sin pisar «viene», y el sello sale con «suben»
+            tl.set("#ma-precio", { opacity: 1 }, tp);
+            tl.fromTo("#ma-rect", { attr: { width: 210 } }, { attr: { width: 385 }, duration: Math.min(0.6, tg - tp - 0.05), ease: "steps(5)" }, tp);
+            tl.to("#ma-rect", { attr: { width: 800 }, duration: 0.22, ease: "steps(5)" }, tg);
+            tl.set("#ma-flash", { opacity: 0.6 }, tg + 0.2); tl.set("#ma-flash", { opacity: 0 }, tg + 0.26);
+            A.salta($("ma-etq"), Math.max(tp + 0.2, Math.min(tg - 0.1, E.ancla("suben", 0.2) - 0.05)), -4);
+            A.tiembla($("ma-win"), tg + 0.24);
+            window.__timelines["escena-martes"] = tl;
+            return;
+          }
+          // la nube negra cruza el escritorio desde la derecha y se para encima del martes
+          const tm = Math.max(0.3, E.ancla("martes", 0.3) - 0.1);
+          tl.fromTo("#ma-nube", { x: 900 }, { x: 0, duration: Math.max(0.5, tm + 0.1), ease: "power2.out" }, 0);
+          tl.fromTo("#ma-aro", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "steps(4)", transformOrigin: "50% 50%" }, tm);
+          // «llega la gran crisis»: rayo, destello y alerta roja que tiembla
+          const tc = Math.max(tm + 0.35, Math.min(E.ancla("llega", 0.62), E.ancla("viene", 0.5)));   // 004 (QA 4-nov): la alerta, antes
+          tl.set("#ma-rayo", { opacity: 1 }, tc); tl.set("#ma-rayo", { opacity: 0 }, tc + 0.12); tl.set("#ma-rayo", { opacity: 1 }, tc + 0.2); tl.set("#ma-rayo", { opacity: 0 }, tc + 0.32);
+          tl.set("#ma-flash", { opacity: 0.6 }, tc); tl.set("#ma-flash", { opacity: 0 }, tc + 0.06);
+          A.abre($("ma-alerta"), tc + 0.08);
+          A.tiembla($("ma-alerta"), tc + 0.26);
+          A.tiembla($("ma-win"), tc + 0.06);
+          window.__timelines["escena-martes"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

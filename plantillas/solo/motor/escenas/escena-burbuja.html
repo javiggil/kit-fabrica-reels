@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (006, 3-nov-2026), la burbuja del original: «el mundo entero está en una burbuja
+           enorme»: la bola del mundo y alrededor crece una burbuja de jabón; «revienta el martes que viene»: al lado, un
+           calendario de la semana que viene con el martes rodeado en rojo, y la burbuja tiembla */
+        #bu-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #bu-win { left: 50px; top: 340px; width: 910px; height: 640px; }
+        #bu-cuerpo { height: 544px; background: var(--celeste); }
+        #bu-bola { position: absolute; left: 106px; top: 136px; }
+        #bu-burb { position: absolute; left: 10px; top: 40px; width: 480px; height: 480px; }
+        #bu-cal { left: 520px; top: 470px; width: 440px; height: 430px; }
+        #bu-cal-c { height: 334px; }
+        .bu-d { position: absolute; top: 14px; width: 96px; text-align: center; font: 700 30px "Plex", monospace; }
+        .bu-cel { position: absolute; top: 60px; width: 96px; height: 96px; border: 4px solid var(--gris-claro); background: var(--papel); }
+        #bu-aro { position: absolute; left: 116px; top: 46px; width: 124px; height: 124px; border: 10px solid var(--apoyo2); border-radius: 50%; }
+        #bu-mar { position: absolute; left: 20px; top: 196px; font: 700 40px "Pixel", monospace; color: var(--apoyo2); }
+      </style>
+      <div id="root" data-composition-id="escena-burbuja" data-width="1080" data-height="1920">
+        <div id="bu-capa">
+          <div class="w95" id="bu-win">
+            <div class="w95-tit"><span data-pix="nube" data-px="3"></span>Mundo.exe<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="bu-cuerpo">
+              <span id="bu-bola" data-art="mundo" data-px="6"></span>
+              <svg id="bu-burb" viewBox="0 0 480 480">
+                <circle cx="240" cy="240" r="226" fill="var(--papel)" fill-opacity="0.22" stroke="var(--papel)" stroke-width="10" />
+                <circle cx="240" cy="240" r="226" fill="none" stroke="var(--celeste-osc)" stroke-width="4" stroke-dasharray="40 30" />
+                <path d="M110 120 A170 170 0 0 1 220 60" fill="none" stroke="var(--papel)" stroke-width="16" stroke-linecap="round" />
+                <circle cx="96" cy="160" r="10" fill="var(--papel)" />
+              </svg>
+            </div>
+          </div>
+          <div class="w95" id="bu-cal">
+            <div class="w95-tit alarma"><span data-pix="calendario" data-px="3"></span>Semana que viene<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="bu-cal-c"><div id="bu-sem"></div><div id="bu-aro"></div><div id="bu-mar">EL MARTES</div></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-burbuja");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          ["L", "M", "X"].forEach((d, k) => {
+            const a = document.createElement("div"); a.className = "bu-d"; a.textContent = d; a.style.left = 16 + k * 114 + "px"; $("bu-sem").appendChild(a);
+            const c = document.createElement("div"); c.className = "bu-cel"; c.style.left = 16 + k * 114 + "px"; $("bu-sem").appendChild(c);
+          });
+          PIXAR($("bu-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#bu-cal", "#bu-aro", "#bu-mar"], { opacity: 0 });
+
+          A.abre($("bu-win"), 0, 0.12);
+          // «en una burbuja enorme»: crece la burbuja alrededor de la bola
+          const tb = Math.max(0.2, E.ancla("burbuja", 0.3) - 0.15);
+          tl.fromTo("#bu-burb", { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: Math.max(0.4, E.anclaFin("enorme", 0.45) - tb), ease: "back.out(1.6)", transformOrigin: "50% 50%" }, tb);
+          tl.fromTo("#bu-burb", { y: 0 }, { keyframes: [{ y: -10 }, { y: 0 }, { y: -10 }, { y: 0 }], duration: 2, ease: "none" }, tb + 0.6);
+          // «revienta el martes que viene»: el calendario y el martes rodeado
+          const tr = Math.max(tb + 0.6, E.ancla("revienta", 0.55) - 0.1);
+          A.abreDesde($("bu-cal"), [720, 1880], tr, 0.2);
+          const tm = Math.max(tr + 0.3, E.ancla("martes", 0.7) - 0.05);
+          tl.fromTo("#bu-aro", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.16, ease: "steps(4)" }, tm);
+          A.sale($("bu-mar"), tm + 0.1);
+          A.tiembla($("bu-burb"), tm + 0.1);
+          A.tiembla($("bu-burb"), tm + 0.5);
+          window.__timelines["escena-burbuja"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

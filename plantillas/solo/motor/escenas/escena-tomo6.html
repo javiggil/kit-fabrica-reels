@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LORE (007-inflacion-platanos, 3-nov-2026): «Otro martes para la libreta, que ya va por el tomo seis». La libreta de {{PJ_B}}
+           (bloc de notas de Windows) con TOMO 6 en la tapa: los martes de antes, ya tachados, y uno más que se teclea y se tacha. */
+        #t6-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #t6-win { left: 50px; top: 330px; width: 910px; height: 640px; }
+        #t6-cuerpo { height: 494px; }
+        .t6-l { position: absolute; left: 30px; font: 700 42px "Plex", monospace; white-space: nowrap; }
+        .t6-l i { position: absolute; left: -6px; top: 26px; height: 8px; width: 640px; background: var(--apoyo2); transform-origin: 0 50%; }
+        #t6-tomo { right: 26px; top: 20px; font-size: 48px; transform: rotate(-6deg); }
+      </style>
+      <div id="root" data-composition-id="escena-tomo6" data-width="1080" data-height="1920">
+        <div id="t6-capa">
+          <div class="w95" id="t6-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Libreta de {{PJ_B}}.txt<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-menu"><span>Archivo</span><span>Edición</span><span>Buscar</span></div>
+            <div class="w95-cuerpo" id="t6-cuerpo"><div id="t6-hoja"></div><div class="pildora oro" id="t6-tomo" data-layout-allow-overlap>TOMO 6</div></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-tomo6");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const T = (w, fr, d) => Math.max(0.05, E.ancla(w, fr) - (d == null ? 0.05 : d));
+          const lineas = [];
+          for (let k = 0; k < 5; k++) {
+            const d = document.createElement("div"); d.className = "t6-l"; d.setAttribute("data-layout-allow-overlap", ""); d.setAttribute("data-layout-allow-occlusion", ""); d.style.top = 110 + k * 76 + "px";
+            d.innerHTML = '<span class="tx">Martes: llega la crisis.</span><i></i>'; $("t6-hoja").appendChild(d); lineas.push(d);
+          }
+          PIXAR($("t6-capa"));
+          const A = ANIM95(tl);
+          A.abre($("t6-win"), 0);
+          // la línea nueva: se teclea con «martes» y se tacha con «libreta»
+          const nueva = lineas[4];
+          const tm = T("martes", 0.1, 0.05), tlb = Math.max(tm + 0.6, T("libreta", 0.45, 0));
+          gsap.set(nueva, { opacity: 0 });
+          tl.set(nueva, { opacity: 1 }, tm);
+          tl.fromTo(nueva.querySelector(".tx"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: Math.max(0.3, tlb - tm - 0.1), ease: "steps(10)", immediateRender: false }, tm);
+          gsap.set(nueva.querySelector("i"), { scaleX: 0 });
+          tl.to(nueva.querySelector("i"), { scaleX: 1, duration: 0.2, ease: "steps(4)" }, tlb);
+          // «que ya va por el tomo seis»
+          const ts = T("tomo", 0.75, 0.1);
+          tl.fromTo("#t6-tomo", { scale: 1 }, { scale: 1.35, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, ts);
+          window.__timelines["escena-tomo6"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

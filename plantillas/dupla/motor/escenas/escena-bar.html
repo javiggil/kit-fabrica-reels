@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (005-contado-plazos): «Tú te vas de vacaciones al bar de abajo, a por un café solo»: la ventana
+           del bar de abajo, con una taza de café solo en la barra; la maleta de al lado se tacha con una cruz roja.
+           «Solo y sin azúcar, que el azúcar también sube»: ventanita con un terrón y una flecha roja que sube */
+        #br-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #br-win { left: 50px; top: 322px; width: 900px; height: 560px; }
+        #br-cuerpo { height: 462px; background: var(--crema); }
+        #br-pared { position: absolute; left: 0; top: 0; width: 100%; height: 300px; background: repeating-linear-gradient(90deg, var(--crema) 0 60px, var(--papel) 60px 64px); }
+        #br-cartel { position: absolute; left: 30px; top: 26px; padding: 6px 18px 8px; background: var(--granate); color: var(--papel); font: 700 40px "Pixel", monospace; border: 4px solid var(--tinta); }
+        #br-barra { position: absolute; left: 0; top: 300px; width: 100%; height: 40px; background: var(--marron); border-top: 6px solid var(--marron-osc); border-bottom: 6px solid var(--marron-osc); }
+        #br-frente { position: absolute; left: 0; top: 352px; width: 100%; height: 120px; background: repeating-linear-gradient(90deg, var(--marron-osc) 0 8px, var(--marron) 8px 90px); }
+        #br-cafe { position: absolute; left: 470px; top: 158px; }
+        #br-humo { position: absolute; left: 500px; top: 60px; opacity: 0; }
+        #br-mal { position: absolute; left: 120px; top: 188px; }
+        #br-cruz { position: absolute; left: 96px; top: 150px; opacity: 0; }
+        #br-solo { left: 640px; top: 230px; opacity: 0; }
+        #br-az { left: 50px; top: 640px; width: 440px; height: 360px; }
+        #br-az .w95-gris { height: 272px; }
+        #br-azu { position: absolute; left: 50px; top: 56px; }
+        #br-azf { position: absolute; left: 260px; top: 40px; opacity: 0; }
+        #br-sin { position: absolute; left: 50px; top: 210px; font: 700 34px "Plex", monospace; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-bar" data-width="1080" data-height="1920">
+        <div id="br-capa">
+          <div class="w95" id="br-win">
+            <div class="w95-tit"><span data-art="cafe" data-px="1.2"></span>El bar de abajo<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="br-cuerpo">
+              <div id="br-pared"></div><div id="br-cartel">BAR</div>
+              <div id="br-barra"></div><div id="br-frente"></div>
+              <span id="br-mal" data-art="maleta" data-px="3"></span>
+              <svg id="br-cruz" width="220" height="220" viewBox="0 0 120 120"><polygon points="10,26 26,10 60,44 94,10 110,26 76,60 110,94 94,110 60,76 26,110 10,94 44,60" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="6" stroke-linejoin="miter" /></svg>
+              <span id="br-cafe" data-art="cafe" data-px="5"></span>
+              <span id="br-humo" data-art="humo" data-px="4"></span>
+              <div class="pildora clara" id="br-solo">SOLO</div>
+            </div>
+          </div>
+          <div class="w95" id="br-az" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="aviso" data-px="3"></span>Azúcar<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris"><span id="br-azu" data-art="azucar" data-px="6"></span>
+              <svg id="br-azf" width="120" height="160" viewBox="0 0 120 160"><polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="6" /></svg>
+              <div id="br-sin">SIN AZÚCAR</div></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-bar");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("br-capa"));
+          const A = ANIM95(tl);
+          A.abreDesde($("br-win"), [700, 1880], 0, 0.2);
+          gsap.set(["#br-az", "#br-cafe"], { opacity: 0 });
+          // «de vacaciones»: la maleta, y se tacha con la cruz roja
+          const tv = Math.max(0.4, E.ancla("bar", 0.2) - 0.1);
+          tl.fromTo("#br-cruz", { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.14, ease: "steps(3)" }, tv);
+          // «a por un café solo»: la taza cae en la barra y echa humo
+          const tc = Math.max(tv + 0.3, E.ancla("cafe", 0.3) - 0.15);
+          tl.fromTo("#br-cafe", { y: -260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "bounce.out" }, tc);
+          [0, 0.6, 1.2].forEach((d) => tl.fromTo("#br-humo", { opacity: 0, y: 30 }, { keyframes: [{ opacity: 1, y: 0 }, { opacity: 0, y: -50 }], duration: 0.6, ease: "none", immediateRender: false }, tc + 0.4 + d));
+          A.salta($("br-solo"), Math.max(tc + 0.3, E.ancla("solo", 0.4)), 4);
+          // «sin azúcar, que el azúcar también sube»
+          if (E.tiene("azucar")) {
+            const tz = Math.max(tc + 0.6, E.ancla("azucar", 0.7) - 0.15);
+            A.abre($("br-az"), tz);
+            tl.to("#br-sin", { opacity: 1, duration: 0.01 }, tz + 0.2);
+            const tsu = Math.max(tz + 0.4, E.ancla("sube", 0.9) - 0.1);
+            tl.fromTo("#br-azf", { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: 0.3, ease: "steps(6)" }, tsu);
+            A.tiembla($("br-az"), tsu + 0.3);
+          }
+          window.__timelines["escena-bar"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

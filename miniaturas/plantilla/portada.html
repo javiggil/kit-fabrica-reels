@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="__LANG__" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Portada de Reel</title>
+    <!--
+      PORTADA DE REEL (motor de miniaturas de la fábrica). Un solo fotograma de 1080 × 1920 en el estilo de los vídeos
+      (escritorio de los 90 con el fondo de la cuenta, ventanas de Windows 98, IBM Plex Mono, VT323).
+      Este archivo no se edita a mano en la obra: portada.py copia la plantilla, escribe datos-portada.js con el texto ya
+      maquetado (posiciones y tamaños calculados en Python, porque Plex Mono y VT323 son monoespaciadas), copia el fondo de la
+      cuenta y los .js del rig de cada personaje de la cuenta TAL CUAL (se usan, no se tocan) y mete sus <script> en <!--RIGS-->.
+      Capas (de abajo arriba): escritorio · personajes · texto · barra de tareas.
+    -->
+    <script src="gsap.min.js"></script>
+    <script src="datos-portada.js"></script>
+    <script>
+      /* los personajes de la cuenta: se captura el objeto con montar() de cada hueco (como en plantillas/<p>/motor) */
+      window.FABRICA_RIGS = {}; window.FABRICA_PIX = {};
+      window.__fabricaAntes = function () { window.__fabricaClaves = new Set(Object.keys(window)); };
+      window.__fabricaCaptura = function (hueco, global) {
+        let r = global ? window[global] : null;
+        if (!r) { const n = Object.keys(window).filter((k) => !window.__fabricaClaves.has(k) && window[k] && typeof window[k].montar === "function"); r = n.length ? window[n[n.length - 1]] : null; }
+        if (!r) throw new Error("El personaje del hueco " + hueco + " no deja ningún objeto con montar()");
+        window.FABRICA_RIGS[hueco] = r;
+      };
+      window.__fabricaPix = function (hueco) { const P = window.PIX_PERSONAJE; window.PIX_PERSONAJE = null; if (P && P.icono) window.FABRICA_PIX[hueco] = P.icono; };
+    </script>
+    <script src="fondo.js"></script>
+    <!--RIGS-->
+    <style>
+      @font-face { font-family: "Plex"; font-style: normal; font-weight: 500; src: url("fuentes/plexmono-500-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Plex"; font-style: normal; font-weight: 700; src: url("fuentes/plexmono-700-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Pixel"; font-style: normal; font-weight: 700; src: url("fuentes/silkscreen-700-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Terminal"; font-style: normal; font-weight: 400; src: url("fuentes/vt323-latin.woff2") format("woff2"); }
+      /*PALETA*/
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #2a74da; }
+      body { font-family: "Plex", monospace; color: var(--tinta); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #2a74da; }
+
+      /* ---------- ESCRITORIO: el fondo de la cuenta (fondo.js, el mismo de los vídeos), quieto ---------- */
+      #fondo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 0; overflow: hidden; }
+      #fondo .capa { position: absolute; left: 0; top: 0; }
+
+      /* ---------- personajes: la caja del rig (598 × 736) como en la plantilla; la coloca el rig ---------- */
+      .pj { position: absolute; left: 0; top: 0; width: 598px; height: 736px; z-index: 40; }
+
+      /* ---------- texto: líneas ya partidas y medidas por portada.py ---------- */
+      .linea { position: absolute; white-space: pre; line-height: 1; }
+      .linea span { display: inline-block; }
+      .linea .clave { background: var(--acento); color: var(--papel); padding: 0 0.15em; }
+
+      /* A · cartel: rótulo enorme (el de los vídeos, a lo grande) */
+      .cartel { position: absolute; z-index: 60; background: var(--papel); border: 8px solid var(--tinta); box-shadow: 18px 18px 0 rgba(var(--tinta-rgb), 0.5); }
+      /* B · pizarra: ventana de Windows 98 */
+      .w95 { position: absolute; z-index: 60; background: var(--apoyo1); padding: 8px; border: 4px solid; border-color: var(--gris-claro) var(--tinta) var(--tinta) var(--gris-claro);
+        box-shadow: inset 4px 4px 0 var(--bisel), inset -4px -4px 0 var(--gris-osc), 20px 22px 0 rgba(var(--tinta-rgb), 0.35); }
+      .w95-tit { height: 76px; display: flex; align-items: center; gap: 16px; padding: 0 10px 0 18px; background: linear-gradient(90deg, var(--acento), var(--acento-2)); color: var(--papel);
+        font: 700 42px "Plex", monospace; white-space: nowrap; overflow: hidden; }
+      .w95-btns { margin-left: auto; display: flex; gap: 5px; }
+      .w95-btns i { width: 56px; height: 50px; display: flex; align-items: center; justify-content: center; font: 700 34px "Plex", monospace; font-style: normal; color: var(--tinta); line-height: 1;
+        background: var(--apoyo1); border: 3px solid; border-color: var(--bisel) var(--tinta) var(--tinta) var(--bisel); box-shadow: inset -2px -2px 0 var(--gris-osc); }
+      .w95-cuerpo { position: absolute; background: var(--papel); border: 5px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); box-shadow: inset 4px 4px 0 var(--gris-sombra); }
+      /* C · cifra héroe: pixel gigante amarillo con contorno de tinta y sombra dura */
+      .heroe { position: absolute; z-index: 60; white-space: pre; line-height: 1; color: var(--carpeta); font-family: "Terminal", monospace; }
+      .pildora { position: absolute; z-index: 61; background: var(--papel); border: 7px solid var(--tinta); box-shadow: 14px 14px 0 rgba(var(--tinta-rgb), 0.5); }
+
+      /* ---------- barra de tareas de Windows 98 (fuera del recorte de la cuadrícula; se ve en la portada entera) ---------- */
+      #barra-tareas { position: absolute; left: 0; top: 1850px; width: 1080px; height: 70px; z-index: 80; background: var(--apoyo1); border-top: 3px solid var(--gris-claro);
+        box-shadow: inset 0 3px 0 var(--bisel); display: flex; align-items: center; gap: 8px; padding: 0 16px 0 10px; overflow: hidden; }
+      .bt { height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font: 700 26px "Plex", monospace; white-space: nowrap; background: var(--apoyo1);
+        border: 3px solid; border-color: var(--bisel) var(--tinta) var(--tinta) var(--bisel); box-shadow: inset -2px -2px 0 var(--gris-osc); }
+      .bt[data-on="1"] { border-color: var(--tinta) var(--bisel) var(--bisel) var(--tinta); box-shadow: inset 2px 2px 0 var(--gris-osc); background: var(--gris-claro); }
+      #bt-reloj { margin-left: auto; height: 54px; display: flex; align-items: center; padding: 0 16px; font: 500 26px "Plex", monospace;
+        border: 3px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); }
+      #aviso-legal { position: absolute; left: 0; top: 1806px; width: 1080px; z-index: 79; text-align: center; }
+      #aviso-legal span { display: inline-block; padding: 4px 14px 6px; background: rgba(var(--tinta-rgb), 0.62); color: var(--papel); font: 500 24px "Plex", monospace; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="2" data-width="1080" data-height="1920">
+      <div id="fondo"></div>
+      <div id="personajes"></div>
+      <div id="texto"></div>
+      <div id="aviso-legal"><span></span></div>
+      <div id="barra-tareas">
+        <div class="bt"><span data-pix="logo"></span>Inicio</div>
+        <div id="bt-reloj">19:00</div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const P = window.PORTADA;
+        const $ = (id) => document.getElementById(id);
+        const NS = "http://www.w3.org/2000/svg";
+
+        /* ---------- iconos pixel de la barra (los mismos de PIX en la plantilla) ---------- */
+        const COL = { k: "var(--tinta)", w: "var(--papel)", g: "var(--apoyo1)", r: "var(--apoyo2)", b: "var(--acento)", s: "var(--piel)", v: "var(--verde)", V: "var(--verde-osc)", y: "var(--carpeta)", B: "var(--celeste)", T: "var(--traje)" };
+        const M = {
+          logo: ["kkkk.kkkk", "kbbk.kyyk", "kbbk.kyyk", "kkkk.kkkk", ".........", "kkkk.kkkk", "krrk.kvvk", "krrk.kvvk", "kkkk.kkkk"],
+          // muñecos genéricos de cada hueco; los del personaje llegan con su pix.js (window.FABRICA_PIX)
+          pjB: ["....kkkk....", "...kssssk...", "..kssssssk..", "..kskssksk..", "..kssssssk..", "..ksskkssk..", "...kssssk...", "....kkkk....", "..kkbbbbkk..", ".kbbbbbbbbk.", "kbbbbbbbbbbk", "kbbbbbbbbbbk"],
+          pjX: ["....kkkk....", "...kssssk...", "..kssssssk..", "..kskssksk..", "..kssssssk..", "..ksskkssk..", "...kssssk...", "....kkkk....", "..kkrrrrkk..", ".krrrrrrrrk.", "krrrrrrrrrrk", "krrrrrrrrrrk"],
+        };
+        Object.assign(M, Object.fromEntries(Object.entries(window.FABRICA_PIX).map(([h, v]) => ["pj" + h, v])));
+        $("aviso-legal").firstChild.textContent = P.aviso || "";
+        if (!P.aviso) $("aviso-legal").style.display = "none";
+        // un botón por personaje de la cuenta (X primero), hundido si sale en la portada
+        const reloj = $("bt-reloj");
+        (P.barra || []).forEach((b) => {
+          const d = document.createElement("div"); d.className = "bt"; d.setAttribute("data-on", b.on ? "1" : "0");
+          d.innerHTML = '<span data-pix="pj' + b.hueco + '"></span>'; d.appendChild(document.createTextNode(b.nombre + ".exe"));
+          reloj.parentNode.insertBefore(d, reloj);
+        });
+        document.querySelectorAll("[data-pix]").forEach((el) => {
+          const m = M[el.getAttribute("data-pix")], px = el.getAttribute("data-pix") === "logo" ? 4 : 3;
+          const w = Math.max(...m.map((f) => f.length)), h = m.length;
+          let r = "";
+          m.forEach((fila, y) => { for (let x = 0; x < fila.length; x++) { const c = fila[x]; if (c !== "." && COL[c]) r += '<rect x="' + x + '" y="' + y + '" width="1.04" height="1.04" fill="' + COL[c] + '"/>'; } });
+          el.innerHTML = '<svg width="' + w * px + '" height="' + h * px + '" viewBox="0 0 ' + w + " " + h + '" shape-rendering="crispEdges" style="display:block">' + r + "</svg>";
+        });
+
+        /* ---------- escritorio: el fondo de la cuenta, quieto (cámara en 0) ---------- */
+        if (window.FONDO_MONTA) window.FONDO_MONTA($("fondo"), P.fondo || {})(0, 0);
+
+        /* ---------- texto ---------- */
+        const T = $("texto");
+        const caja = (cls, r, extra) => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, { left: r[0] + "px", top: r[1] + "px", width: r[2] + "px", height: r[3] + "px" }, extra || {}); T.appendChild(d); return d; };
+        function lineas(padre, L, z) {
+          L.forEach((l) => {
+            const d = document.createElement("div"); d.className = "linea";
+            Object.assign(d.style, { left: l.x + "px", top: l.y + "px", fontSize: l.tam + "px", fontFamily: l.fuente === "terminal" ? '"Terminal", monospace' : '"Plex", monospace', fontWeight: l.fuente === "terminal" ? 400 : 700, zIndex: z || 62, color: l.color || "var(--tinta)" });
+            l.trozos.forEach((t) => { const s = document.createElement("span"); s.textContent = t.t; if (t.clave) s.className = "clave"; d.appendChild(s); });
+            padre.appendChild(d);
+          });
+        }
+        (P.cajas || []).forEach((c) => {
+          if (c.tipo === "cartel") caja("cartel", c.r);
+          else if (c.tipo === "pildora") caja("pildora", c.r);
+          else if (c.tipo === "ventana") {
+            const w = caja("w95", c.r);
+            const tit = document.createElement("div"); tit.className = "w95-tit";
+            tit.innerHTML = "<span></span><div class='w95-btns'><i>_</i><i>□</i><i>×</i></div>";
+            tit.firstChild.textContent = c.titulo || "";
+            w.appendChild(tit);
+            caja("w95-cuerpo", c.cuerpo, { zIndex: 61 });
+          }
+        });
+        lineas(T, P.lineas || []);
+        (P.heroe || []).forEach((h) => {
+          const d = document.createElement("div"); d.className = "heroe";
+          // en VT323 el «×» parece una X y no hay flechas: esos signos van en Plex a 2/3, que avanza
+          // lo mismo que una letra de VT323 (0,6 × 2/3 = 0,4 em) y no descuadra la maqueta de portada.py
+          if (h.fuente === "plex") d.textContent = h.t;
+          else h.t.split(/([×←↑→↓\u0250-\u20ab\u20ad-\uffff])/).forEach((trozo, i) => {
+            if (!trozo) return;
+            const s = document.createElement("span"); s.textContent = trozo;
+            if (i % 2) Object.assign(s.style, { fontFamily: '"Plex", monospace', fontWeight: 700, fontSize: "0.6667em" });
+            d.appendChild(s);
+          });
+          Object.assign(d.style, { left: h.x + "px", top: h.y + "px", fontSize: h.tam + "px", fontFamily: h.fuente === "plex" ? '"Plex", monospace' : '"Terminal", monospace', fontWeight: h.fuente === "plex" ? 700 : 400 });
+          // contorno de tinta hecho con sombras en corona (el trazo de texto deja costuras dentro de los píxeles de VT323)
+          const sombras = [];
+          for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; sombras.push((h.trazo * Math.cos(a)).toFixed(1) + "px " + (h.trazo * Math.sin(a)).toFixed(1) + "px 0 var(--tinta)"); }
+          for (let k = 1; k <= h.sombra; k += 2) sombras.push((h.trazo * 0.7 + k) + "px " + (h.trazo * 0.7 + k) + "px 0 var(--tinta)");
+          d.style.textShadow = sombras.join(", ");
+          T.appendChild(d);
+        });
+
+        /* ---------- personajes: los rigs de la cuenta tal cual (FABRICA_RIGS por hueco), parados en T_POSE ----------
+           Cada uno con su propio plan de una fila: sale solo él (para que nadie se encoja como «el que escucha»), nadie habla
+           (así la boca es la de la cara, no la de la voz) y el gesto es el inicial (sin muelle a mitad). */
+        const T_POSE = 1.5, DUR = 2;
+        const pinta = [];
+        P.personajes.forEach((pj) => {
+          const el = document.createElement("div"); el.className = "pj"; el.style.zIndex = pj.z || 40;
+          $("personajes").appendChild(el);
+          const R = { duracion: DUR, dupla: true, escenas: [], turnos: [], palabras: [], parpadeos: [], boca: [[0, "cerrada"]],
+            planos: [[0, DUR, pj.quien, pj.quien, [pj.expresion], null]], gestos: [[0, DUR, pj.gesto, pj.quien]] };
+          const OP = { quien: pj.quien, espejo: pj.espejo, energia: 1, plano: { ancla: pj.ancla, pantalla: pj.pantalla, escala: pj.escala, salida: [0, 0, 0] } };
+          const rig = window.FABRICA_RIGS[pj.quien].montar(el, R, OP);
+          pinta.push(rig);
+        });
+        pinta.forEach((r) => r.render(T_POSE));
+
+        // la portada es un fotograma: el timeline solo existe para cumplir el contrato de HyperFrames
+        const tl = gsap.timeline({ paused: true });
+        tl.eventCallback("onUpdate", () => pinta.forEach((r) => r.render(T_POSE)));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

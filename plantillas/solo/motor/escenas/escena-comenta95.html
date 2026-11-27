@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 003 v4 (4-nov-2026): el comenta que dice qué se queda fuera. Arriba, lo que te llevas si comentas:
+           dos tartas en gris con un interrogante (OTRA REGLA: los otros dos repartos conocidos) y una hoja CUENTAS HECHAS con
+           las casillas tapadas (el sueldo de ejemplo). Abajo, la ventana de comentarios: se teclea la keyword, Enviar, el
+           comentario sube el primero, y las tartas y la hoja se meten en un sobre que vuela al icono de Mensajes («1»).
+           Deja libre arriba a la derecha (x ≥ 760, y < 570): ahí está el diagrama de quesitos en la esquina. */
+        #k9-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        .k9-extra { position: absolute; top: 352px; display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: 0; }
+        .k9-et { padding: 4px 10px 6px; background: var(--papel); border: 4px solid var(--tinta); font: 700 22px "Plex", monospace; white-space: nowrap; }
+        #k9-t1 { left: 62px; } #k9-t2 { left: 252px; }
+        #k9-hoja { position: absolute; left: 452px; top: 344px; width: 196px; height: 214px; background: var(--papel); border: 5px solid var(--tinta);
+          box-shadow: 8px 8px 0 rgba(var(--tinta-rgb), 0.3); opacity: 0; }
+        #k9-hoja b { position: absolute; left: 0; top: 0; width: 100%; padding: 6px 0 8px; background: var(--acento); color: var(--papel); font: 700 21px "Plex", monospace; text-align: center; white-space: nowrap; }
+        .k9-cas { position: absolute; left: 12px; width: 162px; height: 26px; }
+        .k9-cas i { position: absolute; top: 0; height: 26px; background: var(--gris-osc); }
+        #k9-msg { position: absolute; left: 662px; top: 396px; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 20px "Plex", monospace; }
+        #k9-msg em { font-style: normal; padding: 0 4px; background: var(--tinta); color: var(--papel); }
+        #k9-badge { position: absolute; left: 66px; top: -14px; width: 40px; height: 40px; border-radius: 50%; background: var(--apoyo2); color: var(--papel); border: 4px solid var(--tinta);
+          font: 700 24px "Plex", monospace; line-height: 32px; text-align: center; opacity: 0; }
+        #k9-win { left: 50px; top: 598px; width: 910px; height: 404px; }
+        #k9-lista { position: relative; height: 210px; overflow: hidden; }
+        .k9-fila { position: absolute; left: 20px; width: 840px; height: 96px; }
+        .k9-av { position: absolute; left: 0; top: 6px; width: 76px; height: 76px; border: 5px solid var(--tinta); }
+        .k9-b { position: absolute; height: 20px; background: var(--apoyo1); }
+        #k9-nuevo { top: 10px; opacity: 0; }
+        #k9-nuevo .k9-av { background: var(--carpeta); }
+        #k9-nuevo .k9-t { position: absolute; left: 104px; top: 8px; font: 700 64px "Plex", monospace; white-space: nowrap; }
+        #k9-filas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+        #k9-pie { position: absolute; left: 7px; right: 7px; top: 266px; height: 120px; }
+        #k9-campo { position: absolute; left: 0; top: 4px; width: 600px; height: 100px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); box-shadow: inset 3px 3px 0 var(--gris-sombra);
+          font: 700 66px "Plex", monospace; padding: 6px 20px; white-space: nowrap; overflow: hidden; }
+        #k9-env { position: absolute; left: 626px; top: 8px; height: 92px; font-size: 42px; }
+        #k9-sobre { position: absolute; left: 290px; top: 380px; opacity: 0; z-index: 20; }
+        #k9-cur { position: absolute; left: 0; top: 0; z-index: 30; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-comenta95" data-width="1080" data-height="1920">
+        <div id="k9-capa">
+          <div class="k9-extra" id="k9-t1"><span class="k9-tarta"></span><span class="k9-et">OTRA REGLA</span></div>
+          <div class="k9-extra" id="k9-t2"><span class="k9-tarta"></span><span class="k9-et">OTRA REGLA</span></div>
+          <div id="k9-hoja"><b>CUENTAS HECHAS</b></div>
+          <div id="k9-msg"><span data-art="sobre" data-px="2"></span><em>Mensajes</em><div id="k9-badge">1</div></div>
+          <div class="w95" id="k9-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Comentarios<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="k9-lista">
+              <div id="k9-filas">
+                <div class="k9-fila" style="top:10px"><div class="k9-av" style="background:var(--celeste)"></div><div class="k9-b" style="left:104px;top:14px;width:200px;background:var(--gris-osc)"></div><div class="k9-b" style="left:104px;top:52px;width:560px"></div></div>
+                <div class="k9-fila" style="top:112px"><div class="k9-av" style="background:var(--rosa)"></div><div class="k9-b" style="left:104px;top:14px;width:160px;background:var(--gris-osc)"></div><div class="k9-b" style="left:104px;top:52px;width:440px"></div></div>
+              </div>
+              <div class="k9-fila" id="k9-nuevo"><div class="k9-av"></div><div class="k9-t" id="k9-nt"></div></div>
+            </div>
+            <div id="k9-pie"><div id="k9-campo"><span id="k9-kw"></span></div><div class="w95-boton" id="k9-env">Enviar</div></div>
+          </div>
+          <span id="k9-sobre" data-art="sobre" data-px="4"></span>
+          <span id="k9-cur" data-pix="cursor" data-px="6"></span>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-comenta95");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const KW = window.REEL.keyword;
+          $("k9-kw").textContent = KW; $("k9-nt").textContent = KW;
+          // dos tartas en gris (3D, como la del diagrama) con su interrogante: las otras reglas, que no se enseñan
+          const tarta = '<svg width="176" height="150" viewBox="0 0 176 150">' +
+            '<path d="M8 66 A80 52 0 0 0 168 66 L168 90 A80 52 0 0 1 8 90 Z" fill="var(--gris-osc)" stroke="var(--tinta)" stroke-width="4"/>' +
+            '<ellipse cx="88" cy="66" rx="80" ry="52" fill="var(--apoyo1)" stroke="var(--tinta)" stroke-width="4"/>' +
+            '<path d="M88 66 L88 14 M88 66 L160 84 M88 66 L22 96" stroke="var(--gris-osc)" stroke-width="4" stroke-dasharray="8 6"/>' +
+            '<text x="88" y="92" text-anchor="middle" style="font: 700 72px \'Plex\', monospace; fill: var(--papel); stroke: var(--tinta); stroke-width: 9px; paint-order: stroke">?</text></svg>';
+          document.querySelectorAll(".k9-tarta").forEach((s) => (s.innerHTML = tarta));
+          // la hoja de las cuentas, con las casillas tapadas
+          [[0, 70, 86, 70], [0, 100, 86, 50], [0, 60, 86, 76], [0, 90, 86, 60], [0, 80, 86, 66]].forEach(([a, w1, b, w2], k) => {
+            const c = document.createElement("div"); c.className = "k9-cas"; c.style.top = 50 + k * 32 + "px";
+            c.innerHTML = '<i style="left:' + a + "px;width:" + w1 + 'px;background:var(--apoyo1)"></i><i style="left:' + b + "px;width:" + w2 + 'px"></i>'; $("k9-hoja").appendChild(c);
+          });
+          PIXAR($("k9-capa"));
+          const A = ANIM95(tl);
+          A.abreDesde($("k9-win"), [520, 1880], 0, 0.2);
+          tl.fromTo("#k9-msg", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "steps(3)", immediateRender: false }, 0.2);
+          // «otros dos muy conocidos»: las dos tartas grises; «un sueldo de ejemplo con las cuentas hechas»: la hoja
+          const to = Math.max(0.3, E.ancla("otros", 0.25) - 0.05);
+          A.salta($("k9-t1"), to, -4); A.salta($("k9-t2"), to + 0.18, 4);
+          const th = Math.max(to + 0.5, E.ancla("ejemplo", 0.42) - 0.1);
+          A.salta($("k9-hoja"), th, 3);
+          // «Comenta SUELDO»: la palabra se teclea en el campo
+          const tk = Math.max(th + 0.3, E.ancla(KW, 0.6) - 0.15);
+          const fin = A.escribe($("k9-kw"), tk, Math.max(10, KW.length / 0.45));
+          // clic en Enviar: el comentario sube el primero
+          const te = Math.max(fin + 0.2, E.ancla("mando", 0.75) - 0.3), cur = $("k9-cur");
+          tl.set(cur, { x: 980, y: 1120, opacity: 1 }, Math.max(0.1, te - 0.8));
+          A.cursor(cur, 770, 920, te - 0.4, 0.36); A.clic(cur, te); A.pulsa($("k9-env"), te);
+          tl.set("#k9-kw", { opacity: 0 }, te + 0.08);
+          tl.to("#k9-filas", { y: 104, duration: 0.18, ease: "steps(4)" }, te + 0.06);
+          tl.fromTo("#k9-nuevo", { opacity: 0, y: 240 }, { opacity: 1, y: 0, duration: 0.24, ease: "steps(6)", immediateRender: false }, te + 0.06);
+          tl.to(cur, { x: 1000, y: 1180, duration: 0.3 }, te + 0.3); tl.set(cur, { opacity: 0 }, te + 0.6);
+          // «te lo mando»: las tartas y la hoja se meten en el sobre, y el sobre vuela a Mensajes
+          const ts = te + 0.3;
+          tl.fromTo("#k9-sobre", { opacity: 0, scale: 0.3, x: 0, y: 0 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)", immediateRender: false }, ts);
+          [["#k9-t1", 230, 10], ["#k9-t2", 40, 10], ["#k9-hoja", -168, -6]].forEach(([q, dx, dy], k) =>
+            tl.to(q, { x: dx, y: dy, scale: 0.15, opacity: 0, duration: 0.24, ease: "power2.in" }, ts + 0.15 + k * 0.07));
+          const tv = Math.max(ts + 0.65, Math.min(E.dur - 0.7, E.ancla("prisa", 0.9) - 0.2));
+          tl.to("#k9-sobre", { x: 328, y: -24, scale: 0.45, rotation: 10, duration: 0.4, ease: "power2.in" }, tv);
+          tl.to("#k9-sobre", { opacity: 0, duration: 0.06 }, tv + 0.4);
+          tl.fromTo("#k9-badge", { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.16, ease: "steps(4)", immediateRender: false }, tv + 0.4);
+          A.tiembla($("k9-msg"), tv + 0.42);
+          window.__timelines["escena-comenta95"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

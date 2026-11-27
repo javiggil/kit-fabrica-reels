@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        .te-abs { position: absolute; }
+        .te-card { position: absolute; background: var(--papel); border: 7px solid var(--tinta); border-radius: 44px; box-shadow: 12px 14px 0 rgba(var(--tinta-rgb), 0.22); }
+
+        .te-hueco { position: absolute; top: 430px; width: 276px; height: 590px; border: 6px dashed rgba(var(--tinta-rgb), 0.35); border-radius: 40px; }
+        .te-t { position: absolute; top: 430px; width: 276px; height: 590px; }
+        .te-t svg { position: absolute; left: 28px; top: 70px; overflow: visible; }
+        .te-t p { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 44px; font-weight: 900; letter-spacing: -0.02em; }
+        .te-t .tira { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: var(--acento); border-bottom: 6px solid var(--tinta); border-radius: 37px 37px 0 0; }
+      </style>
+      <div id="root" data-composition-id="escena-temas" data-width="1080" data-height="1920">
+        <div class="te-hueco" style="left:60px"></div><div class="te-hueco" style="left:372px"></div><div class="te-hueco" style="left:684px"></div>
+        <div id="te-1" class="te-t te-card" style="left:60px"><div class="tira"></div>
+          <svg width="220" height="240" viewBox="0 0 220 240"><g fill="none" stroke="var(--tinta)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M10 80 H44 L72 190 H180 L204 106 H58"/><circle cx="90" cy="220" r="14"/><circle cx="164" cy="220" r="14"/></g><path id="te-f1" d="M176 84 V10 M150 36 L176 10 L202 36" fill="none" stroke="var(--apoyo2)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p>inflación</p></div>
+        <div id="te-2" class="te-t te-card" style="left:372px"><div class="tira"></div>
+          <svg width="220" height="240" viewBox="0 0 220 240"><path d="M24 150 Q24 76 110 76 Q196 76 196 150 Q196 208 140 214 L140 234 H84 L84 214 Q24 208 24 150 Z" fill="var(--apoyo1)" stroke="var(--tinta)" stroke-width="10" stroke-linejoin="round"/><path d="M86 76 H134" stroke="var(--tinta)" stroke-width="14" stroke-linecap="round"/><circle cx="160" cy="136" r="9" fill="var(--tinta)"/><path id="te-f2" d="M80 50 L110 18 L140 50 M110 18 V64" fill="none" stroke="var(--apoyo2)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p>intereses</p></div>
+        <div id="te-3" class="te-t te-card" style="left:684px"><div class="tira"></div>
+          <svg width="220" height="240" viewBox="0 0 220 240"><path d="M110 20 L200 70 V112 H110 Z" fill="var(--acento)"/><g fill="none" stroke="var(--tinta)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M20 230 V70 L110 20 L200 70 V230 Z"/><path d="M60 110 V200 M110 110 V200 M160 110 V200 M10 230 H210"/></g></svg>
+          <p>acciones</p></div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-temas");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const entra = (el, t, o) => tl.fromTo(el, Object.assign({ y: 80, opacity: 0, scale: 0.92 }, o || {}), { y: 0, opacity: 1, scale: 1, duration: 0.34, ease: "back.out(1.6)", transformOrigin: "50% 50%" }, t);
+          const salta = (el, t) => tl.fromTo(el, { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)", transformOrigin: "50% 50%" }, t);
+          const dibuja = (el, t, dur) => { const L = el.getTotalLength(); el.style.strokeDasharray = L + " " + L; tl.fromTo(el, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: dur || 0.5, ease: "power2.inOut" }, t); };
+
+          tl.fromTo(".te-hueco", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.08, ease: "power2.out" }, Math.max(0.1, E.ancla("explico", 0.1) - 0.1));
+          entra($("te-1"), E.ancla("inflacion", 0.55) - 0.08);
+          entra($("te-2"), E.ancla("intereses", 0.7) - 0.08);
+          entra($("te-3"), E.ancla("accion", 0.85) - 0.08);
+          dibuja($("te-f1"), E.ancla("inflacion", 0.55) + 0.25, 0.35);
+          dibuja($("te-f2"), E.ancla("intereses", 0.7) + 0.25, 0.35);
+          window.__timelines["escena-temas"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (010-deuda-vence, 3-nov-2026): «casi el dieciocho por ciento de toda su deuda»: una barra
+           de toda la deuda (40,17 BILLONES $) que se llena y en la que el 17,7 % del final se enciende en rojo (18 %).
+           «Y todo eso lo tienen que pagar de golpe»: aviso rojo PAGAR: 7,12 BILLONES $ con una cuenta atrás de doce meses
+           que se vacía. Fuente abajo */
+        #b8-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #b8-win { left: 50px; top: 320px; width: 980px; height: 670px; }
+        #b8-cuerpo { height: 574px; }
+        #b8-cap { position: absolute; left: 34px; top: 30px; font: 700 40px "Plex", monospace; white-space: nowrap; }
+        #b8-tot { left: 34px; top: 80px; font-size: 44px; }
+        #b8-barra { position: absolute; left: 34px; top: 170px; width: 870px; height: 110px; background: var(--papel); border: 5px solid var(--tinta); }
+        #b8-gris { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--acento) 0 50px, var(--acento-2) 50px 54px); }
+        #b8-rojo { position: absolute; right: 0; top: 0; height: 100%; width: 17.7%; background: var(--apoyo2); opacity: 0; }
+        #b8-llave { position: absolute; left: 716px; top: 286px; width: 154px; height: 40px; border: 6px solid var(--apoyo2); border-top: none; opacity: 0; }
+        #b8-pc { left: 400px; top: 316px; font-size: 52px; }
+        #b8-aviso { left: 100px; top: 802px; width: 860px; height: 224px; z-index: 8; }
+        #b8-aviso .w95-gris { height: 136px; }
+        #b8-av1 { position: absolute; left: 24px; top: 8px; font: 700 44px "Pixel", monospace; white-space: nowrap; color: var(--apoyo2); }
+        #b8-cuenta { position: absolute; left: 24px; top: 74px; width: 580px; height: 60px; }
+        #b8-meses { position: absolute; left: 630px; top: 80px; font: 700 40px "Plex", monospace; white-space: nowrap; }
+        #b8-q { position: absolute; left: 30px; top: 190px; font: 700 34px "Plex", monospace; white-space: nowrap; }
+      </style>
+      <div id="root" data-composition-id="escena-barra" data-width="1080" data-height="1920">
+        <div id="b8-capa">
+          <div class="w95" id="b8-win">
+            <div class="w95-tit"><span data-art="banderaUS" data-px="1.2"></span>Toda la deuda de EE. UU.<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="b8-cuerpo">
+              <div id="b8-cap">TODA SU DEUDA</div>
+              <div class="pildora clara" id="b8-tot">40,17 BILLONES $</div>
+              <div id="b8-barra"><div id="b8-gris"></div><div id="b8-rojo"></div></div>
+              <div id="b8-llave"></div>
+              <div class="pildora alarma" id="b8-pc">CASI 18 %</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU., sep-2026</div>
+            </div>
+          </div>
+          <div class="w95" id="b8-aviso" data-layout-allow-overlap>
+            <div class="w95-tit alarma"><span data-pix="aviso" data-px="3"></span>¿De golpe?<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris">
+              <div id="b8-av1">PAGAR: 7,12 BILLONES $</div>
+              <div class="w95-prog alarma" id="b8-cuenta"><i></i></div>
+              <div id="b8-meses">12 MESES</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-barra");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("b8-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#b8-tot", "#b8-pc", "#b8-aviso"], { opacity: 0 });
+          A.abreDesde($("b8-win"), [100, 1880], 0, 0.2);
+          // la barra de toda la deuda se llena al abrirse
+          tl.to("#b8-gris", { width: "100%", duration: 0.45, ease: "steps(8)" }, 0.22);
+          // «dieciocho por ciento»: el final de la barra se pone rojo y salta el 18 %
+          const tp = Math.max(0.75, E.ancla("dieciocho", 0.25) - 0.05);
+          tl.set(["#b8-rojo", "#b8-llave"], { opacity: 1 }, tp);
+          A.tiembla($("b8-barra"), tp);
+          A.salta($("b8-pc"), tp + 0.08, 3);
+          // «de toda su deuda»: el total
+          A.salta($("b8-tot"), Math.max(tp + 0.3, E.ancla("toda", 0.5) - 0.05), -2);
+          // fila 2 (X): «Y todo eso lo tienen que pagar de golpe»: aviso con la cuenta atrás de doce meses que se vacía
+          if (E.filas.length > 1) {
+            const f2 = E.filas[1];
+            const ta = Math.max(f2.ls + 0.05, E.ancla("pagar", (f2.ls + 0.3) / E.dur) - 0.3);
+            A.abre($("b8-aviso"), ta);
+            tl.set("#b8-cuenta i", { width: "100%" }, ta);
+            const tg = Math.max(ta + 0.3, E.ancla("golpe", (f2.ls + 0.9) / E.dur) - 0.1);
+            tl.to("#b8-cuenta i", { width: "0%", duration: 0.35, ease: "steps(6)" }, tg);
+            A.tiembla($("b8-aviso"), tg + 0.35);
+          }
+          window.__timelines["escena-barra"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

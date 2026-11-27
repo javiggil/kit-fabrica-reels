@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        .co-card { position: absolute; background: var(--papel); border: 7px solid var(--tinta); border-radius: 44px; box-shadow: 12px 14px 0 rgba(var(--tinta-rgb), 0.22); }
+        .co-tit { position: absolute; left: 0; right: 0; text-align: center; font-size: 76px; font-weight: 900; letter-spacing: -0.04em; }
+        #co-card { left: 60px; top: 400px; width: 900px; height: 520px; overflow: hidden; }
+        #co-num { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font-size: 200px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+        .co-chip { position: absolute; padding: 10px 28px 14px; border: 7px solid var(--tinta); border-radius: 999px; font-size: 52px; font-weight: 900; white-space: nowrap; box-shadow: 8px 10px 0 rgba(var(--tinta-rgb), 0.22); }
+        #co-calc { position: absolute; left: 0; right: 0; top: 440px; text-align: center; font-size: 40px; font-weight: 700; }
+        #co-flecha { position: absolute; left: 380px; top: 400px; }
+      </style>
+      <div id="root" data-composition-id="escena-contador" data-width="1080" data-height="1920">
+        <div id="co-card" class="co-card">
+          <div class="co-tit" style="top:34px">tus mil euros</div>
+          <div id="co-num">1.000 €</div>
+          <div id="co-tres" class="co-chip" style="left:60px;top:330px;background:var(--apoyo3)">3 % al año</div>
+          <div id="co-diez" class="co-chip" style="left:560px;top:330px;background:var(--apoyo1)">10 años</div>
+          <div id="co-calc">Cálculo: 1.000 / 1,03¹⁰ = 744 €</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-contador");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          tl.fromTo($("co-card"), { y: 0, opacity: 0, scale: 1.15 }, { y: 0, opacity: 1, scale: 1, duration: 0.26, ease: "back.out(2)", transformOrigin: "50% 50%" }, 0);
+          const salta = (el, t, r) => { gsap.set(el, { opacity: 0 }); tl.fromTo(el, { scale: 0.2, opacity: 0, rotation: (r || 0) - 12 }, { scale: 1, opacity: 1, rotation: r || 0, duration: 0.26, ease: "back.out(2.6)", transformOrigin: "50% 50%" }, t); };
+          salta($("co-tres"), E.ancla("tres", 0.4), -4);
+          salta($("co-diez"), E.ancla("diez", 0.6), 4);
+          // el contador baja de 1.000 a 744 cuando suena «setecientos»
+          const num = $("co-num"), o = { v: 1000 };
+          const fmt = (v) => Math.round(v).toLocaleString("de-DE") + " €";
+          const tB = E.ancla("setecientos", 0.75);
+          tl.to(o, { v: 744, duration: 1.1, ease: "power2.inOut", onUpdate: () => { num.textContent = fmt(o.v); } }, tB);
+          tl.fromTo(num, { color: "#1b1a1f" }, { color: "#1f7a4f", duration: 0.2 }, tB + 1.0);
+          gsap.set($("co-calc"), { opacity: 0 });
+          tl.fromTo($("co-calc"), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, tB + 0.9);
+          window.__timelines["escena-contador"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

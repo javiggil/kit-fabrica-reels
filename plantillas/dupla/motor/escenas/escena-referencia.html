@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (guion v2, sin analogías): las tres cuentas juntas en tres tarjetas (× 0,5 = 50 % lo
+           básico, × 0,3 = 30 % caprichos, × 0,2 = 20 % ahorro); «no son reglas fijas» cae encima un sello rojo
+           REFERENCIA, NO REGLA. Fila de X («Por una vez, tienes razón»): sale un tick verde junto al sello */
+        #rf-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #rf-win { left: 50px; top: 320px; width: 980px; height: 660px; }
+        #rf-cuerpo { height: 564px; }
+        .rf-tj { position: absolute; top: 40px; width: 280px; height: 330px; background: var(--apoyo1); border: 5px solid var(--tinta); box-shadow: inset -4px -4px 0 var(--gris-osc), inset 4px 4px 0 var(--gris-claro); text-align: center; }
+        .rf-x { margin-top: 34px; font: 700 70px "Plex", monospace; }
+        .rf-p { display: inline-block; margin-top: 24px; padding: 4px 18px 8px; background: var(--tinta); color: var(--papel); font: 700 58px "Plex", monospace; }
+        .rf-n { margin-top: 22px; font: 700 34px "Plex", monospace; }
+        #rf-sello { position: absolute; left: 110px; top: 380px; padding: 14px 30px 18px; border: 10px solid var(--apoyo2); color: var(--apoyo2); background: var(--papel);
+          font: 700 64px "Pixel", monospace; line-height: 1.05; text-align: center; transform: rotate(-6deg); }
+        #rf-tick { position: absolute; left: 790px; top: 410px; opacity: 0; }
+        /* v3, fila de {{PJ_B}} «Apúntalo, que esto no pasa todos los días»: se abre la libreta de {{PJ_B}} y se teclea */
+        #rf-lib { left: 50px; top: 440px; width: 980px; height: 320px; }
+        #rf-lc { height: 226px; }
+        #rf-l1 { position: absolute; left: 26px; top: 26px; font: 700 46px "Plex", monospace; white-space: nowrap; color: var(--gris-osc); }
+        #rf-l2 { position: absolute; left: 26px; top: 100px; font: 700 70px "Plex", monospace; white-space: nowrap; }
+      </style>
+      <div id="root" data-composition-id="escena-referencia" data-width="1080" data-height="1920">
+        <div id="rf-capa">
+          <div class="w95" id="rf-win">
+            <div class="w95-tit"><span data-art="calc" data-px="1.4"></span>Tu sueldo neto<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="rf-cuerpo">
+              <div class="rf-tj" style="left:26px"><div class="rf-x">× 0,5</div><div class="rf-p">50 %</div><div class="rf-n">lo básico</div></div>
+              <div class="rf-tj" style="left:330px"><div class="rf-x">× 0,3</div><div class="rf-p">30 %</div><div class="rf-n">caprichos</div></div>
+              <div class="rf-tj" style="left:634px"><div class="rf-x">× 0,2</div><div class="rf-p">20 %</div><div class="rf-n">ahorro</div></div>
+              <div id="rf-sello">REFERENCIA,<br>NO REGLA</div>
+              <span id="rf-tick" data-art="tick" data-px="4"></span>
+            </div>
+          </div>
+          <div class="w95" id="rf-lib" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Libreta de {{PJ_B}}.txt<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="rf-lc"><div id="rf-l1">Hoy:</div><div id="rf-l2">X TIENE RAZÓN.</div></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-referencia");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("rf-capa"));
+          const A = ANIM95(tl);
+          gsap.set("#rf-sello", { opacity: 0 });
+          A.abre($("rf-win"), 0);
+          document.querySelectorAll("#rf-capa .rf-tj").forEach((el, i) => A.salta(el, 0.12 + i * 0.1, (i - 1) * 3));
+          // «no son reglas fijas»: el sello cae de golpe
+          const ts = Math.max(0.5, E.ancla("reglas", 0.3) - 0.05);
+          tl.fromTo("#rf-sello", { scale: 2.6, opacity: 0, rotation: -14 }, { scale: 1, opacity: 1, rotation: -6, duration: 0.18, ease: "power4.in", transformOrigin: "50% 50%" }, ts);
+          A.tiembla($("rf-win"), ts + 0.18);
+          // fila de X: «Por una vez, tienes razón»
+          if (E.filas.length > 1) {
+            const tr = Math.max(E.filas[1].ls + 0.1, E.ancla("razon", 0.85) - 0.05);
+            A.salta($("rf-tick"), tr, 0);
+          }
+          gsap.set("#rf-lib", { opacity: 0 });
+          if (E.filas.length > 2 && E.tiene("apuntalo")) {
+            const f3 = E.filas[2];
+            const tl0 = Math.max(f3.ls, E.ancla("apuntalo", 0.8) - 0.15);
+            // la ventana de las cuentas se minimiza y en su sitio se abre la libreta
+            A.minimiza($("rf-win"), tl0 - 0.05, 0.2);
+            A.abreDesde($("rf-lib"), [800, 1880], tl0 + 0.12, 0.2);
+            A.escribe($("rf-l1"), tl0 + 0.25, 16);
+            A.escribe($("rf-l2"), tl0 + 0.5, 16);
+          }
+          window.__timelines["escena-referencia"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

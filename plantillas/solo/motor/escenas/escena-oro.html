@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 006 v4 (4-nov-2026): «los bancos centrales guardan mucho más oro que antes». Arriba sigue la tira
+           de EL CIRCUITO. La cámara del BANCO CENTRAL se llena de lingotes y, al lado, la gráfica del oro que compran al
+           año: la media de 2010 a 2021 (473 t) y de 2022 a 2025 (más de 1.000 t cada año de 2022 a 2024, 863 t en 2025),
+           con la barra de antes en gris y la pegatina ANTES / AHORA. Fuente abajo: World Gold Council, 2010-2025 */
+        #au-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #au-win { left: 50px; top: 490px; width: 910px; height: 520px; }
+        #au-cuerpo { height: 432px; background: var(--gris-sombra); }
+        #au-banco { position: absolute; left: 34px; top: 14px; }
+        #au-bet { left: 10px; top: 132px; font-size: 20px; }
+        .au-lin { position: absolute; }
+        #au-tit { position: absolute; left: 262px; top: 12px; font: 700 19px "Pixel", monospace; color: var(--carpeta); white-space: nowrap; }
+        #au-base { position: absolute; left: 262px; width: 600px; top: 330px; height: 5px; background: var(--papel); }
+        .au-bar { position: absolute; bottom: 102px; width: 92px; border: 4px solid var(--tinta); border-bottom: none; box-sizing: border-box; transform-origin: 50% 100%; background: var(--carpeta); }
+        .au-bar.antes { background: var(--apoyo1); }   /* 19-nov: la barra de antes en el gris de las ventanas */
+        .au-v { position: absolute; width: 120px; text-align: center; font: 700 22px "Plex", monospace; color: var(--papel); white-space: nowrap; }
+        .au-x { position: absolute; top: 340px; width: 120px; text-align: center; font: 700 20px "Pixel", monospace; color: var(--papel); line-height: 1.05; }
+        #au-p1 { left: 266px; top: 240px; font-size: 26px; }
+        #au-p2 { left: 500px; top: 140px; font-size: 26px; }
+      </style>
+      <div id="root" data-composition-id="escena-oro" data-width="1080" data-height="1920">
+        <div id="au-capa">
+          <div class="w95" id="au-win">
+            <div class="w95-tit"><span data-pix="candado" data-px="3"></span>Banco central · oro<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="au-cuerpo">
+              <span id="au-banco" data-art="banco" data-px="2.2"></span>
+              <div class="pildora oro" id="au-bet">BANCO CENTRAL</div>
+              <div id="au-lins"></div>
+              <div id="au-tit">ORO QUE COMPRAN AL AÑO, EN TONELADAS</div>
+              <div id="au-barras"></div>
+              <div id="au-base"></div>
+              <div class="pildora clara" id="au-p1">ANTES</div>
+              <div class="pildora alarma" id="au-p2">AHORA: MUCHO MÁS</div>
+              <div class="fuente95">Fuente: World Gold Council, 2010-2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-oro");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // los lingotes de la cámara: seis, apilados de abajo arriba
+          const lins = [[20, 320], [96, 320], [172, 320], [58, 282], [134, 282], [96, 244]].map(([x, y]) => {
+            const s = document.createElement("span"); s.className = "au-lin"; s.setAttribute("data-art", "lingote"); s.setAttribute("data-px", "1.8");
+            s.style.left = x + "px"; s.style.top = y + "px"; s.setAttribute("data-layout-allow-overlap", ""); $("au-lins").appendChild(s); return s;
+          });
+          // la gráfica: toneladas al año (World Gold Council). 2022-2024: «más de 1.000» cada año; 2025: 863
+          const DAT = [["2010-21", 473, "media 473", 1], ["2022", 1000, "+1.000"], ["2023", 1000, "+1.000"], ["2024", 1000, "+1.000"], ["2025", 863, "863"]];
+          const ESC_T = 0.25;    // px por tonelada
+          const bars = DAT.map(([x, v, et, antes], k) => {
+            const left = 278 + k * 116, h = Math.round(v * ESC_T);
+            const b = document.createElement("div"); b.className = "au-bar" + (antes ? " antes" : ""); b.style.left = left + "px"; b.style.height = h + "px"; $("au-barras").appendChild(b);
+            const vl = document.createElement("div"); vl.className = "au-v"; vl.innerHTML = et; vl.style.left = left - 14 + "px"; vl.style.top = 330 - h - 32 + "px"; $("au-barras").appendChild(vl);
+            const xl = document.createElement("div"); xl.className = "au-x"; xl.innerHTML = x; xl.style.left = left - 14 + "px"; $("au-barras").appendChild(xl);
+            return [b, vl];
+          });
+          PIXAR($("au-capa"));
+          const T = TIRA($("au-capa"), "au");
+          const A = ANIM95(tl);
+          T.gira(tl, 0, E.dur);
+          gsap.set(lins.concat(bars.map((b) => b[1]), ["#au-p1", "#au-p2"]), { opacity: 0 });
+          gsap.set(bars.map((b) => b[0]), { scaleY: 0 });
+          A.abre($("au-win"), 0, 0.12);
+          // «los bancos centrales guardan mucho más oro»: la cámara se llena, lingote a lingote
+          const t0 = Math.max(0.3, E.ancla("bancos", 0.35) - 0.1), t1 = Math.max(t0 + 0.7, E.ancla("oro", 0.75));
+          const paso = (t1 - t0) / lins.length;
+          lins.forEach((s, k) => { tl.fromTo(s, { opacity: 0, y: -200 }, { opacity: 1, y: 0, duration: 0.14, ease: "power3.in" }, t0 + k * paso); A.tiembla(s, t0 + k * paso + 0.14); });
+          // la gráfica: primero la barra de antes (la media), luego las de 2022 a 2025, mucho más altas
+          const [b0, v0] = bars[0];
+          tl.to(b0, { scaleY: 1, duration: 0.3, ease: "steps(5)" }, t0 + 0.1);
+          A.sale(v0, t0 + 0.4);
+          bars.slice(1).forEach(([b, v], k) => { tl.to(b, { scaleY: 1, duration: 0.35, ease: "steps(6)" }, t0 + 0.5 + k * 0.18); A.sale(v, t0 + 0.85 + k * 0.18); });
+          // «que antes»: ANTES sobre la gris y AHORA: MUCHO MÁS sobre las altas
+          const ta = Math.max(t0 + 1.4, E.ancla("antes", 0.85) - 0.2);
+          A.salta($("au-p1"), ta, -3);
+          A.salta($("au-p2"), ta + 0.2, 3);
+          window.__timelines["escena-oro"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        .ck-hoja { position: absolute; width: 270px; height: 270px; background: var(--papel); border: 7px solid var(--tinta); border-radius: 26px; box-shadow: 8px 10px 0 rgba(var(--tinta-rgb), 0.22); overflow: hidden; }
+        .ck-banda { position: absolute; left: 0; top: 0; width: 100%; height: 62px; background: var(--acento); border-bottom: 6px solid var(--tinta); text-align: center; font-size: 38px; line-height: 58px; font-weight: 900; letter-spacing: 0.01em; }
+        .ck-anilla { position: absolute; top: -4px; width: 14px; height: 24px; border-radius: 7px; background: var(--tinta); }
+        .ck-hoja svg { position: absolute; left: 0; top: 62px; }
+      </style>
+      <div id="root" data-composition-id="escena-checks" data-width="1080" data-height="1920">
+        <div id="ck-hojas"></div>
+      </div>
+
+      <script>
+        (function () {
+          const E = ESC("escena-checks");
+          /* ---- TEXTO DE EJEMPLO (cambialo aqui): etiqueta de cada hoja y la palabra del guion que hace saltar las seis a la vez ---- */
+          const ETIQUETA = "MES", PALABRA = "constante";
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const NS = "http://www.w3.org/2000/svg";
+          const cont = $("ck-hojas"), hojas = [], bandas = [];
+          for (let m = 0; m < 6; m++) {
+            const h = document.createElement("div"); h.className = "ck-hoja";
+            h.style.left = 60 + (m % 3) * 315 + "px"; h.style.top = 424 + Math.floor(m / 3) * 300 + "px";
+            const b = document.createElement("div"); b.className = "ck-banda"; b.textContent = ETIQUETA + " " + (m + 1);
+            h.appendChild(b); bandas.push(b);
+            h.insertAdjacentHTML("beforeend", '<span class="ck-anilla" style="left: 54px"></span><span class="ck-anilla" style="left: 190px"></span>');
+            const svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", 256); svg.setAttribute("height", 194); svg.setAttribute("viewBox", "0 0 256 194");
+            const marcas = [];
+            for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) {
+              const x = 30 + i * 49, y = 30 + j * 45;
+              const hueco = document.createElementNS(NS, "circle"); hueco.setAttribute("cx", x); hueco.setAttribute("cy", y); hueco.setAttribute("r", 17);
+              hueco.setAttribute("fill", "none"); hueco.setAttribute("stroke", "rgba(var(--tinta-rgb), 0.2)"); hueco.setAttribute("stroke-width", 4); svg.appendChild(hueco);
+              const g = document.createElementNS(NS, "g"); g.style.opacity = "0";
+              g.innerHTML = '<circle cx="' + x + '" cy="' + y + '" r="19" fill="var(--apoyo1)" stroke="var(--tinta)" stroke-width="4"/><path d="M' + (x - 8) + ' ' + y + ' L' + (x - 2) + ' ' + (y + 7) + ' L' + (x + 9) + ' ' + (y - 8) + '" fill="none" stroke="var(--tinta)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+              svg.appendChild(g); marcas.push([g, x, y]);
+            }
+            h.appendChild(svg); cont.appendChild(h); hojas.push(h);
+            // la hoja entra y se llena de checks, sin dejar un solo hueco
+            const t0 = 0.04 + m * 0.07;
+            tl.fromTo(h, { opacity: 0, y: 50, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.8)", transformOrigin: "50% 50%" }, t0);
+            marcas.forEach(([g, x, y], q) => tl.fromTo(g, { opacity: 0, scale: 0.2, svgOrigin: x + " " + y }, { opacity: 1, scale: 1, duration: 0.14, ease: "back.out(2.6)", svgOrigin: x + " " + y }, 0.22 + m * 0.1 + q * 0.011));
+          }
+          // la palabra clave: las seis hojas completas dan un golpe a la vez y las bandas pasan al color de apoyo oscuro
+          const tc = Math.max(0.9, Math.min(E.ancla(PALABRA, 0.55), E.dur - 0.6));
+          hojas.forEach((h, m) => tl.fromTo(h, { scale: 1 }, { scale: 1.06, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false, transformOrigin: "50% 50%" }, tc + m * 0.03));
+          bandas.forEach((b, m) => tl.to(b, { backgroundColor: PAL.apoyo2, color: PAL.papel, duration: 0.2, ease: "none" }, tc + m * 0.03));
+          window.__timelines["escena-checks"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

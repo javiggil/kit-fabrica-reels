@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (007-inflacion-platanos, 3-nov-2026): «lo mejor sería que los precios no subieran nunca» = una ventana
+           PRECIOS QUIETOS con la línea del precio plana, sin flechas. {{PJ_B}} lo corrige: la ventana se tacha con una cruz roja, se encoge
+           y se abre otra con una diana y el dardo en el 2 %, «NO 0 %» y la fuente (BCE, 30-jun-2025, a medio plazo). */
+        #pq-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #pq-w1 { left: 50px; top: 330px; width: 910px; height: 430px; transform-origin: 0 0; }
+        #pq-c1 { height: 330px; }
+        #pq-eje { position: absolute; left: 60px; top: 24px; width: 760px; height: 250px; border-left: 8px solid var(--tinta); border-bottom: 8px solid var(--tinta); }
+        #pq-lin { position: absolute; left: 68px; top: 140px; width: 0px; height: 14px; background: var(--acento); }
+        #pq-ly { position: absolute; left: 84px; top: 30px; font: 700 34px "Plex", monospace; }
+        #pq-lx { position: absolute; right: 50px; top: 232px; font: 700 28px "Plex", monospace; color: var(--gris-osc); }
+        /* 007 (QA): los rótulos de los ejes por encima de la cruz (la cruz tapaba «PRECIOS») */
+        #pq-ly, #pq-lx { z-index: 6; background: var(--papel); padding: 0 8px; }
+        #pq-cruz { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+        #pq-cruz i { position: absolute; left: 56px; top: 146px; width: 770px; height: 38px; background: var(--apoyo2); border: 5px solid var(--tinta); transform-origin: 50% 50%; }
+        #pq-w2 { left: 230px; top: 520px; width: 720px; height: 470px; opacity: 0; z-index: 10; }
+        #pq-w2 .w95-gris { height: 380px; }
+        #pq-diana { position: absolute; left: 24px; top: 30px; }
+        #pq-dardo { position: absolute; left: 132px; top: 120px; opacity: 0; }
+        #pq-dos { position: absolute; left: 300px; top: 22px; font: 700 132px "Plex", monospace; color: var(--acento); line-height: 1; white-space: nowrap; }
+        #pq-cero { position: absolute; left: 306px; top: 182px; font: 700 54px "Plex", monospace; white-space: nowrap; }
+        #pq-cero s { position: relative; text-decoration: none; color: var(--gris-osc); }
+        #pq-cero s i { position: absolute; left: -6px; right: -6px; top: 28px; height: 8px; background: var(--apoyo2); transform-origin: 0 50%; }
+        #pq-fte { font-size: 21px; }
+        /* 007 v4: el 0 % de la línea plana, para que se entienda sin voz */
+        #pq-0 { position: absolute; left: 660px; top: 66px; padding: 2px 12px; font: 700 50px "Plex", monospace; color: var(--acento); background: var(--papel); border: 4px solid var(--acento); z-index: 4; white-space: nowrap; }
+      </style>
+      <div id="root" data-composition-id="escena-precios" data-width="1080" data-height="1920">
+        <div id="pq-capa">
+          <div class="w95" id="pq-w1">
+            <div class="w95-tit" id="pq-t1"><span data-pix="grafica" data-px="3"></span>PRECIOS QUIETOS<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="pq-c1">
+              <div id="pq-eje"></div><i id="pq-lin"></i>
+              <div id="pq-ly" data-layout-allow-occlusion data-layout-allow-overlap>PRECIOS</div><div id="pq-lx" data-layout-allow-occlusion data-layout-allow-overlap>TIEMPO →</div>
+              <div id="pq-0" data-layout-allow-overlap>0<span style="margin-left:14px">%</span></div>
+              <div id="pq-cruz"><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="w95" id="pq-w2" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="banco" data-px="3"></span>Objetivo del BCE<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris">
+              <span id="pq-diana" data-art="diana" data-px="5.5"></span>
+              <span id="pq-dardo" data-art="dardo" data-px="4"></span>
+              <div id="pq-dos">2<span style="margin-left:26px">%</span></div>
+              <div id="pq-cero">NO <s>0<span style="margin-left:12px">%</span><i></i></s></div>
+              <div class="fuente95" id="pq-fte">Fuente: BCE · comunicado 30-jun-2025 · a medio plazo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-precios");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const T = (w, fr, d) => Math.max(0.05, E.ancla(w, fr) - (d == null ? 0.05 : d));
+          if (!PIX.lista.includes("banco")) document.querySelector("#pq-w2 [data-pix]").setAttribute("data-pix", "edificio");
+          PIXAR($("pq-capa"));
+          const A = ANIM95(tl);
+          const cruz = document.querySelectorAll("#pq-cruz i");
+          const bce = E.tiene("europeo");
+          gsap.set(cruz[0], { rotation: 18 }); gsap.set(cruz[1], { rotation: -18 });
+          if (!bce) {
+            // «Lo mejor sería que los precios no subieran nunca»: la línea del precio se dibuja plana
+            A.abre($("pq-w1"), 0);
+            gsap.set(cruz, { opacity: 0 });
+            const tn = Math.max(0.6, T("nunca", 0.8, 0) - 0.3); gsap.set("#pq-0", { opacity: 0 });
+            tl.to("#pq-lin", { width: 752, duration: tn, ease: "steps(14)" }, 0.3);
+            tl.fromTo("#pq-0", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2.4)", immediateRender: false }, 0.3 + tn * 0.6);
+          } else {
+            gsap.set("#pq-lin", { width: 752 }); gsap.set(cruz, { opacity: 0 });
+            // «Eso tampoco»: la ventana se tacha
+            const tc = T("tampoco", 0.12, 0.05);
+            cruz.forEach((c, k) => tl.fromTo(c, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.16, ease: "steps(4)", immediateRender: false }, tc + k * 0.12));
+            // «el Banco Central Europeo busca un dos por ciento de inflación, no un cero»
+            const tb = Math.max(tc + 0.45, T("banco", 0.3, 0.1));
+            tl.to("#pq-w1", { scale: 0.5, duration: 0.2, ease: "steps(5)" }, tb);   // 007 (QA): a 0,55 la ventana del BCE tapaba «TIEMPO →»
+            tl.set("#pq-t1", { background: "var(--gris-osc)" }, tb);
+            A.abreDesde($("pq-w2"), [600, 700], tb + 0.05);
+            const td = Math.max(tb + 0.35, T("dos", 0.55, 0.15));
+            tl.fromTo("#pq-dardo", { opacity: 1, x: 520, y: -160, rotation: 18 }, { x: 0, y: 0, rotation: 0, duration: 0.25, ease: "power2.in", immediateRender: false }, td);
+            tl.to("#pq-diana", { keyframes: [{ x: -6, duration: 0.05 }, { x: 5, duration: 0.05 }, { x: 0, duration: 0.05 }] }, td + 0.25);
+            const t0 = Math.max(td + 0.35, T("cero", 0.8, 0.05));
+            tl.fromTo("#pq-cero s i", { scaleX: 0 }, { scaleX: 1, duration: 0.15, ease: "steps(4)", immediateRender: false }, t0);
+            gsap.set("#pq-cero s i", { scaleX: 0 });
+          }
+          window.__timelines["escena-precios"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

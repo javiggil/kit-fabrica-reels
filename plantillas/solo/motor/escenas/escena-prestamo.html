@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (005-contado-plazos): «Solo si lo que inviertes rinde más que el préstamo»: la hucha de lo que
+           inviertes frente a la ventana del préstamo, con un signo > entre las dos y una interrogación. «Un crédito al consumo cuesta
+           de media un 7,9 % al año»: la barra de interés del préstamo se llena hasta el 7,92 %. Fuente pequeña: BCE */
+        #pr-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #pr-hu { left: 50px; top: 322px; width: 380px; height: 330px; }
+        #pr-pre { left: 570px; top: 322px; width: 380px; height: 330px; }
+        .pr-c { height: 232px; }
+        .pr-art { position: absolute; left: 0; right: 0; top: 14px; display: flex; justify-content: center; align-items: flex-end; height: 140px; gap: 10px; }
+        .pr-lab { position: absolute; left: 0; right: 0; top: 166px; text-align: center; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #pr-mayor { position: absolute; left: 450px; top: 420px; width: 100px; text-align: center; font: 700 110px "Pixel", monospace; color: var(--papel);
+          -webkit-text-stroke: 5px var(--tinta); paint-order: stroke fill; opacity: 0; }
+        #pr-int { position: absolute; left: 474px; top: 560px; font: 700 70px "Pixel", monospace; color: var(--carpeta); -webkit-text-stroke: 4px var(--tinta); paint-order: stroke fill; opacity: 0; }
+        #pr-cred { left: 50px; top: 676px; width: 900px; height: 336px; }
+        #pr-cc { height: 238px; }
+        #pr-cap { position: absolute; left: 26px; top: 14px; font: 700 34px "Plex", monospace; white-space: nowrap; }
+        #pr-barra { position: absolute; left: 26px; top: 66px; width: 500px; }
+        #pr-pc { left: 552px; top: 64px; font-size: 52px; opacity: 0; }
+        #pr-ano { position: absolute; left: 26px; top: 134px; font: 700 28px "Plex", monospace; color: var(--gris-osc); }
+        #pr-cc .fuente95 { font-size: 22px; }
+      </style>
+      <div id="root" data-composition-id="escena-prestamo" data-width="1080" data-height="1920">
+        <div id="pr-capa">
+          <div class="w95" id="pr-hu">
+            <div class="w95-tit"><span data-pix="hucha" data-px="2"></span>Hucha<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo pr-c"><div class="pr-art"><span data-art="hucha" data-px="2.8"></span>
+              <svg id="pr-fv" width="66" height="88" viewBox="0 0 120 160"><polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(--verde-osc)" stroke="var(--tinta)" stroke-width="8" /></svg></div>
+              <div class="pr-lab">LO QUE INVIERTES</div></div>
+          </div>
+          <div class="w95" id="pr-pre">
+            <div class="w95-tit alarma"><span data-pix="documento" data-px="3"></span>Préstamo<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo pr-c"><div class="pr-art"><span data-art="ticket" data-px="5.4"></span></div>
+              <div class="pr-lab">EL PRÉSTAMO</div></div>
+          </div>
+          <div id="pr-mayor">&gt;</div>
+          <div id="pr-int">?</div>
+          <div class="w95" id="pr-cred" data-layout-allow-overlap>
+            <div class="w95-tit alarma"><span data-pix="documento" data-px="3"></span>Crédito al consumo<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="pr-cc">
+              <div id="pr-cap">Interés, de media:</div>
+              <div class="w95-prog alarma" id="pr-barra"><i></i></div>
+              <div class="pildora alarma" id="pr-pc">7,92 <span style="font: 700 54px &quot;Plex&quot;, monospace">%</span></div>
+              <div id="pr-ano">al año</div>
+              <div class="fuente95">Fuente: BCE, zona del euro, nuevas operaciones, agosto de 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-prestamo");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("pr-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#pr-pre", "#pr-cred", "#pr-ano"], { opacity: 0 });
+          // «Solo si lo que inviertes rinde…»: la hucha, con su flecha
+          A.abre($("pr-hu"), 0.05);
+          tl.fromTo("#pr-fv", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "steps(5)" }, Math.max(0.3, E.ancla("rinde", 0.15) - 0.05));
+          // «…más que el préstamo»: el signo > y la ventana del préstamo
+          const tm = Math.max(0.5, E.ancla("mas", 0.2) - 0.05);
+          A.salta($("pr-mayor"), tm);
+          const tp = Math.max(tm + 0.2, E.ancla("prestamo", 0.28) - 0.1);
+          A.abreDesde($("pr-pre"), [760, 1880], tp, 0.2);
+          A.salta($("pr-int"), tp + 0.3);
+          // «Un crédito al consumo cuesta de media un 7,9 % al año»: la barra se llena hasta el 7,92 %
+          const tc = Math.max(tp + 0.4, E.ancla("credito", 0.45) - 0.15);
+          A.abreDesde($("pr-cred"), [540, 1880], tc, 0.2);
+          const t9 = Math.max(tc + 0.6, E.ancla("siete", 0.7));
+          A.llena($("pr-barra").querySelector("i"), tc + 0.3, Math.max(0.4, t9 - tc - 0.2), 0, 79.2);
+          A.salta($("pr-pc"), Math.max(tc + 0.7, E.ancla("nueve", 0.78) - 0.05), -3);
+          tl.to("#pr-ano", { opacity: 1, duration: 0.1, ease: "steps(2)" }, Math.max(tc + 0.9, E.ancla("ano", 0.9) - 0.05));
+          window.__timelines["escena-prestamo"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: se abre la carpeta «Consejos de inversión» y está VACÍA; llueven errores rojos
+           y cae el sello NINGUNO */
+        #cs-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #cs-icono { left: 110px; top: 780px; }
+        #cs-carpeta { left: 50px; top: 320px; width: 980px; height: 470px; }
+        #cs-cc { height: 372px; display: flex; align-items: center; justify-content: center; gap: 36px; font: 700 52px "Plex", monospace; color: var(--gris-osc); }
+        .cs-err { width: 560px; height: 230px; }
+        .cs-err .w95-tit { height: 56px; font-size: 30px; }
+        .cs-err .w95-gris { height: 150px; }
+        .cs-err .cs-ico { position: absolute; left: 20px; top: 24px; }
+        .cs-err .cs-t { position: absolute; left: 150px; top: 34px; font: 700 40px "Plex", monospace; white-space: nowrap; }
+        #cs-ning { left: 300px; top: 860px; font-size: 64px; }
+      </style>
+      <div id="root" data-composition-id="escena-consejos" data-width="1080" data-height="1920">
+        <div id="cs-capa">
+          <div class="icono95" id="cs-icono"><span data-art="carpeta" data-px="4"></span>Consejos</div>
+          <div class="w95" id="cs-carpeta">
+            <div class="w95-tit"><span data-pix="carpeta" data-px="3"></span>C:\Consejos de inversión<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cs-cc"><span data-art="carpeta" data-px="5"></span>(vacía)</div>
+          </div>
+          <div id="cs-errores"></div>
+          <div class="pildora alarma" id="cs-ning"><span data-art="error" data-px="2"></span>NINGUNO</div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-consejos");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // errores que llueven en cascada
+          const errores = [0, 1, 2, 3, 4].map((i) => {
+            const w = document.createElement("div"); w.className = "w95 cs-err"; w.setAttribute("data-layout-allow-overlap", "");
+            w.style.left = 70 + i * 82 + "px"; w.style.top = 440 + i * 70 + "px";
+            w.innerHTML = '<div class="w95-tit alarma"><span data-pix="error" data-px="3"></span>Error<span class="w95-btns"><i>×</i></span></div>' +
+              '<div class="w95-gris"><span class="cs-ico" data-art="error" data-px="3"></span><div class="cs-t">Sin consejos.</div></div>';
+            $("cs-errores").appendChild(w); return w;
+          });
+          PIXAR($("cs-capa"));
+          const A = ANIM95(tl);
+
+          // «Eso sí»: se abre la carpeta de consejos desde su icono… y está vacía
+          A.sale($("cs-icono"), 0);
+          A.abreDesde($("cs-carpeta"), [150, 800], 0.1, 0.2);
+          // «consejos»: llueven errores
+          const tc = Math.max(0.4, E.ancla("consejos", 0.45) - 0.05);
+          const tn = Math.max(tc + 0.5, E.ancla("ninguno", 0.85) - 0.05);
+          errores.forEach((w, i) => {
+            const t = tc + i * Math.min(0.14, (tn - tc) / 5);
+            A.abre(w, t, 0.1);
+            if (i > 0) tl.set(errores[i - 1].querySelector(".w95-gris"), { visibility: "hidden" }, t + 0.1);   // la de debajo queda tapada
+          });
+          // «ninguno»: el sello
+          tl.fromTo("#cs-ning", { scale: 2.6, opacity: 0, rotation: -10 }, { scale: 1, opacity: 1, rotation: -4, duration: 0.18, ease: "power4.in", transformOrigin: "50% 50%" }, tn);
+          A.tiembla($("cs-carpeta"), tn + 0.18);
+          window.__timelines["escena-consejos"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

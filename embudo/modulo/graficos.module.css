@@ -1,0 +1,176 @@
+/* Los gráficos de las guías (Grafico.tsx). Valen con los dos temas: con win98 son una ventana de Windows 98 con la
+   barra de la fuente abajo (.fuente95 de los vídeos); con el neutro, una figura sencilla. Los colores de las series son
+   los del quesito de los vídeos (plantillas/dupla/motor/quesito.js). Primero el móvil (360-430 px); lo de más ancho va
+   por container queries, según lo que mida el gráfico y no la pantalla. */
+.grafico {
+  --g-tinta: #111111; --g-papel: #fdfdfb; --g-gris: #c3c3c3; --g-gris-claro: #dfdfdf; --g-gris-osc: #808080; --g-sombra: #404040;
+  --g-bisel: #ffffff; --g-acento: #0b1a8c; --g-acento-2: #2a6fd6; --g-alarma: #e0344e; --g-resto: #b9b9b4;
+  --g-c1: #0b1a8c; --g-c2: #e0344e; --g-c3: #2f7d3a; --g-c4: #f4c430; --g-c5: #3d8fc4; --g-c6: #d9718f; --g-c7: #c98a44;
+  --g-texto: var(--g-tinta); --g-suave: #4a4a48;
+  --g-mono: var(--w-fuente-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  margin: 26px 0; min-width: 0; color: var(--g-texto); container-type: inline-size;
+}
+.grafico *, .grafico *::before, .grafico *::after { box-sizing: border-box; }
+
+/* ── El marco: ventana de Windows 98 ─────────────────────────────────────────────────────────────── */
+.ventana {
+  background: var(--g-gris); padding: 3px;
+  border: 2px solid; border-color: var(--g-gris-claro) var(--g-tinta) var(--g-tinta) var(--g-gris-claro);
+  box-shadow: inset 2px 2px 0 var(--g-bisel), inset -2px -2px 0 var(--g-gris-osc), 6px 7px 0 rgb(17 17 17 / 0.28);
+}
+.ventana .titulo {
+  display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 4px 4px 7px;
+  background: linear-gradient(90deg, var(--g-acento), var(--g-acento-2)); color: #fff;
+  font: 700 13.5px/1.3 var(--g-mono); letter-spacing: -0.01em;
+}
+.tituloTexto { flex: 1; min-width: 0; text-wrap: balance; }
+.icono { align-self: flex-start; margin-top: 2px; }
+.botones { display: flex; gap: 2px; align-self: flex-start; }
+.grafico .botones i {
+  width: 20px; height: 18px; display: grid; place-items: center; font: 700 12px/1 var(--g-mono); font-style: normal; color: var(--g-tinta);
+  background: var(--g-gris); border: 2px solid; border-color: var(--g-bisel) var(--g-tinta) var(--g-tinta) var(--g-bisel);
+  box-shadow: inset -1px -1px 0 var(--g-gris-osc);
+}
+.ventana .cuerpo {
+  margin-top: 3px; background: var(--g-papel);
+  border: 2px solid; border-color: var(--g-gris-osc) var(--g-bisel) var(--g-bisel) var(--g-gris-osc);
+  box-shadow: inset 1px 1px 0 var(--g-sombra);
+}
+.lienzo { position: relative; padding: 16px 14px 14px; }
+.grafico .nota { margin: 0; padding: 0 14px 14px; font-size: 14px; line-height: 1.45; color: var(--g-suave); }
+/* la barra de la fuente, como .fuente95: gris, pegada abajo, el enlace se puede pulsar */
+.grafico .fuente {
+  margin: 0; padding: 7px 12px 8px; background: var(--g-gris-claro); border-top: 2px solid var(--g-gris-osc);
+  font: 500 12.5px/1.45 var(--g-mono); color: var(--g-sombra); overflow-wrap: anywhere;
+}
+.fuenteEtq { font-weight: 700; }
+.grafico .fuente a { color: var(--g-acento); text-underline-offset: 2px; }
+.grafico .fuente a:focus-visible { outline: 2px dotted var(--g-tinta); outline-offset: 1px; }
+
+/* ── El marco neutro ─────────────────────────────────────────────────────────────────────────────── */
+.figura { border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 14px; overflow: hidden; --g-papel: transparent; --g-texto: inherit; --g-suave: inherit; }
+.figura .titulo { padding: 12px 14px 0; font-weight: 700; font-size: 16px; }
+.figura .fuente { background: color-mix(in srgb, currentColor 6%, transparent); border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
+.figura .nota { opacity: 0.8; }
+
+/* ── Leyenda ─────────────────────────────────────────────────────────────────────────────────────── */
+/* la prosa de la página no entra aquí (viñetas, márgenes): .grafico delante gana */
+.grafico p { margin: 0; }
+.grafico .leyenda { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; line-height: 1.3; }
+.grafico .leyenda li { display: flex; align-items: center; gap: 7px; min-width: 0; margin: 0; padding: 0; position: static; }
+.grafico .leyenda li::before { content: none; }
+.leyenda b { font: 700 13px var(--g-mono); white-space: nowrap; }
+.chip { flex: none; width: 14px; height: 14px; background: var(--c); border: 2px solid var(--g-tinta); }
+
+/* ── Barras ──────────────────────────────────────────────────────────────────────────────────────── */
+.barras { display: grid; gap: 14px; }
+.fila { display: grid; gap: 5px; min-width: 0; }
+.etq { font-size: 15px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.pistas { display: grid; gap: 4px; min-width: 0; }
+.par { display: grid; grid-template-columns: minmax(0, 1fr) var(--val, 6ch); align-items: center; gap: 10px; font: 700 15px var(--g-mono); }
+.pista {
+  position: relative; height: 22px; min-width: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgb(17 17 17 / 0.07) calc(10% - 1px) 10%);
+  border-bottom: 2px solid var(--g-tinta);
+}
+.fina { height: 14px; }
+/* los bloques de la barra de progreso de Windows (.w95-prog de los vídeos) */
+.barra { position: absolute; top: 2px; bottom: 2px; background: repeating-linear-gradient(90deg, var(--c) 0 8px, transparent 8px 10px); }
+/* el tramo (de «valor» a «hasta»): los mismos bloques en claro y una muesca al final */
+.tramo {
+  position: absolute; top: 2px; bottom: 2px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 34%, #fff) 0 8px, transparent 8px 10px);
+  box-shadow: inset -3px 0 0 var(--c);
+}
+.cero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--g-tinta); }
+.val { font: 700 15px var(--g-mono); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+
+@container (min-width: 540px) {
+  .fila { grid-template-columns: minmax(9rem, 34%) minmax(0, 1fr); align-items: center; gap: 14px; }
+  .etq { text-align: right; }
+}
+
+/* ── Líneas ──────────────────────────────────────────────────────────────────────────────────────── */
+.lineas { position: relative; }
+.unidadEje { display: block; margin: 0 0 6px; font: 600 12px var(--g-mono); color: var(--g-suave); }
+.plano { display: grid; grid-template-columns: var(--eje) minmax(0, 1fr); grid-template-rows: 200px auto; column-gap: 8px; }
+.ejeY { position: relative; }
+.ejeY span { position: absolute; right: 0; transform: translateY(50%); font: 500 12px/1 var(--g-mono); color: var(--g-suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.area { position: relative; border-left: 2px solid var(--g-tinta); border-bottom: 2px solid var(--g-tinta); }
+.rejilla { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgb(17 17 17 / 0.18); }
+.rejillaCero { border-top: 2px solid var(--g-tinta); }
+.trazos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.punto { position: absolute; width: 8px; height: 8px; margin: 0 0 -4px -4px; background: var(--c); border: 2px solid var(--g-tinta); }
+.ultimo {
+  position: absolute; right: 0; transform: translateY(-14px); padding: 1px 5px; background: var(--g-acento); color: #fff;
+  font: 700 13px/1.3 var(--g-mono); white-space: nowrap;
+}
+.ejeX { grid-column: 2; position: relative; height: 22px; margin-top: 6px; }
+.ejeX span { position: absolute; top: 0; transform: translateX(-50%); font: 500 12px/1.2 var(--g-mono); color: var(--g-suave); white-space: nowrap; }
+.ejeX .xIni { transform: none; }
+.ejeX .xFin { transform: translateX(-100%); }
+@container (min-width: 540px) { .plano { grid-template-rows: 260px auto; } }
+
+/* ── Quesitos ────────────────────────────────────────────────────────────────────────────────────── */
+.quesitos { display: grid; gap: 16px; align-items: center; }
+.tarta { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; overflow: visible; }
+.grafico .leyendaQ { display: grid; gap: 0; margin: 0; }
+.grafico .leyendaQ li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px dotted rgb(17 17 17 / 0.3); font-size: 15px; }
+.grafico .leyendaQ li:first-child { border-top: 0; }
+.leyendaQ .chip { margin-top: 2px; }
+.leyendaQ b { font-size: 14px; text-align: right; }
+.leyendaQ small { font-weight: 500; color: var(--g-suave); }
+@container (min-width: 540px) { .quesitos { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); } }
+
+/* ── Comparar ────────────────────────────────────────────────────────────────────────────────────── */
+.comparar { position: relative; }
+.columnas { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; }
+.col { display: grid; grid-template-rows: auto auto; min-width: 0; }
+.colPlano { position: relative; height: 210px; border-bottom: 3px solid var(--g-tinta); }
+.colBarra {
+  position: absolute; left: 12%; right: 12%; bottom: 0; border: 2px solid var(--g-tinta); border-bottom: 0;
+  background: repeating-linear-gradient(0deg, var(--c) 0 10px, color-mix(in srgb, var(--c) 82%, #fff) 10px 12px);
+}
+.colTramo {
+  position: absolute; left: 12%; right: 12%; border: 2px dashed var(--c); border-bottom: 0;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+.colVal {
+  position: absolute; left: 0; right: 0; margin-bottom: 6px; text-align: center;
+  font: 700 clamp(16px, 5.4cqi, 26px)/1.1 var(--g-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.colEtq { margin-top: 8px; text-align: center; font-size: 14px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.veces {
+  position: absolute; top: 0; right: 0; z-index: 1; padding: 3px 9px 4px; background: var(--g-tinta); color: #fff;
+  font: 700 15px var(--g-mono); box-shadow: 4px 4px 0 rgb(17 17 17 / 0.3);
+}
+
+/* ── Tabla (vista Detalles del Explorador) ───────────────────────────────────────────────────────── */
+.tablaCaja { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: -4px -2px 0; }
+.tablaCaja:focus-visible { outline: 2px dotted var(--g-tinta); }
+.tabla { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 14.5px; line-height: 1.35; }
+.tabla thead th {
+  position: sticky; top: 0; padding: 5px 10px; text-align: left; white-space: nowrap; font: 700 13px var(--g-mono);
+  background: var(--g-gris); border: 2px solid; border-color: var(--g-bisel) var(--g-gris-osc) var(--g-gris-osc) var(--g-bisel);
+}
+.tabla tbody th, .tabla td { padding: 8px 10px; border-bottom: 1px dotted rgb(17 17 17 / 0.28); vertical-align: top; text-align: left; }
+.tabla tbody th { font-weight: 600; min-width: 9ch; }
+.tabla .num { text-align: right; font-family: var(--g-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── Cifra (la pizarra de los vídeos) ────────────────────────────────────────────────────────────── */
+.cifras { display: flex; flex-wrap: wrap; gap: 18px 14px; }
+.cifra { margin: 0; display: grid; gap: 8px; justify-items: start; align-content: start; flex: 1 1 8rem; min-width: 0; }
+.cifraNum {
+  display: inline-block; padding: 4px 12px 6px; background: var(--g-acento); color: #fff;
+  font: 700 clamp(30px, 11cqi, 52px)/1.05 var(--g-mono); letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.cifraAlarma { background: var(--g-alarma); }
+.cifraEtq { font-size: 15px; line-height: 1.35; font-weight: 600; }
+
+/* ── El bloque que no se pudo dibujar ────────────────────────────────────────────────────────────── */
+.roto {
+  margin: 18px 0; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; color: #4a4a48;
+  background: color-mix(in srgb, #c3c3c3 35%, transparent); border: 1px dashed #808080;
+}
+
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

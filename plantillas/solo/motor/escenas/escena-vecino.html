@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: la puerta del 4.ºB se abre y asoma X; le caen dos etiquetas, GENIO e INSOPORTABLE,
+           y luego el ratón arrastra «INSOPORTABLE» a la papelera */
+        #ve-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #ve-marco { position: absolute; left: 70px; top: 350px; }
+        #ve-dentro { position: absolute; left: 105px; top: 385px; width: 238px; height: 448px; background: var(--gris-sombra); overflow: hidden; }
+        #ve-x { position: absolute; left: -8px; top: 110px; }
+        #ve-hoja { position: absolute; left: 105px; top: 385px; transform-origin: 0 50%; }
+        #ve-placa { position: absolute; left: 152px; top: 420px; padding: 6px 16px; background: var(--carpeta); border: 4px solid var(--tinta); font: 700 40px "Plex", monospace; color: var(--tinta); white-space: nowrap; }
+        #ve-genio { left: 410px; top: 420px; font-size: 44px; }
+        #ve-inso { left: 410px; top: 580px; font-size: 40px; }
+        #ve-papelera { left: 760px; top: 770px; }
+        #ve-cur { left: 900px; top: 1080px; }
+      </style>
+      <div id="root" data-composition-id="escena-vecino" data-width="1080" data-height="1920">
+        <div id="ve-capa">
+          <span id="ve-marco" data-art="puertaMarco" data-px="7"></span>
+          <div id="ve-dentro"><span id="ve-x" data-art="pjXCara" data-px="7"></span></div>
+          <span id="ve-hoja" data-art="puertaHoja" data-px="7"></span>
+          <div id="ve-placa">4.ºB</div>
+          <div class="icono95" id="ve-papelera"><span data-art="papelera" data-px="4"></span>Papelera</div>
+          <div class="pildora oro" id="ve-genio"><span data-art="estrella" data-px="2"></span>GENIO</div>
+          <div class="pildora alarma" id="ve-inso"><span data-art="error" data-px="2"></span>INSOPORTABLE</div>
+          <div class="cursor95" id="ve-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-vecino");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("ve-capa"));
+          const A = ANIM95(tl);
+
+          // «Y este es mi vecino»: la puerta del 4.ºB se abre y asoma X
+          const tv = Math.max(0.25, E.ancla("vecino", 0.2) - 0.2);
+          tl.fromTo("#ve-hoja", { scaleX: 1 }, { scaleX: 0.14, duration: 0.3, ease: "steps(5)" }, tv);
+          tl.to("#ve-placa", { x: -40, scaleX: 0.3, opacity: 0, duration: 0.3, ease: "steps(5)", transformOrigin: "0 50%" }, tv);
+          tl.fromTo("#ve-x", { y: 120 }, { y: 0, duration: 0.25, ease: "steps(4)" }, tv + 0.2);
+          // «Insoportable, pero un genio»: le caen las dos etiquetas
+          const ti = Math.max(tv + 0.4, E.ancla("insoportable", 0.3) - 0.05);
+          tl.fromTo("#ve-inso", { y: -500, opacity: 1 }, { y: 0, duration: 0.25, ease: "bounce.out" }, ti);
+          const tg = Math.max(ti + 0.4, E.ancla("genio", 0.55) - 0.1);
+          tl.fromTo("#ve-genio", { y: -400, opacity: 1 }, { y: 0, duration: 0.25, ease: "bounce.out" }, tg);
+          A.sale($("ve-papelera"), Math.max(tg + 0.2, (E.tiene("sobraba") ? E.t("sobraba") : 0.85 * E.dur) - 1.1));
+          // «Lo de insoportable sobraba»: el ratón agarra la etiqueta y la tira a la papelera
+          const t2 = E.tiene("sobraba") ? E.t("sobraba") : 0.85 * E.dur;
+          const tc = Math.max(tg + 0.3, t2 - 0.9);
+          tl.fromTo("#ve-cur", { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: 0.01 }, tc);
+          A.cursor($("ve-cur"), -440, -470, tc, 0.4);              // a la etiqueta (punta en 460, 610)
+          A.clic($("ve-cur"), tc + 0.4);
+          A.arrastra($("ve-inso"), $("ve-cur"), 360, 250, -80, -220, tc + 0.5, 0.45);   // hasta la papelera
+          tl.to("#ve-inso", { scale: 0.1, opacity: 0, duration: 0.15, ease: "steps(3)", transformOrigin: "30% 50%" }, tc + 0.95);
+          A.tiembla($("ve-papelera"), tc + 1.0);
+          tl.to("#ve-cur", { opacity: 0, duration: 0.01 }, tc + 1.3);
+          window.__timelines["escena-vecino"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

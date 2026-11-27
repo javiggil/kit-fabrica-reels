@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        .dm-abs { position: absolute; }
+        #dm-tarjeta { left: 70px; top: 412px; width: 880px; height: 600px; background: var(--papel); border: 8px solid var(--tinta); border-radius: 56px; box-shadow: 14px 16px 0 rgba(var(--tinta-rgb), 0.25); }
+        #dm-av { position: absolute; left: 40px; top: 28px; width: 84px; height: 84px; border-radius: 42px; background: var(--apoyo1); border: 7px solid var(--tinta); }
+        .dm-b { position: absolute; height: 20px; border-radius: 10px; background: rgba(var(--tinta-rgb), 0.18); }
+        #dm-msg { position: absolute; left: 40px; top: 132px; width: 640px; height: 130px; background: var(--apoyo3); border: 7px solid var(--tinta); border-radius: 44px 44px 44px 10px; }
+        #dm-boton { position: absolute; left: 40px; top: 288px; width: 800px; height: 150px; background: var(--acento); border: 9px solid var(--tinta); border-radius: 56px; box-shadow: 0 10px 0 var(--tinta); display: flex; align-items: center; justify-content: center; gap: 28px; font-size: 62px; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; opacity: 0; }
+        #dm-aviso { left: 890px; top: 380px; width: 70px; height: 70px; border-radius: 35px; background: var(--acento); border: 7px solid var(--tinta); opacity: 0; }
+        /* tarjeta del programa, debajo del boton */
+        #dm-prog { position: absolute; left: 40px; top: 462px; width: 800px; height: 118px; background: var(--papel); border: 7px solid var(--tinta); border-radius: 36px; box-shadow: 8px 10px 0 rgba(var(--tinta-rgb), 0.22); opacity: 0; }
+        #dm-prog .port { position: absolute; left: 16px; top: 10px; width: 150px; height: 84px; background: var(--apoyo1); border: 6px solid var(--tinta); border-radius: 22px; overflow: hidden; }
+        #dm-prog .port svg { position: absolute; left: 0; top: 0; }
+        #dm-prog .t1 { position: absolute; left: 196px; top: 20px; width: 290px; height: 22px; border-radius: 11px; background: var(--tinta); }
+        #dm-prog .t2 { position: absolute; left: 196px; top: 58px; width: 250px; height: 16px; border-radius: 8px; background: rgba(var(--tinta-rgb), 0.22); }
+        #dm-prog .t3 { position: absolute; left: 196px; top: 84px; width: 180px; height: 16px; border-radius: 8px; background: rgba(var(--tinta-rgb), 0.22); }
+        #dm-prog .sello { position: absolute; right: 22px; top: 28px; padding: 8px 22px 10px; background: var(--acento); border: 5px solid var(--tinta); border-radius: 18px; font-size: 34px; font-weight: 900; letter-spacing: -0.01em; }
+        .dm-ola { position: absolute; left: 40px; top: 288px; width: 800px; height: 150px; border: 9px solid var(--acento); border-radius: 62px; opacity: 0; }
+      </style>
+
+      <div id="root" data-composition-id="escena-dm" data-width="1080" data-height="1920">
+        <div id="dm-tarjeta" class="dm-abs">
+          <div id="dm-av"></div>
+          <div class="dm-b" style="left: 150px; top: 38px; width: 240px"></div>
+          <div class="dm-b" style="left: 150px; top: 76px; width: 150px; height: 14px"></div>
+          <div id="dm-msg">
+            <div class="dm-b" style="left: 36px; top: 28px; width: 520px"></div>
+            <div class="dm-b" style="left: 36px; top: 64px; width: 440px"></div>
+            <div class="dm-b" style="left: 36px; top: 100px; width: 300px"></div>
+          </div>
+          <div id="dm-boton">
+            <svg width="92" height="92" viewBox="0 0 92 92"><g fill="none" stroke="var(--tinta)" stroke-width="11" stroke-linecap="round"><rect x="6" y="30" width="48" height="32" rx="16" transform="rotate(-35 30 46)"/><rect x="38" y="30" width="48" height="32" rx="16" transform="rotate(-35 62 46)"/></g></svg>
+            <span id="dm-boton-txt"></span>
+          </div>
+          <div id="dm-prog"><div class="port"><svg width="138" height="76" viewBox="0 0 138 76"><path d="M69 8 L80 31 L105 34 L87 51 L92 75 L69 63 L46 75 L51 51 L33 34 L58 31 Z" fill="var(--acento)" stroke="var(--tinta)" stroke-width="6" stroke-linejoin="round" transform="translate(0 -4) scale(1 0.98)"/></svg></div><div class="t1"></div><div class="t2"></div><div class="t3"></div><div class="sello" id="dm-sello"></div></div>
+          <div class="dm-ola" id="dm-ola"></div>
+        </div>
+        <div id="dm-aviso" class="dm-abs"></div>
+      </div>
+
+      <script>
+        (function () {
+          const $ = (id) => document.getElementById(id);
+          const E = ESC("escena-dm");
+          /* ---- TEXTOS: el boton y el sello salen de config.json ("cierre"); las palabras del guion que los activan, aqui (cambialas por las tuyas) ---- */
+          const P_BOTON = "enlace", P_PULSA = "plaza", P_TARJETA = "programa";
+          const CIERRE = window.REEL.cierre || {};
+          const boton = String(CIERRE.boton || "Abrir el enlace");
+          $("dm-boton-txt").textContent = boton;
+          $("dm-boton").style.fontSize = Math.max(34, Math.min(62, Math.floor(62 * 14 / Math.max(14, boton.length)))) + "px";
+          $("dm-sello").textContent = String(CIERRE.sello || "NUEVO");
+          const tl = gsap.timeline({ paused: true });
+          // el mensaje entra por el lateral izquierdo
+          tl.fromTo($("dm-tarjeta"), { x: -1000, rotation: -5 }, { x: 0, rotation: 0, duration: 0.6, ease: "power3.out", transformOrigin: "50% 50%" }, 0);
+          tl.fromTo($("dm-aviso"), { opacity: 0, scale: 0.1 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.6)", transformOrigin: "50% 50%" }, 0.62);
+          // P_BOTON: aparece el boton grande
+          tl.fromTo($("dm-boton"), { opacity: 0, scale: 0.4, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: "back.out(2)", transformOrigin: "50% 50%" }, Math.max(0.7, E.ancla(P_BOTON, 0.3) - 0.05));
+          // P_PULSA: el boton se pulsa
+          const tp = Math.max(1.2, E.anclaFin(P_PULSA, 0.6) - 0.1);
+          tl.to($("dm-boton"), { scale: 0.95, y: 8, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.inOut", transformOrigin: "50% 50%" }, tp);
+          tl.fromTo($("dm-ola"), { opacity: 0.9, scale: 1 }, { opacity: 0, scale: 1.12, duration: 0.45, ease: "power2.out", transformOrigin: "50% 50%", immediateRender: false }, tp + 0.02);
+          // P_TARJETA: debajo del boton sale la tarjeta
+          tl.fromTo($("dm-prog"), { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.8)", transformOrigin: "50% 50%" }, Math.max(tp + 0.15, E.ancla(P_TARJETA, 0.75) - 0.1));
+          // la cola en silencio: la tarjeta flota suave mientras el personaje se despide
+          const tf = E.anclaFin(P_TARJETA, 0.95) + 0.05;
+          tl.to($("dm-tarjeta"), { y: -12, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.floor((E.dur - tf) / 0.7) - 1) }, tf);
+          window.__timelines["escena-dm"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

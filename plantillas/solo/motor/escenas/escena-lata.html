@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (010-deuda-vence, 3-nov-2026): detrás, la ventana de los intereses (inactiva, acabada).
+           {{PJ_B}}: «¿Quieres un refresco de cereza, para el susto?»: una lata de refresco de cereza cruza el escritorio y se para
+           delante. X: «Café solo y sin azúcar»: una taza de café solo entra y aparta la lata; «que el azúcar también sube»:
+           ventanita con un terrón de azúcar y una flecha roja que sube */
+        #lt-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #lt-win { left: 50px; top: 320px; width: 980px; height: 670px; }
+        #lt-cuerpo { height: 574px; }
+        #lt-suelo { position: absolute; left: 60px; top: 440px; width: 820px; height: 6px; background: var(--tinta); }
+        .lt-b { position: absolute; bottom: 128px; width: 170px; border: 5px solid var(--tinta); border-bottom: none; background: var(--acento); overflow: hidden; }
+        #lt-b1 { left: 120px; height: 109px; } #lt-b2 { left: 470px; height: 300px; }
+        #lt-dif { position: absolute; left: 0; right: 0; top: 0; height: 191px; background: var(--apoyo2); }
+        .lt-ano { position: absolute; top: 452px; width: 170px; text-align: center; font: 700 40px "Plex", monospace; }
+        #lt-lata { position: absolute; left: 740px; top: 560px; z-index: 5; }
+        #lt-cafe { position: absolute; left: 700px; top: 640px; z-index: 6; }
+        #lt-az { left: 300px; top: 470px; width: 400px; height: 300px; z-index: 7; }
+        #lt-az .w95-gris { height: 212px; }
+        #lt-azu { position: absolute; left: 36px; top: 40px; }
+        #lt-azf { position: absolute; left: 230px; top: 26px; }
+      </style>
+      <div id="root" data-composition-id="escena-lata" data-width="1080" data-height="1920">
+        <div id="lt-capa">
+          <div class="w95" id="lt-win">
+            <div class="w95-tit inactiva"><span data-pix="grafica" data-px="3"></span>Intereses de un año<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="lt-cuerpo">
+              <div id="lt-suelo"></div>
+              <div class="lt-b" id="lt-b1"></div>
+              <div class="lt-b" id="lt-b2"><div id="lt-dif"></div></div>
+              <div class="lt-ano" style="left:120px">2021</div><div class="lt-ano" style="left:470px">2026</div>
+            </div>
+          </div>
+          <span id="lt-lata" data-art="lata" data-px="7"></span>
+          <span id="lt-cafe" data-art="cafe" data-px="6"></span>
+          <div class="w95" id="lt-az" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="aviso" data-px="3"></span>Azúcar<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris"><span id="lt-azu" data-art="azucar" data-px="6"></span>
+              <svg id="lt-azf" width="120" height="160" viewBox="0 0 120 160"><polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="6" /></svg></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-lata");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("lt-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#lt-az", "#lt-azf", "#lt-cafe"], { opacity: 0 });
+          // la ventana de los intereses ya está (inactiva)
+          // «refresco de cereza»: la lata cruza el escritorio desde la derecha y se para delante
+          const tr = Math.max(0.1, E.ancla("refresco", 0.2) - 0.35);
+          tl.fromTo("#lt-lata", { x: 420, rotation: 0 }, { x: 0, duration: 0.55, ease: "power2.out" }, tr);
+          tl.fromTo("#lt-lata", { rotation: 0 }, { keyframes: [{ rotation: 8 }, { rotation: -5 }, { rotation: 2 }, { rotation: 0 }], duration: 0.45 }, tr + 0.55);
+          // fila de X: «Café solo y sin azúcar»: la taza entra desde la izquierda y aparta la lata
+          if (E.filas.length > 1) {
+            const f2 = E.filas[1];
+            const tc = Math.max(f2.ls, E.ancla("cafe", (f2.ls + 0.1) / E.dur) - 0.25);
+            // (QA 3-nov: con opacity 1 en el «from», la taza asomaba por el borde desde el principio de la escena)
+            tl.set("#lt-cafe", { opacity: 1 }, tc);
+            tl.fromTo("#lt-cafe", { x: -800 }, { x: 0, duration: 0.35, ease: "power2.out" }, tc);
+            tl.to("#lt-lata", { x: 420, rotation: 40, duration: 0.4, ease: "power2.in" }, tc + 0.28);
+            // «que el azúcar también sube»
+            const az = E.palabras.filter((p) => p.k === "azucar");
+            const tz = Math.max(tc + 0.6, (az.length > 1 ? az[1].ls : 0.75 * E.dur) - 0.1);
+            A.abre($("lt-az"), tz);
+            const ts = Math.max(tz + 0.3, E.ancla("sube", 0.92) - 0.15);
+            tl.fromTo("#lt-azf", { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: 0.3, ease: "steps(6)" }, ts);
+            A.tiembla($("lt-az"), ts + 0.3);
+          }
+          window.__timelines["escena-lata"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

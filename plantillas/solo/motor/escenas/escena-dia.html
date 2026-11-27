@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: las cosas de cada día (pan, café, la compra, la luz, el ticket, el dinero) cruzan el
+           escritorio volando y se colocan en la carpeta «Tu día a día» mientras la barra se llena */
+        #dd-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #dd-win { left: 50px; top: 320px; width: 980px; height: 680px; }
+        #dd-cuerpo { height: 580px; }
+        .dd-cel { position: absolute; width: 300px; height: 214px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px;
+          font: 700 32px "Plex", monospace; white-space: nowrap; }
+        #dd-prog { position: absolute; left: 24px; top: 470px; width: 860px; height: 84px; }
+      </style>
+      <div id="root" data-composition-id="escena-dia" data-width="1080" data-height="1920">
+        <div id="dd-capa">
+          <div class="w95" id="dd-win">
+            <div class="w95-tit"><span data-pix="carpeta" data-px="3"></span>C:\Tu día a día<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="dd-cuerpo">
+              <div class="dd-cel" style="left:10px;top:20px"><span data-art="pan" data-px="4"></span>el pan</div>
+              <div class="dd-cel" style="left:310px;top:20px"><span data-art="cafe" data-px="4"></span>el café</div>
+              <div class="dd-cel" style="left:610px;top:20px"><span data-art="carro" data-px="3"></span>la compra</div>
+              <div class="dd-cel" style="left:10px;top:240px"><span data-art="bombilla" data-px="3"></span>la luz</div>
+              <div class="dd-cel" style="left:310px;top:240px"><span data-art="ticket" data-px="3"></span>el ticket</div>
+              <div class="dd-cel" style="left:610px;top:240px"><span data-art="billete" data-px="4"></span>tu dinero</div>
+              <div class="w95-prog" id="dd-prog"><i id="dd-barra"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-dia");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("dd-capa"));
+          const A = ANIM95(tl);
+
+          A.abreDesde($("dd-win"), [900, 1880], 0, 0.2);
+          // «Aquí os explicamos la economía de cada día»: entran volando una a una y la barra se llena
+          const te = Math.max(0.25, E.ancla("explicamos", 0.3) - 0.35);
+          const td = Math.max(te + 1.0, E.ancla("dia", 0.85));
+          A.llena($("dd-barra"), te, td - te + 0.1);
+          document.querySelectorAll(".dd-cel").forEach((el, i) => {
+            const t = te + i * (td - te) / 6;
+            tl.fromTo(el, { x: 900 - (i % 3) * 300, y: -380 - (i > 2 ? 220 : 0), rotation: 25, opacity: 1 }, { x: 0, y: 0, rotation: 0, duration: 0.36, ease: "power2.out" }, t);
+            tl.fromTo(el, { scale: 1 }, { keyframes: [{ scale: 1.12 }, { scale: 1 }], duration: 0.16, ease: "steps(2)" }, t + 0.36);
+          });
+          window.__timelines["escena-dia"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

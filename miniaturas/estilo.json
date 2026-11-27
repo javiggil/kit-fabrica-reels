@@ -1,0 +1,159 @@
+{
+  "_ayuda": "MOTOR DE MINIATURAS (portadas de Reel 1080 x 1920). portada.py lee este archivo. El estilo de cada cuenta va en cuenta.yaml (portada.estilo); «elegido» es el de respaldo si la cuenta no lo dice. Las claves que empiezan por _ son comentarios. Los personajes se nombran por su PAPEL (explica | contrapunto) y su LADO (izquierda | derecha: el lado decide si se le da la vuelta); el centro y el tamaño de su cara salen de su rig.json («cara»).",
+  "elegido": "A",
+  "_elegido": "Respaldo. Cada cuenta elige el suyo tras ver la prueba de estilos (miniaturas/prueba.py) y lo pone en cuenta.yaml → portada.estilo.",
+  "zona_segura": {
+    "x": [
+      40,
+      1040
+    ],
+    "y": [
+      300,
+      1620
+    ],
+    "_ayuda": "Lo que se ve en la cuadrícula del perfil: recorte 4:5 centrado (1080 x 1350, y 285-1635) con 15 px de aire. El texto y la cara de cada personaje tienen que caer dentro; portada.py lo comprueba. El recorte 3:4 (y 240-1680) es más generoso, así que queda cubierto."
+  },
+  "contraste_minimo": 3.0,
+  "_contraste_minimo": "Contraste medido en la imagen (luminancia del 5 % más oscuro frente al 5 % más claro de cada caja de texto, fórmula WCAG). Por debajo, portada.py falla.",
+  "texto": {
+    "max_palabras": 6,
+    "_max_palabras": "Si no llega --texto, el TEXTO de la fila del HOOK se acorta a 3-6 palabras (acortar() en portada.py, determinista). Lo normal es que el motor de la fábrica pase uno con --texto (3-6 palabras, curiosidad)."
+  },
+  "estilos": {
+    "A": {
+      "nombre": "Titular + el que explica",
+      "_ayuda": "El rótulo de los vídeos a lo grande arriba (caja blanca con borde de tinta y sombra dura, la palabra clave invertida en azul) y el que explica abajo, grande, señalándolo con cara de borde.",
+      "texto": {
+        "tipo": "cartel",
+        "arriba": 330,
+        "ancho_max": 960,
+        "alto_max": 600,
+        "relleno": [
+          36,
+          32
+        ],
+        "tam": [
+          86,
+          190
+        ],
+        "max_lineas": 3,
+        "alinea": "izquierda"
+      },
+      "personajes": [
+        {
+          "papel": "explica",
+          "lado": "izquierda",
+          "cara_en": [
+            400,
+            1270
+          ],
+          "escala": 2.35,
+          "gesto": "arriba",
+          "expresion": "borde"
+        }
+      ]
+    },
+    "B": {
+      "nombre": "Los dos y la pizarra",
+      "_ayuda": "Una ventana de Windows 98 (la pizarra) con el texto, y debajo los dos enfrentados: el que explica a la izquierda, de borde; el contrapunto a la derecha, escéptico. Con un solo personaje (personajes_solo): el personaje y la pizarra, él señalándola.",
+      "texto": {
+        "tipo": "ventana",
+        "titulo": "Pizarra.txt",
+        "arriba": 320,
+        "ancho": 960,
+        "alto_max": 620,
+        "relleno": [
+          40,
+          34
+        ],
+        "tam": [
+          70,
+          170
+        ],
+        "max_lineas": 4,
+        "alinea": "centro"
+      },
+      "personajes": [
+        {
+          "papel": "explica",
+          "lado": "izquierda",
+          "cara_en": [
+            265,
+            1310
+          ],
+          "escala": 1.85,
+          "gesto": "arriba",
+          "expresion": "borde"
+        },
+        {
+          "papel": "contrapunto",
+          "lado": "derecha",
+          "cara_en": [
+            820,
+            1345
+          ],
+          "escala": 1.85,
+          "gesto": "reposo",
+          "expresion": "esceptico"
+        }
+      ],
+      "personajes_solo": [
+        {
+          "papel": "explica",
+          "lado": "derecha",
+          "cara_en": [
+            720,
+            1330
+          ],
+          "escala": 2.1,
+          "gesto": "arriba",
+          "expresion": "borde"
+        }
+      ]
+    },
+    "C": {
+      "nombre": "Cifra gigante + el contrapunto pequeño",
+      "_ayuda": "La cifra del gancho como héroe (pixel VT323 amarillo con contorno de tinta y sombra dura); el resto del texto en una píldora; el contrapunto pequeño abajo, asombrado. Sin cifra, el texto entero hace de héroe.",
+      "texto": {
+        "tipo": "heroe",
+        "arriba": 330,
+        "pildora": {
+          "tam": [
+            50,
+            120
+          ],
+          "max_lineas": 2,
+          "ancho_max": 960,
+          "relleno": [
+            30,
+            22
+          ]
+        },
+        "heroe": {
+          "tam_max": 560,
+          "tam_max_texto": 250,
+          "ancho_max": 960,
+          "max_lineas": 4,
+          "trazo": 14,
+          "sombra": 16,
+          "centro_y": 790,
+          "alto_max": 640
+        }
+      },
+      "personajes": [
+        {
+          "papel": "contrapunto",
+          "lado": "derecha",
+          "cara_en": [
+            790,
+            1370
+          ],
+          "escala": 1.5,
+          "gesto": "arriba",
+          "expresion": "asombro"
+        }
+      ]
+    }
+  },
+  "_clave": "La palabra resaltada (A y B): la cifra; si no hay, la palabra clave (la de COMENTA) si sale en el texto; si tampoco, la última palabra con contenido."
+}

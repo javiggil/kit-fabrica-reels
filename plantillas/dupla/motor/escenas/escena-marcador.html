@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 011 (presentación v3, 4-nov-2026) · EL MARCADOR DEL VOTO: dos columnas, X y {{PJ_B_MAY}}, SIN NÚMEROS
+           (no se lleva la cuenta entre vídeos). Dos huecos vacíos con interrogante; el ratón duda entre los dos. Dentro de x 65-1005 */
+        #mc-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #mc-win { left: 70px; top: 318px; width: 940px; height: 700px; }
+        #mc-cuerpo { height: 600px; background: var(--crema); }
+        .mc-col { position: absolute; top: 24px; width: 400px; height: 548px; background: var(--papel); border: 6px solid var(--tinta); box-shadow: 8px 8px 0 rgba(var(--tinta-rgb), 0.3); }
+        .mc-col.on { border-color: var(--apoyo2); box-shadow: 8px 8px 0 rgba(var(--apoyo2-rgb), 0.4); }
+        .mc-cara { position: absolute; left: 0; width: 100%; top: 14px; display: flex; justify-content: center; }
+        .mc-nom { position: absolute; left: 0; width: 100%; top: 210px; height: 90px; display: flex; align-items: center; justify-content: center; color: var(--papel); font: 700 70px "Plex", monospace; border-top: 6px solid var(--tinta); border-bottom: 6px solid var(--tinta); }
+        .mc-hueco { position: absolute; left: 20px; top: 322px; width: 340px; height: 200px; border: 6px dashed var(--gris-osc); display: flex; align-items: center; justify-content: center; font: 700 170px "Terminal", monospace; color: var(--gris-osc); line-height: 1; }
+        .mc-col.on .mc-hueco { border-color: var(--apoyo2); color: var(--apoyo2); }
+        #mc-vs { left: 382px; top: 250px; font-size: 40px; z-index: 5; }
+        #mc-cur { left: 600px; top: 940px; }
+      </style>
+      <div id="root" data-composition-id="escena-marcador" data-width="1080" data-height="1920">
+        <div id="mc-capa">
+          <div class="w95" id="mc-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Marcador.exe<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="mc-cuerpo">
+              <div class="mc-col" id="mc-a" style="left:16px"><div class="mc-cara"><span data-art="pjXCara" data-px="7"></span></div><div class="mc-nom" style="background:var(--acento)">X</div><div class="mc-hueco">?</div></div>
+              <div class="mc-col" id="mc-b" style="left:446px"><div class="mc-cara"><span data-art="pjBCara" data-px="6"></span></div><div class="mc-nom" style="background:var(--verde-osc)">{{PJ_B_MAY}}</div><div class="mc-hueco">?</div></div>
+              <div class="pildora oro" id="mc-vs">VS</div>
+            </div>
+          </div>
+          <div class="cursor95" id="mc-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-marcador");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("mc-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#mc-a", "#mc-b", "#mc-vs", "#mc-cur"], { opacity: 0 });
+          A.abre($("mc-win"), 0);
+          A.salta($("mc-a"), Math.max(0.2, E.ancla("ahora", 0.1) + 0.1), -2);
+          A.salta($("mc-b"), Math.max(0.4, E.ancla("ahora", 0.1) + 0.35), 2);
+          A.salta($("mc-vs"), Math.max(0.6, E.ancla("ahora", 0.1) + 0.6), 0);
+          // el ratón duda: va de un hueco al otro y cada uno se enciende por turnos (sin marcar nada: no hay cuenta)
+          const t0 = Math.max(0.9, E.ancla("llega", 0.4) - 0.5);
+          tl.set("#mc-cur", { opacity: 1 }, t0);
+          const posA = [-330, -170], posB = [100, -170];   // traslación desde (600, 940): sobre el hueco de X y sobre el de {{PJ_B_MAY}}
+          let t = t0, lado = 0;
+          A.cursor($("mc-cur"), posA[0], posA[1], t, 0.45); tl.set("#mc-a", { className: "mc-col on" }, t + 0.3);
+          t += 0.6;
+          while (t < E.dur - 0.5) {
+            lado = 1 - lado;
+            const p = lado ? posB : posA;
+            A.cursor($("mc-cur"), p[0], p[1], t, 0.4);
+            tl.set("#mc-a", { className: "mc-col" + (lado ? "" : " on") }, t + 0.3);
+            tl.set("#mc-b", { className: "mc-col" + (lado ? " on" : "") }, t + 0.3);
+            t += 0.6;
+          }
+          window.__timelines["escena-marcador"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

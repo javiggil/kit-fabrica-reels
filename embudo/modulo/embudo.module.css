@@ -1,0 +1,38 @@
+/* El estilo de /guia y /privacidad: propio del embudo y con clases locales (CSS Modules), para no pisar ni heredar el
+   de la app donde se instale. Claro y oscuro según el sistema; si la cuenta pone sus colores (EMBUDO_COLOR_*), van en
+   el style de .raiz y valen para los dos. Letra del sistema: la app puede poner la suya en el layout. */
+.raiz {
+  --fondo: #f7f7f5; --tarjeta: #ffffff; --texto: #1c1c1e; --suave: #6b6b70; --acento: #2a6df4;
+  --regla: color-mix(in srgb, var(--texto) 14%, transparent);
+  min-height: 100dvh; background: var(--fondo); color: var(--texto); color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  .raiz { --fondo: #121214; --tarjeta: #1d1d20; --texto: #f2f2f4; --suave: #a1a1a8; --acento: #7aa7ff; color-scheme: dark; }
+}
+.raiz *, .raiz *::before, .raiz *::after { box-sizing: border-box; }
+.columna { max-width: 640px; margin: 0 auto; padding: 32px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
+.cabecera { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.cabecera img { border-radius: 10px; }
+.etiqueta { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--suave); }
+.titulo { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; margin: 8px 0 0; text-wrap: balance; }
+.entrada { margin: 0; color: var(--suave); }
+.tarjeta { background: var(--tarjeta); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 1px 0 var(--regla); min-width: 0; }
+.subtitulo { font-size: 20px; font-weight: 700; margin: 0; }
+.prosa { min-width: 0; }
+.prosa p { margin: 0 0 8px; font-size: 15px; }
+.prosa a { color: var(--acento); }
+.prosa ul { margin: 0 0 8px; padding-left: 18px; font-size: 15px; }
+.prosa ol { margin: 0 0 8px; padding-left: 20px; font-size: 15px; }
+.prosa li { margin: 2px 0; }
+.prosa blockquote { margin: 0 0 8px; padding-left: 12px; border-left: 3px solid var(--acento); font-weight: 600; }
+/* Las tablas de las guías (las «hojas» de los magnets): se desplazan de lado en el móvil, la página no */
+.tabla { overflow-x: auto; margin: 0 0 8px; }
+.tabla table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+.tabla th, .tabla td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--regla); vertical-align: top; }
+.tabla th { font-weight: 600; white-space: nowrap; }
+.pie { display: grid; gap: 6px; margin-top: 8px; text-align: center; font-size: 12px; color: var(--suave); }
+.pie a { color: inherit; }
+.prosa pre { margin: 0 0 8px; padding: 10px 12px; overflow-x: auto; font-size: 13px; background: color-mix(in srgb, var(--texto) 6%, transparent); border-radius: 8px; white-space: pre-wrap; }

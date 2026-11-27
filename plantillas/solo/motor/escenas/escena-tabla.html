@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        .tb-abs { position: absolute; }
+        #tb-card { left: 60px; top: 424px; width: 900px; height: 572px; background: var(--papel); border: 7px solid var(--tinta); border-radius: 44px; box-shadow: 12px 14px 0 rgba(var(--tinta-rgb), 0.22); overflow: hidden; }
+        .tb-cab { position: absolute; top: 24px; height: 60px; display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 900; letter-spacing: 0.02em; color: var(--apoyo2); }
+        .tb-pill { position: absolute; top: 18px; width: 76px; height: 56px; border-radius: 28px; background: var(--acento); border: 5px solid var(--tinta); text-align: center; font-size: 36px; line-height: 46px; font-weight: 900; opacity: 0; }
+        .tb-fondo { position: absolute; left: 24px; width: 852px; height: 98px; border: 5px solid var(--tinta); border-radius: 30px; background: rgba(var(--apoyo3-rgb), 0.38); }
+        .tb-fila { position: absolute; left: 24px; width: 852px; height: 98px; }
+        .tb-sem { position: absolute; left: 16px; top: 9px; width: 80px; height: 80px; border-radius: 40px; background: var(--acento); border: 5px solid var(--tinta); text-align: center; font-size: 52px; line-height: 70px; font-weight: 900; }
+        .tb-cel { position: absolute; top: 0; width: 240px; height: 98px; overflow: hidden; }
+        .tb-cel .v { position: absolute; left: 0; top: 0; width: 100%; height: 98px; text-align: center; font-size: 78px; line-height: 98px; font-weight: 900; letter-spacing: -0.03em; }
+        .tb-cel .v small { font-size: 46px; letter-spacing: 0; margin-left: 6px; color: var(--apoyo2); }
+        .tb-cel .nuevo { opacity: 1; }
+        .tb-sube { position: absolute; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 26px solid var(--acento); opacity: 0; }
+        #tb-flecha { position: absolute; left: 0; top: 0; width: 886px; height: 558px; }
+      </style>
+      <div id="root" data-composition-id="escena-tabla" data-width="1080" data-height="1920">
+        <div id="tb-card" class="tb-abs">
+          <div class="tb-cab" style="left: 30px">SEMANA</div>
+          <div class="tb-cab" style="left: 253px"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="22" r="15" fill="none" stroke="var(--apoyo2)" stroke-width="5"/><path d="M20 22 V12 M20 22 L27 26 M15 4 H25" stroke="var(--apoyo2)" stroke-width="5" stroke-linecap="round" fill="none"/></svg><span id="tb-t1"></span></div>
+          <div class="tb-cab" style="left: 620px"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M32 20 A12 12 0 1 1 20 8" fill="none" stroke="var(--apoyo2)" stroke-width="5" stroke-linecap="round"/><path d="M17 1 L27 8 L18 15 Z" fill="var(--apoyo2)"/></svg><span id="tb-t2"></span></div>
+          <div id="tb-p5" class="tb-pill" style="left: 496px"></div>
+          <div id="tb-p2" class="tb-pill" style="left: 790px"></div>
+          <div id="tb-fondos"></div>
+          <svg id="tb-flecha" viewBox="0 0 886 558"></svg>
+          <div id="tb-filas"></div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          const E = ESC("escena-tabla");
+          /* ---- DATOS DE EJEMPLO (cambialos aqui): las dos columnas, su valor en cada una de las cuatro semanas, cuanto sube cada semana y la palabra del guion que marca cada subida ---- */
+          const COL1 = { titulo: "MINUTOS", unidad: "m", valores: [10, 15, 20, 25], paso: 5, palabra: "cinco" };
+          const COL2 = { titulo: "VECES", unidad: "x", valores: [2, 3, 4, 5], paso: 1, palabra: "una" };
+          const P_FILAS = "cada";                                  // cuando suena, las filas entran una a una
+          const P_FLECHA = "constante", P_FLECHA_FIN = "progresa"; // segunda aparicion: la flecha sube entre estas dos palabras
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const NS = "http://www.w3.org/2000/svg";
+          $("tb-t1").textContent = COL1.titulo; $("tb-t2").textContent = COL2.titulo;
+          $("tb-p5").textContent = "+" + COL1.paso; $("tb-p2").textContent = "+" + COL2.paso;
+          const segunda = E.n > 1;            // la segunda vez que sale la tabla: llega con todo escrito y una flecha la cruza
+          const fondos = $("tb-fondos"), filas = $("tb-filas");
+          const F = [], filasEl = [], celdas = [];
+          for (let k = 0; k < 4; k++) {
+            const top = 108 + k * 112;
+            const f = document.createElement("div"); f.className = "tb-fondo"; f.style.top = top + "px"; fondos.appendChild(f); F.push(f);
+            const r = document.createElement("div"); r.className = "tb-fila"; r.style.top = top + "px";
+            const v1 = COL1.valores[k], v2 = COL2.valores[k], viejo1 = v1 - COL1.paso, viejo2 = v2 - COL2.paso;
+            r.innerHTML = '<div class="tb-sem">' + (k + 1) + '</div>' +
+              '<div class="tb-cel" style="left: 226px"><div class="v viejo" data-layout-allow-overlap style="opacity:0">' + viejo1 + '<small data-layout-allow-overlap>' + COL1.unidad + '</small></div><div class="v nuevo">' + v1 + '<small data-layout-allow-overlap>' + COL1.unidad + '</small></div></div>' +
+              '<div class="tb-cel" style="left: 556px"><div class="v viejo" data-layout-allow-overlap style="opacity:0">' + viejo2 + '<small data-layout-allow-overlap>' + COL2.unidad + '</small></div><div class="v nuevo">' + v2 + '<small data-layout-allow-overlap>' + COL2.unidad + '</small></div></div>' +
+              '<i class="tb-sube" style="left: 424px; top: 36px"></i><i class="tb-sube" style="left: 744px; top: 36px"></i>';
+            filas.appendChild(r); filasEl.push(r);
+            celdas.push({ r, viejos: r.querySelectorAll(".viejo"), nuevos: r.querySelectorAll(".nuevo"), subes: r.querySelectorAll(".tb-sube") });
+          }
+          tl.fromTo($("tb-card"), { y: 80, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.34, ease: "back.out(1.6)", transformOrigin: "50% 50%" }, 0);
+
+          if (!segunda) {
+            // las filas entran con un pop, una tras otra
+            const t0 = Math.max(0.3, E.ancla(P_FILAS, 0.1) + 0.1);
+            const tA = Math.max(t0 + 0.9, E.ancla(COL1.palabra, 0.5)), tB = Math.max(tA + 0.5, E.ancla(COL2.palabra, 0.72));
+            const sep = Math.min(0.3, (tA - 0.1 - t0) / 3);
+            for (let k = 0; k < 4; k++) tl.fromTo([F[k], filasEl[k]], { opacity: 0, y: 40, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.9)", transformOrigin: "50% 50%" }, t0 + k * sep);
+            // primera subida: el +N y la columna da un salto; segunda subida: el +M y la otra columna
+            const pill = (id, t) => tl.fromTo($(id), { opacity: 0, scale: 0.3, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(2.4)", transformOrigin: "50% 50%" }, t);
+            pill("tb-p5", tA - 0.04);
+            pill("tb-p2", tB - 0.04);
+            celdas.forEach((c, k) => {
+              tl.fromTo(c.nuevos[0], { scale: 1 }, { scale: 1.16, duration: 0.13, ease: "power2.out", yoyo: true, repeat: 1, transformOrigin: "50% 50%" }, tA + 0.06 + k * 0.07);
+              tl.fromTo(c.nuevos[1], { scale: 1 }, { scale: 1.16, duration: 0.13, ease: "power2.out", yoyo: true, repeat: 1, transformOrigin: "50% 50%" }, tB + 0.06 + k * 0.07);
+            });
+          } else {
+            // segunda aparicion: filas ya escritas, la flecha sube cruzandolas y las cifras suben una a una
+            tl.set([F, filasEl].flat(), { opacity: 1 }, 0);
+            const p = document.createElementNS(NS, "path");
+            p.setAttribute("d", "M60 520 L800 150");
+            p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("pathLength", "100");
+            const borde = p.cloneNode(); borde.setAttribute("stroke", PAL.tinta); borde.setAttribute("stroke-width", "40");
+            p.setAttribute("stroke", PAL.acento); p.setAttribute("stroke-width", "24");
+            [borde, p].forEach((q) => { q.setAttribute("stroke-dasharray", "100"); q.setAttribute("stroke-dashoffset", "100"); $("tb-flecha").appendChild(q); });
+            const cabeza = document.createElementNS(NS, "g");
+            cabeza.innerHTML = '<path d="M0 0 L-74 -50 L-66 52 Z" fill="' + PAL.acento + '" stroke="' + PAL.tinta + '" stroke-width="9" stroke-linejoin="round" transform="translate(836 132) rotate(-26.6)"/>';
+            cabeza.style.opacity = "0"; $("tb-flecha").appendChild(cabeza);
+            const ta = Math.max(0.35, E.ancla(P_FLECHA, 0.3) - 0.05), da = Math.max(0.9, Math.min(E.ancla(P_FLECHA_FIN, 0.8), E.dur - 0.3) - ta - 0.05);
+            tl.to([borde, p], { strokeDashoffset: 0, duration: da, ease: "power1.inOut" }, ta);
+            tl.fromTo(cabeza, { opacity: 0, scale: 0.3, svgOrigin: "800 150" }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2.4)", svgOrigin: "800 150" }, ta + da - 0.06);
+            // la flecha pasa de abajo a arriba: primero la semana 4, al final la 1
+            [3, 2, 1, 0].forEach((k, j) => {
+              const c = celdas[k], t = ta + da * (0.18 + 0.2 * j);
+              c.viejos.forEach((v, q) => { tl.set(v, { opacity: 1 }, 0); tl.fromTo(v, { y: 0, opacity: 1 }, { y: -70, opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false }, t); });
+              c.nuevos.forEach((n, q) => { tl.set(n, { opacity: 0 }, 0); tl.fromTo(n, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "back.out(2)", immediateRender: false }, t + 0.06); });
+              c.subes.forEach((s, q) => tl.fromTo(s, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out", immediateRender: false }, t + 0.12));
+              tl.fromTo(F[k], { backgroundColor: A("apoyo3", 0.38) }, { backgroundColor: A("apoyo1", 0.9), duration: 0.18, ease: "power1.out", immediateRender: false }, t);
+            });
+          }
+          window.__timelines["escena-tabla"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

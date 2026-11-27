@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 009 v4 (4-nov-2026) · EL COMENTA QUE DA GANAS, SIN VOZ: la gráfica de precios se encoge a la
+           esquina; «La inflación no es buena ni mala por sí sola»: dos columnas, ¿CUÁNDO ES BUENA? y ¿CUÁNDO ES MALA?, con
+           las casillas de debajo tapadas por un interrogante (es lo que se queda fuera y va en el lead magnet, punto 6);
+           «comenta PRECIOS»: abajo, la ventana de comentarios, se teclea la palabra y Enviar; «te lo mando antes del
+           martes»: las dos columnas se meten en un sobre que vuela a los mensajes con la etiqueta ANTES DEL MARTES. */
+        #bn-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #bn-col { left: 50px; top: 330px; width: 510px; height: 300px; transform-origin: 50% 50%; }
+        #bn-col .w95-tit { font-size: 30px; gap: 10px; }
+        #bn-cc { height: 206px; }
+        .bn-c { position: absolute; top: 12px; width: 222px; text-align: center; font: 700 27px "Plex", monospace; line-height: 1.12; }
+        .bn-c b { display: block; padding: 4px 0 6px; color: var(--papel); }
+        .bn-tapa { position: absolute; top: 96px; width: 222px; height: 96px; display: flex; align-items: center; justify-content: center;
+          background: repeating-linear-gradient(45deg, var(--gris-claro) 0 14px, var(--apoyo1) 14px 28px); border: 4px solid var(--tinta); font: 700 70px "Plex", monospace; }
+        #bn-com { left: 50px; top: 660px; width: 910px; height: 320px; }
+        #bn-lista { height: 106px; position: relative; }
+        #bn-nuevo { position: absolute; left: 20px; top: 12px; display: flex; align-items: center; gap: 20px; opacity: 0; }
+        #bn-nuevo i { display: block; width: 70px; height: 70px; border: 5px solid var(--tinta); background: var(--carpeta); }
+        #bn-nuevo span { font: 700 56px "Plex", monospace; }
+        #bn-pie { position: absolute; left: 7px; right: 7px; top: 190px; height: 116px; }
+        #bn-campo { position: absolute; left: 0; top: 6px; width: 600px; height: 100px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); box-shadow: inset 3px 3px 0 var(--gris-sombra);
+          font: 700 66px "Plex", monospace; padding: 6px 20px; white-space: nowrap; overflow: hidden; }
+        #bn-env { position: absolute; left: 626px; top: 10px; height: 92px; font-size: 42px; }
+        #bn-sobre { position: absolute; left: 230px; top: 410px; opacity: 0; z-index: 20; }
+        #bn-mar { left: 120px; top: 520px; font: 700 34px "Plex", monospace; opacity: 0; z-index: 21; }
+        #bn-cur { left: 0; top: 0; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-buenamala" data-width="1080" data-height="1920">
+        <div id="bn-capa">
+          <div id="bn-mini"></div>
+          <div class="w95" id="bn-col">
+            <div class="w95-tit"><span data-pix="grafica" data-px="3"></span>La inflación<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="bn-cc">
+              <div class="bn-c" id="bn-cb" style="left: 14px"><b style="background: var(--verde-osc)">¿CUÁNDO<br />ES BUENA?</b></div>
+              <div class="bn-c" id="bn-cm" style="left: 254px"><b style="background: var(--apoyo2)">¿CUÁNDO<br />ES MALA?</b></div>
+              <div class="bn-tapa" id="bn-tb" style="left: 14px">?</div>
+              <div class="bn-tapa" id="bn-tm" style="left: 254px">?</div>
+            </div>
+          </div>
+          <div class="w95" id="bn-com">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Comentarios<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="bn-lista"><div id="bn-nuevo"><i></i><span id="bn-nt"></span></div></div>
+            <div id="bn-pie"><div id="bn-campo"><span id="bn-kw"></span></div><div class="w95-boton" id="bn-env">Enviar</div></div>
+          </div>
+          <span id="bn-sobre" data-art="sobre" data-px="5"></span>
+          <div class="pildora alarma" id="bn-mar"><span data-pix="calendario" data-px="3"></span>ANTES DEL MARTES</div>
+          <div class="cursor95" id="bn-cur" data-pix="cursor" data-px="6"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-buenamala");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const KW = window.REEL.keyword;
+          $("bn-kw").textContent = KW; $("bn-nt").textContent = KW;
+          // ---- la gráfica de precios de la esquina (la misma que escena-paises en su estado final)
+          const mini = (function (capa) {
+            const V = {
+              us: [0, 1.7, 3.3, 6.1, 9.7, 11.5, 14.3, 16.6, 20.5, 24.5, 27.7, 32.9, 32.9, 36.6, 38.6, 42.8, 45.3, 47.5, 48.5, 49.4, 52.5, 55.8, 58.9, 62.6, 64.7],
+              eu: [0, 1.6, 2.5, 4.3, 7.0, 9.2, 11.8, 14.0, 16.7, 19.4, 21.7, 25.4, 27.5, 28.7, 31.5, 35.2, 38.2, 39.3, 39.1, 39.5, 41.0, 42.9, 45.0, 47.0, 46.6],
+              jp: [0, 1.8, 2.4, 1.2, 0.8, -0.3, -0.6, -1.0, -0.8, -1.2, -0.9, -0.3, 0.1, -1.6, -1.9, -2.1, -2.3, -0.7, 1.7, 1.9, 2.2, 3.2, 3.5, 4.4, 3.1],
+            };
+            const X = (k) => 150 + 16.5 * k, Y = (v) => 400 - 5 * v;
+            const C = { us: ["var(--apoyo2)", "chapaUS", "EE. UU.", "+65 %", "pildora alarma"], eu: ["var(--acento)", "chapaEU", "ZONA EURO", "+47 %", "pildora"], jp: ["var(--verde-osc)", "chapaJP", "JAPÓN", "+3 %", "pildora"] };
+            let s = '<svg width="880" height="500" viewBox="0 0 880 500" style="position:absolute;left:0;top:0"><path d="M140 440 H566" fill="none" stroke="var(--gris-osc)" stroke-width="6"/><path d="M150 400 H556" fill="none" stroke="var(--apoyo1)" stroke-width="4" stroke-dasharray="14 10"/>';
+            let h = "", ley = '<div style="position:absolute;left:18px;top:14px">';
+            Object.keys(C).forEach((p) => {
+              const [col, ch, nom, pc, cl] = C[p], u = V[p].length - 1;
+              s += '<polyline fill="none" stroke="' + col + '" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" points="' + V[p].map((v, k) => X(k).toFixed(1) + "," + Y(v).toFixed(1)).join(" ") + '"/>';
+              h += '<span data-art="' + ch + '" data-px="2" style="position:absolute;left:' + (X(u) + 10) + "px;top:" + Math.round(Y(V[p][u]) - 24) + 'px"></span>';
+              h += '<div class="' + cl + '" style="left:625px;top:' + Math.round(Y(V[p][u]) - 32) + 'px;font:700 40px Plex,monospace">' + pc + "</div>";
+              ley += '<div style="height:56px;display:flex;align-items:center;gap:10px;font:700 28px Plex,monospace;white-space:nowrap"><i style="display:block;width:36px;height:10px;background:' + col + '"></i><span data-art="' + ch + '" data-px="2"></span>' + nom + "</div>";
+            });
+            s += '<circle cx="150" cy="400" r="12" fill="var(--tinta)"/></svg>';
+            const w = document.createElement("div");
+            w.className = "w95"; w.setAttribute("data-layout-allow-overlap", "");
+            w.style.cssText = "left:50px;top:320px;width:910px;height:670px;transform-origin:0 0";
+            w.innerHTML = '<div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Precios desde 1996<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>' +
+              '<div class="w95-cuerpo" style="height:574px">' + s + ley + "</div>" + h +
+              '<div style="position:absolute;top:446px;left:90px;width:120px;text-align:center;font:700 30px Plex,monospace">1996</div>' +
+              '<div style="position:absolute;top:446px;left:486px;width:120px;text-align:center;font:700 30px Plex,monospace">2020</div>' +
+              '<div class="fuente95" style="white-space:normal;font-size:21px;line-height:1.25">Fuente: FRED (Reserva Federal de St. Louis), con datos de BLS, Eurostat y OCDE. Dic. 1996 – dic. 2020.</div></div>';
+            capa.appendChild(w);
+            return w;
+          })($("bn-mini"));
+          PIXAR($("bn-capa"));
+          const A = ANIM95(tl);
+          const ESQ = { scale: 0.42, x: 528, y: 0 };
+
+          // viene de la gráfica grande (con el aviso): se encoge a la esquina
+          tl.fromTo(mini, { scale: 1, x: 0, y: 0 }, { ...ESQ, duration: 0.3, ease: "steps(6)" }, 0.02);
+          // «no es buena ni mala por sí sola»: las dos columnas, con lo de debajo tapado
+          gsap.set(["#bn-cb", "#bn-cm", "#bn-tb", "#bn-tm"], { opacity: 0 });
+          A.abre($("bn-col"), 0.35);
+          const tb = Math.max(0.5, E.ancla("buena", 0.15) - 0.1);
+          A.salta($("bn-cb"), tb, -2); A.salta($("bn-tb"), tb + 0.1, 0);
+          const tm = Math.max(tb + 0.3, E.ancla("mala", 0.25) - 0.1);
+          A.salta($("bn-cm"), tm, 2); A.salta($("bn-tm"), tm + 0.1, 0);
+          // los interrogantes laten mientras se pide
+          tl.to(["#bn-tb", "#bn-tm"], { keyframes: [{ scale: 1.08 }, { scale: 1 }], duration: 0.5, ease: "steps(2)", repeat: 3 }, tm + 0.6);
+          // «comenta PRECIOS»: la ventana de comentarios y se teclea la palabra
+          const tc = Math.max(tm + 0.5, E.ancla("comenta", 0.55) - 0.4);
+          A.abreDesde($("bn-com"), [520, 1880], tc, 0.2);
+          const tk = Math.max(tc + 0.25, E.ancla(KW, 0.6) - 0.15);
+          const fin = A.escribe($("bn-kw"), tk, Math.max(12, KW.length / 0.4));
+          // «te lo mando»: clic en Enviar, el comentario sube
+          // 009 QA (4-nov): todo un poco antes, para que ANTES DEL MARTES salga con «antes del martes» y se lea
+          const te = Math.max(fin + 0.1, E.ancla("mando", 0.75) - 0.15), cur = $("bn-cur");
+          tl.set(cur, { x: 960, y: 1100, opacity: 1 }, tk);
+          A.cursor(cur, 820, 880, te - 0.35, 0.33); A.clic(cur, te); A.pulsa($("bn-env"), te);
+          tl.set("#bn-kw", { opacity: 0 }, te + 0.08);
+          tl.fromTo("#bn-nuevo", { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 0.2, ease: "steps(5)", immediateRender: false }, te + 0.06);
+          tl.to(cur, { x: 1000, y: 1150, duration: 0.3 }, te + 0.3); tl.set(cur, { opacity: 0 }, te + 0.6);
+          // las columnas se meten en el sobre y el sobre vuela a los mensajes; «antes del martes»
+          const ts = te + 0.1;
+          tl.to("#bn-col", { scale: 0.15, opacity: 0, duration: 0.22, ease: "steps(5)" }, ts);
+          tl.fromTo("#bn-sobre", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)", immediateRender: false }, ts + 0.15);
+          const tma = Math.max(ts + 0.1, E.ancla("antes", 0.85) - 0.1);
+          A.salta($("bn-mar"), tma, -3);
+          tl.to("#bn-sobre", { x: 760, y: 120, scale: 0.5, rotation: 12, duration: 0.45, ease: "power2.in" }, Math.max(ts + 0.5, tma + 0.35));
+          tl.to("#bn-sobre", { opacity: 0, duration: 0.08 }, Math.max(ts + 0.95, tma + 0.8));
+          window.__timelines["escena-buenamala"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

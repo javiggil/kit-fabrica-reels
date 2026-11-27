@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 009 v4 (4-nov-2026) · LITERAL y QUE SE ENTIENDA SIN VOZ. La gráfica de precios se encoge a la
+           esquina (la pieza que se queda) y su PRECIOS QUIETOS con visto bueno se vuelve un interrogante.
+           1.ª vez («la economía japonesa apenas creció en esos años»): ventana ECONOMÍA DE JAPÓN con dos barras, PIB 1996 y
+           PIB 2020, casi igual de altas (PIB real, medias anuales de FRED, JPNRGDPEXP: +13 % en 24 años; las alturas son
+           las de verdad y en pantalla no va la cifra) y una flecha corta: CASI IGUAL.
+           2.ª vez («los sueldos se quedaron casi quietos durante décadas»): al lado, la ventana SUELDOS DE JAPÓN con la línea
+           del sueldo medio real casi plana de 1990 a 2020 (OCDE: +6 %) y la etiqueta CASI QUIETOS. */
+        #jp-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #jp-win { left: 50px; top: 330px; width: 510px; height: 660px; }
+        #jp-win .w95-tit, #jp-win2 .w95-tit { font-size: 30px; gap: 10px; }
+        #jp-cuerpo { height: 566px; }
+        #jp-suelo { position: absolute; left: 30px; top: 392px; width: 430px; height: 8px; background: var(--tinta); }
+        .jp-barra { position: absolute; top: 0; width: 130px; transform-origin: 50% 100%; border: 5px solid var(--tinta); }
+        #jp-b96 { left: 60px; background: repeating-linear-gradient(0deg, var(--apoyo1) 0 34px, var(--gris-osc) 34px 40px); }
+        #jp-b20 { left: 290px; background: repeating-linear-gradient(0deg, var(--acento) 0 34px, var(--acento-2) 34px 40px); }
+        .jp-et { position: absolute; top: 410px; width: 170px; white-space: nowrap; text-align: center; font: 700 28px "Plex", monospace; line-height: 1.1; }
+        #jp-ban { position: absolute; left: 18px; top: 16px; }
+        #jp-flecha { position: absolute; left: 0; top: 0; opacity: 0; }
+        #jp-casi { left: 134px; top: 14px; font: 700 30px "Plex", monospace; padding: 6px 14px 8px; opacity: 0; }
+        #jp-fuente { white-space: normal; font-size: 20px; line-height: 1.25; }
+        /* la etiqueta de la gráfica de la esquina: el visto bueno que se vuelve interrogante */
+        #jp-qui { left: 600px; top: 566px; font: 700 28px "Plex", monospace; padding: 6px 14px 8px; background: var(--verde); color: var(--tinta); border: 4px solid var(--tinta); z-index: 12; }
+        #jp-qui b { position: relative; display: inline-block; width: 40px; height: 34px; }
+        #jp-qui b > span { position: absolute; left: 4px; top: 4px; }
+        #jp-qno { font: 700 40px "Plex", monospace; color: var(--apoyo2); line-height: 1; top: -6px !important; left: 8px !important; opacity: 0; }
+        /* sueldos */
+        #jp-win2 { left: 578px; top: 636px; width: 382px; height: 354px; z-index: 10; }
+        #jp-cuerpo2 { height: 260px; }
+        #jp-graf { position: absolute; left: 0; top: 0; }
+        #jp-ca { left: 76px; top: 18px; font: 700 26px "Plex", monospace; padding: 4px 12px 6px; opacity: 0; }
+        .jp-an { position: absolute; top: 160px; font: 700 22px "Plex", monospace; }
+        #jp-fuente2 { white-space: normal; font-size: 17px; line-height: 1.2; }
+      </style>
+      <div id="root" data-composition-id="escena-japon" data-width="1080" data-height="1920">
+        <div id="jp-capa">
+          <div id="jp-mini"></div>
+          <div class="pildora" id="jp-qui" data-layout-allow-overlap data-layout-allow-occlusion><b><span id="jp-qsi" data-pix="tick" data-px="5"></span><span id="jp-qno" data-layout-allow-overlap>?</span></b>PRECIOS QUIETOS</div>
+          <div class="w95" id="jp-win">
+            <div class="w95-tit" id="jp-tit"><span data-pix="grafica" data-px="3"></span>Economía de Japón<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="jp-cuerpo">
+              <span id="jp-ban" data-art="chapaJP" data-px="2"></span>
+              <div class="jp-barra" id="jp-b96"></div>
+              <div class="jp-barra" id="jp-b20"></div>
+              <div id="jp-suelo"></div>
+              <div class="jp-et" style="left: 40px">PIB 1996</div>
+              <div class="jp-et" style="left: 270px">PIB 2020</div>
+              <svg id="jp-flecha" width="470" height="400" viewBox="0 0 470 400"><path d="M200 112 L282 84" fill="none" stroke="var(--tinta)" stroke-width="7" /><path d="M258 72 L284 83 L268 106" fill="none" stroke="var(--tinta)" stroke-width="7" /></svg>
+              <div class="pildora oro" id="jp-casi">CASI IGUAL</div>
+              <div class="fuente95" id="jp-fuente">Fuente: FRED (Reserva Federal de St. Louis), PIB real de Japón, medias anuales. 1996 – 2020.</div>
+            </div>
+          </div>
+          <div class="w95" id="jp-win2" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="billete" data-px="2"></span>Sueldos de Japón<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="jp-cuerpo2">
+              <svg id="jp-graf" width="360" height="200" viewBox="0 0 360 200">
+                <defs><clipPath id="jp-clip"><rect id="jp-rect" x="0" y="0" width="0" height="200" /></clipPath></defs>
+                <path d="M30 150 H340" fill="none" stroke="var(--gris-osc)" stroke-width="5" />
+                <polyline id="jp-linea" clip-path="url(#jp-clip)" fill="none" stroke="var(--verde-osc)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" />
+              </svg>
+              <div class="pildora oro" id="jp-ca">CASI QUIETOS</div>
+              <div class="jp-an" style="left: 14px">1990</div>
+              <div class="jp-an" style="left: 282px">2020</div>
+              <div class="fuente95" id="jp-fuente2">Fuente: OCDE, sueldo medio real (vía Asia Economy, 2021).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-japon");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // ---- la gráfica de precios de la esquina (la misma que escena-paises en su estado final)
+          const mini = (function (capa) {
+            const V = {
+              us: [0, 1.7, 3.3, 6.1, 9.7, 11.5, 14.3, 16.6, 20.5, 24.5, 27.7, 32.9, 32.9, 36.6, 38.6, 42.8, 45.3, 47.5, 48.5, 49.4, 52.5, 55.8, 58.9, 62.6, 64.7],
+              eu: [0, 1.6, 2.5, 4.3, 7.0, 9.2, 11.8, 14.0, 16.7, 19.4, 21.7, 25.4, 27.5, 28.7, 31.5, 35.2, 38.2, 39.3, 39.1, 39.5, 41.0, 42.9, 45.0, 47.0, 46.6],
+              jp: [0, 1.8, 2.4, 1.2, 0.8, -0.3, -0.6, -1.0, -0.8, -1.2, -0.9, -0.3, 0.1, -1.6, -1.9, -2.1, -2.3, -0.7, 1.7, 1.9, 2.2, 3.2, 3.5, 4.4, 3.1],
+            };
+            const X = (k) => 150 + 16.5 * k, Y = (v) => 400 - 5 * v;
+            const C = { us: ["var(--apoyo2)", "chapaUS", "EE. UU.", "+65 %", "pildora alarma"], eu: ["var(--acento)", "chapaEU", "ZONA EURO", "+47 %", "pildora"], jp: ["var(--verde-osc)", "chapaJP", "JAPÓN", "+3 %", "pildora"] };
+            let s = '<svg width="880" height="500" viewBox="0 0 880 500" style="position:absolute;left:0;top:0"><path d="M140 440 H566" fill="none" stroke="var(--gris-osc)" stroke-width="6"/><path d="M150 400 H556" fill="none" stroke="var(--apoyo1)" stroke-width="4" stroke-dasharray="14 10"/>';
+            let h = "", ley = '<div style="position:absolute;left:18px;top:14px">';
+            Object.keys(C).forEach((p) => {
+              const [col, ch, nom, pc, cl] = C[p], u = V[p].length - 1;
+              s += '<polyline fill="none" stroke="' + col + '" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" points="' + V[p].map((v, k) => X(k).toFixed(1) + "," + Y(v).toFixed(1)).join(" ") + '"/>';
+              h += '<span data-art="' + ch + '" data-px="2" style="position:absolute;left:' + (X(u) + 10) + "px;top:" + Math.round(Y(V[p][u]) - 24) + 'px"></span>';
+              h += '<div class="' + cl + '" style="left:625px;top:' + Math.round(Y(V[p][u]) - 32) + 'px;font:700 40px Plex,monospace">' + pc + "</div>";
+              ley += '<div style="height:56px;display:flex;align-items:center;gap:10px;font:700 28px Plex,monospace;white-space:nowrap"><i style="display:block;width:36px;height:10px;background:' + col + '"></i><span data-art="' + ch + '" data-px="2"></span>' + nom + "</div>";
+            });
+            s += '<circle cx="150" cy="400" r="12" fill="var(--tinta)"/></svg>';
+            const w = document.createElement("div");
+            w.className = "w95"; w.setAttribute("data-layout-allow-overlap", "");
+            w.style.cssText = "left:50px;top:320px;width:910px;height:670px;transform-origin:0 0";
+            w.innerHTML = '<div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Precios desde 1996<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>' +
+              '<div class="w95-cuerpo" style="height:574px">' + s + ley + "</div>" + h +
+              '<div style="position:absolute;top:446px;left:90px;width:120px;text-align:center;font:700 30px Plex,monospace">1996</div>' +
+              '<div style="position:absolute;top:446px;left:486px;width:120px;text-align:center;font:700 30px Plex,monospace">2020</div>' +
+              '<div class="fuente95" style="white-space:normal;font-size:21px;line-height:1.25">Fuente: FRED (Reserva Federal de St. Louis), con datos de BLS, Eurostat y OCDE. Dic. 1996 – dic. 2020.</div></div>';
+            capa.appendChild(w);
+            return w;
+          })($("jp-mini"));
+          PIXAR($("jp-capa"));
+          const A = ANIM95(tl);
+          const ESQ = { scale: 0.42, x: 528, y: 0 };
+          // PIB real de Japón, media de cada año frente a 1996: 2020 = +13 %. La barra de 1996 mide 300 px.
+          const H96 = 300, H20 = Math.round(300 * 1.131);
+          gsap.set("#jp-b96", { top: 392 - H96, height: H96 });
+          gsap.set("#jp-b20", { top: 392 - H20, height: H20 });
+
+          if (!E.tiene("sueldos")) {
+            // «la economía japonesa apenas creció en esos años». Viene de la gráfica grande: se encoge a la esquina
+            tl.fromTo(mini, { scale: 1, x: 0, y: 0 }, { ...ESQ, duration: 0.3, ease: "steps(6)" }, 0.02);
+            gsap.set(["#jp-win2"], { opacity: 0 });
+            tl.fromTo("#jp-qui", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.34);
+            A.abre($("jp-win"), 0.4);
+            // «la economía»: barra de 1996; «apenas creció»: la de 2020, casi igual de alta
+            const tE = Math.max(0.6, E.ancla("economia", 0.4) - 0.1);
+            tl.fromTo("#jp-b96", { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "steps(6)" }, tE);
+            // 009 QA (4-nov): las dos barras crecen a la vez (si no, durante un segundo parece que la economía encogió)
+            tl.fromTo("#jp-b20", { scaleY: 0 }, { scaleY: 1, duration: 0.33, ease: "steps(6)" }, tE + 0.05);
+            const tA = Math.max(tE + 0.4, E.ancla("apenas", 0.6) - 0.1);
+            // el visto bueno de PRECIOS QUIETOS se vuelve interrogante
+            tl.set("#jp-qsi", { opacity: 0 }, tA + 0.1); tl.set("#jp-qno", { opacity: 1 }, tA + 0.1);
+            A.tiembla($("jp-qui"), tA + 0.1);
+            const tC = Math.max(tA + 0.5, E.ancla("crecio", 0.75) + 0.1);
+            tl.set("#jp-flecha", { opacity: 1 }, tC);
+            A.salta($("jp-casi"), tC + 0.05, -2);
+          } else {
+            // «Los sueldos se quedaron casi quietos durante décadas»: la gráfica sigue en la esquina y la ventana del PIB, quieta
+            gsap.set(mini, ESQ);
+            gsap.set("#jp-qsi", { opacity: 0 }); gsap.set("#jp-qno", { opacity: 1 });
+            gsap.set(["#jp-flecha", "#jp-casi"], { opacity: 1 });
+            $("jp-tit").classList.add("inactiva");
+            // línea casi plana: +6 % en 30 años
+            const n = 30, Xs = (k) => 40 + k * 9.6, Ys = (k) => 120 - 6 * 2.2 * (k / n);
+            const pts = []; for (let k = 0; k <= n; k++) pts.push(Xs(k).toFixed(1) + "," + Ys(k).toFixed(1));
+            $("jp-linea").setAttribute("points", pts.join(" "));
+            A.abre($("jp-win2"), 0.05);
+            const t0 = Math.max(0.3, E.ancla("sueldos", 0.15) - 0.1), t1 = Math.max(t0 + 1.0, E.ancla("quietos", 0.6) - 0.05);
+            const paso = (t1 - t0) / n;
+            for (let k = 1; k <= n; k++) tl.set("#jp-rect", { attr: { width: Xs(k) + 8 } }, t0 + k * paso);
+            A.salta($("jp-ca"), t1 + 0.05, -2);
+            A.tiembla($("jp-win2"), Math.max(t1 + 0.4, E.ancla("decadas", 0.85) - 0.1));
+          }
+          window.__timelines["escena-japon"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

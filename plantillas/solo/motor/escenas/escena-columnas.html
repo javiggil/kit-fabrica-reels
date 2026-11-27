@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (005-contado-plazos v4, 4-nov-2026): la ventana «¿De golpe o a plazos?» con las columnas
+           DE GOLPE y A PLAZOS, que se quedan todo el vídeo y se van llenando: cada vez cae la cosa que se nombra con su sello.
+           Con el «depende» de {{PJ_B}}, las columnas se apartan, el coche salta a la columna de en medio (DEPENDE) y se abre la
+           ventana «A plazos si…» con las dos casillas de la regla (te renta más que el préstamo · no te quedas sin ahorros);
+           después, la barra del crédito al consumo (7,82 % al año, con su fuente en la barra de abajo) y el coche de golpe si te
+           lo puedes permitir. Desde ahí, «A plazos si…» se queda pequeña en la esquina hasta el final.
+           Abajo, la ventanita de cada cosa: lo que se dice de ella, en dibujo y con rótulo, para que se entienda sin la voz. */
+        #dc-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #dc-win { left: 50px; top: 322px; width: 900px; height: 456px; }
+        #dc-cuerpo { height: 358px; }
+        #dc-win.corta { height: 316px; } #dc-win.corta #dc-cuerpo { height: 218px; }
+        .dc-sep { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--gris-osc); border-right: 2px solid var(--bisel); }   /* 19-nov: separador hundido de Windows */
+        #dc-s1 { left: 334px; opacity: 0; }
+        .dc-cab { position: absolute; top: 10px; height: 54px; display: flex; align-items: center; justify-content: center; gap: 12px;
+          font: 700 30px "Pixel", monospace; color: var(--papel); border: 4px solid var(--tinta); white-space: nowrap; overflow: hidden; }
+        #dc-cg { background: var(--verde-osc); } #dc-cp { background: var(--acento); }
+        #dc-cm { left: 346px; width: 180px; background: var(--carpeta); color: var(--tinta); font-size: 26px; opacity: 0; }
+        .dc-ok { position: absolute; right: 6px; top: 6px; opacity: 0; }
+        .dc-cab.conok { padding-right: 44px; gap: 8px; }   /* QA 4-nov: la marca ya no pisa la última letra (DE GOLP✓) */
+        .dc-cel { position: absolute; width: 204px; height: 140px; }
+        .dc-art { position: absolute; left: 0; right: 0; top: 0; height: 104px; display: flex; align-items: flex-end; justify-content: center; }
+        .dc-lab { position: absolute; left: -10px; right: -10px; top: 108px; text-align: center; font: 700 26px "Plex", monospace; white-space: nowrap; }
+        .dc-cel.foco { outline: 4px dotted var(--tinta); outline-offset: 2px; }
+        .dc-sello { position: absolute; left: 50%; top: 30px; transform: translateX(-50%) rotate(-9deg); padding: 4px 10px 6px; font: 700 20px "Pixel", monospace;
+          color: var(--papel); border: 4px solid var(--tinta); white-space: nowrap; opacity: 0; box-shadow: 5px 5px 0 rgba(var(--tinta-rgb), 0.35); }
+        .dc-sello.v { background: var(--verde-osc); } .dc-sello.b { background: var(--acento); }
+        .dc-flecha { position: absolute; right: -6px; top: 6px; opacity: 0; }
+        /* la ventanita de abajo: entera hasta el coche; desde el negocio, más estrecha y con «A plazos si…» a su derecha */
+        #dc-pop { left: 50px; top: 794px; width: 900px; height: 226px; }
+        #dc-pop.estrecha { width: 600px; }
+        #dc-pc { height: 128px; }
+        .dc-pp { position: absolute; left: 0; top: 0; width: 872px; height: 128px; display: none; }
+        .dc-tt { display: none; }
+        .dc-t { position: absolute; font: 700 38px "Plex", monospace; white-space: nowrap; }
+        .dc-s { position: absolute; font: 700 26px "Plex", monospace; white-space: nowrap; }
+        #dc-car { display: inline-block; width: 6px; height: 40px; background: var(--tinta); vertical-align: middle; margin-left: 4px; }
+        .dc-a { position: absolute; }
+        .dc-pil { position: absolute; }
+        .dc-pil.larga { font: 700 28px "Plex", monospace; }
+        #dc-cw .dc-pil.larga { font-size: 24px; padding: 6px 14px 8px; }
+        .dc-mes { position: absolute; top: 4px; width: 92px; height: 118px; border: 4px solid var(--tinta); background: var(--papel); opacity: 0; }
+        .dc-mes b { display: block; height: 32px; background: var(--apoyo2); color: var(--papel); font: 700 22px "Pixel", monospace; text-align: center; line-height: 30px; }
+        .dc-mes span { position: absolute; left: 25px; top: 34px; }
+        .dc-mes em { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font: 700 18px "Plex", monospace; font-style: normal; }
+        .dc-cruz { position: absolute; opacity: 0; }
+        .dc-rec { position: absolute; top: 44px; }
+        .dc-rx { position: absolute; left: -4px; top: 14px; opacity: 0; }
+        .dc-dia { position: absolute; width: 130px; height: 118px; top: 4px; border: 4px solid var(--tinta); background: var(--papel); }
+        .dc-dia b { display: block; height: 34px; background: var(--apoyo2); color: var(--papel); font: 700 22px "Pixel", monospace; text-align: center; line-height: 32px; }
+        .dc-dia span { display: block; text-align: center; font: 700 30px "Pixel", monospace; line-height: 46px; white-space: nowrap; }
+        .dc-dia em { display: block; text-align: center; font: 700 22px "Plex", monospace; font-style: normal; color: var(--apoyo2); }
+        /* «A plazos si…», grande (con {{PJ_B}}) */
+        #dc-regla { left: 50px; top: 654px; width: 900px; height: 366px; }
+        #dc-regla.alta { top: 322px; height: 468px; }
+        #dc-rc { height: 265px; }
+        #dc-regla.alta #dc-rc { height: 367px; }
+        .dc-rf { position: absolute; left: 0; width: 872px; height: 100px; }
+        #dc-r1 { top: 6px; } #dc-r2 { top: 132px; }
+        #dc-regla.alta #dc-r1 { top: 2px; } #dc-regla.alta #dc-r2 { top: 98px; }
+        .dc-rf .w95-chk { position: absolute; left: 18px; top: 14px; }
+        .dc-rn { position: absolute; left: 100px; top: 6px; font: 700 34px "Plex", monospace; line-height: 1.15; white-space: nowrap; }
+        .dc-rn b { color: var(--verde-osc); }
+        #dc-bal { position: absolute; left: 560px; top: 22px; width: 300px; height: 100px; }
+        #dc-pie { position: absolute; left: 136px; top: 72px; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 26px solid var(--gris-osc); }
+        #dc-viga { position: absolute; left: 20px; top: 64px; width: 260px; height: 9px; background: var(--tinta); }
+        .dc-plato { position: absolute; top: 0; width: 120px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+        .dc-plato i { display: block; width: 104px; height: 7px; background: var(--gris-sombra); }
+        .dc-plato em { font: 700 18px "Plex", monospace; font-style: normal; white-space: nowrap; }
+        #dc-pl1 { left: 3px; } #dc-pl2 { left: 177px; }
+        #dc-hu { position: absolute; left: 690px; top: 22px; }
+        #dc-r3 { position: absolute; left: 0; top: 200px; width: 872px; height: 96px; opacity: 0; }
+        #dc-r3l { position: absolute; left: 18px; top: 0; font: 700 26px "Plex", monospace; white-space: nowrap; }
+        #dc-barra { position: absolute; left: 18px; top: 36px; width: 330px; height: 40px; padding: 4px; }
+        #dc-pc7 { left: 372px; top: 36px; font-size: 36px; opacity: 0; }
+        #dc-ano { position: absolute; left: 620px; top: 44px; font: 700 32px "Plex", monospace; opacity: 0; }
+        #dc-rc .fuente95 { white-space: normal; font-size: 22px; line-height: 1.25; padding: 5px 14px 6px; opacity: 0; }
+        /* «A plazos si…», pequeña en la esquina */
+        #dc-rmini { left: 666px; top: 794px; width: 284px; height: 226px; }
+        #dc-rmini .w95-tit { height: 50px; font-size: 26px; gap: 8px; padding-left: 8px; }
+        #dc-rmc { height: 142px; }
+        .dc-mf { position: absolute; left: 4px; padding: 2px 4px; display: flex; align-items: flex-start; gap: 8px; font: 700 20px "Plex", monospace; line-height: 1.2; white-space: nowrap; }
+        .dc-mchk { position: relative; flex: none; width: 34px; height: 34px; background: var(--papel); border: 3px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); }
+        .dc-mchk svg { position: absolute; left: 1px; top: 4px; }
+        #dc-mf1 { top: 8px; } #dc-mf2 { top: 74px; }
+        /* el coche, de golpe si te lo puedes permitir */
+        #dc-cw { left: 50px; top: 806px; width: 900px; height: 214px; }
+        #dc-cwc { height: 113px; }
+        #dc-cwa { position: absolute; left: 14px; top: 16px; }
+        #dc-et { position: absolute; left: 170px; top: 2px; }
+        #dc-etf { position: absolute; left: 196px; top: 46px; opacity: 0; }
+        #dc-dg { left: 262px; top: 6px; background: var(--verde-osc); opacity: 0; }
+        #dc-ni { left: 262px; top: 56px; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-columnas" data-width="1080" data-height="1920">
+        <div id="dc-capa">
+          <div class="w95" id="dc-win">
+            <div class="w95-tit"><span data-pix="carpeta" data-px="3"></span>¿De golpe o a plazos?<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="dc-cuerpo">
+              <div class="dc-sep" id="dc-s1"></div><div class="dc-sep" id="dc-s2"></div>
+              <div class="dc-cab" id="dc-cg"><span data-pix="billete" data-px="3"></span>DE GOLPE<span class="dc-ok" data-pix="check" data-px="3"></span></div>
+              <div class="dc-cab" id="dc-cm">DEPENDE</div>
+              <div class="dc-cab" id="dc-cp"><span data-pix="calendario" data-px="2.6"></span>A PLAZOS<span class="dc-ok" data-pix="check" data-px="3"></span></div>
+            </div>
+          </div>
+          <div class="w95" id="dc-pop" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="aviso" data-px="3"></span>
+              <span class="dc-tt" id="dc-tt-movil">¿Entero?</span><span class="dc-tt" id="dc-tt-chat">Chat</span><span class="dc-tt" id="dc-tt-boda">Recién casados</span>
+              <span class="dc-tt" id="dc-tt-coche">Hucha</span><span class="dc-tt" id="dc-tt-negocio">Caja</span><span class="dc-tt" id="dc-tt-vacaciones">Calendario</span>
+              <span class="dc-tt" id="dc-tt-casa">Casa</span><span class="dc-tt" id="dc-tt-ropa">Etiqueta</span><span class="dc-tt" id="dc-tt-estudios">Aviso</span><span class="dc-tt" id="dc-tt-perfil">Perfil</span>
+              <span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="dc-pc">
+              <!-- móvil: ¿lo pagas entero? si no, no te lo puedes permitir -->
+              <div class="dc-pp" id="dc-p-movil">
+                <span class="dc-a" style="left:24px;top:28px" data-art="billete" data-px="2.4"></span>
+                <div class="dc-t" style="left:174px;top:8px;font-size:34px">¿LO PAGAS ENTERO?</div>
+                <div class="pildora alarma dc-pil larga" id="dc-nopuedes" style="left:174px;top:62px;font-size:30px">SI NO, NO TE LO PUEDES PERMITIR</div>
+              </div>
+              <!-- chat: BUENOS DÍAS sin respuesta -->
+              <div class="dc-pp" id="dc-p-chat">
+                <div class="dc-t" style="left:24px;top:10px">{{PJ_B}}: <span id="dc-bd">BUENOS DÍAS</span></div>
+                <div class="dc-t" style="left:24px;top:66px">X: <i id="dc-car"></i></div>
+              </div>
+              <!-- boda: la pareja con el recibo del préstamo encima y la cuota desde el día 1 -->
+              <div class="dc-pp" id="dc-p-boda">
+                <span class="dc-a" style="left:40px;top:6px" data-art="silueta" data-px="1.65"></span>
+                <span class="dc-a" style="left:90px;top:6px" data-art="silueta" data-px="1.65"></span>
+                <span class="dc-a" id="dc-rec" style="left:58px;top:-2px" data-art="ticket" data-px="1.5"></span>
+                <div class="pildora alarma dc-pil" id="dc-recp" style="left:200px;top:10px;flex-direction:column;align-items:flex-start;gap:2px;font-size:32px"><span>PRÉSTAMO</span><span>DE LA BODA</span></div>
+                <div class="dc-dia" id="dc-dia1" style="left:560px"><b>MES 1</b><span>DÍA 1</span><em>CUOTA</em></div>
+                <div class="dc-s" id="dc-yaya" style="left:706px;top:44px;color:var(--apoyo2);font-size:34px">¡YA!</div>
+              </div>
+              <!-- coche: la hucha que se queda llena y la cuota -->
+              <div class="dc-pp" id="dc-p-coche">
+                <span class="dc-a" style="left:40px;top:8px" data-art="hucha" data-px="2.7"></span>
+                <span class="dc-a dc-mon" style="left:90px;top:-10px" data-art="moneda" data-px="2.4"></span>
+                <span class="dc-a dc-mon" style="left:130px;top:-10px" data-art="moneda" data-px="2.4"></span>
+                <span class="dc-a dc-mon" style="left:170px;top:-10px" data-art="moneda" data-px="2.4"></span>
+                <div class="pildora oro dc-pil" id="dc-mano" style="left:240px;top:34px">DINERO A MANO</div>
+                <span class="dc-a" id="dc-cuo" style="left:772px;top:2px" data-pix="ticket" data-px="5"></span>
+                <div class="dc-s" id="dc-cuol" style="left:756px;top:84px">CUOTA</div>
+              </div>
+              <!-- negocio: lo que gana la tienda paga el préstamo -->
+              <div class="dc-pp" id="dc-p-negocio">
+                <span class="dc-a" style="left:14px;top:2px" data-art2="tienda" data-px="1.9"></span>
+                <span class="dc-a dc-mon2" style="left:120px;top:24px" data-art="moneda" data-px="2.2"></span>
+                <span class="dc-a dc-mon2" style="left:120px;top:24px" data-art="moneda" data-px="2.2"></span>
+                <span class="dc-a dc-mon2" style="left:120px;top:24px" data-art="moneda" data-px="2.2"></span>
+                <span class="dc-a" style="left:400px;top:2px" data-art="ticket" data-px="1.7"></span>
+                <div class="dc-s" style="left:466px;top:20px;color:var(--apoyo2)">DEUDA</div>
+                <span class="dc-a" id="dc-negok" style="left:474px;top:52px;opacity:0" data-art="tick" data-px="1.4"></span>
+                <div class="dc-s" id="dc-negt" style="left:14px;top:92px;opacity:0">LO QUE GANA PAGA LA DEUDA</div>
+              </div>
+              <!-- vacaciones: el viaje se acaba y la cuota sigue -->
+              <div class="dc-pp" id="dc-p-vacaciones">
+                <span class="dc-a" style="left:10px;top:8px" data-art2="playa" data-px="2.4"></span>
+                <svg class="dc-cruz" id="dc-vcruz" style="left:16px;top:6px" width="100" height="84" viewBox="0 0 120 120"><polygon points="10,26 26,10 60,44 94,10 110,26 76,60 110,94 94,110 60,76 26,110 10,94 44,60" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="6" /></svg>
+                <div class="pildora alarma dc-pil" id="dc-fin" style="left:4px;top:58px;font-size:20px;padding:4px 10px 6px;flex-direction:column;gap:0;opacity:0"><span>FIN DEL</span><span>VIAJE</span></div>
+              </div>
+              <!-- casa: sube de valor mientras pagas las cuotas -->
+              <div class="dc-pp" id="dc-p-casa">
+                <span class="dc-a" style="left:14px;top:22px" data-art="casa" data-px="2.2"></span>
+                <svg class="dc-a" id="dc-cflecha" style="left:118px;top:20px;opacity:0" width="60" height="80" viewBox="0 0 120 160"><polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(--verde-osc)" stroke="var(--tinta)" stroke-width="8" /></svg>
+                <div class="dc-s" id="dc-csube" style="left:196px;top:2px;color:var(--verde-osc);opacity:0">SUBE DE VALOR</div>
+              </div>
+              <!-- ropa: la etiqueta baja en cuanto te la pones -->
+              <div class="dc-pp" id="dc-p-ropa">
+                <span class="dc-a" style="left:16px;top:14px" data-art="camiseta" data-px="2.4"></span>
+                <span class="dc-a" id="dc-et2" style="left:136px;top:4px" data-art="etiqueta" data-px="2.4"></span>
+                <svg class="dc-a" id="dc-rflecha" style="left:240px;top:6px;opacity:0" width="56" height="74" viewBox="0 0 120 160"><polygon points="60,156 116,96 82,96 82,4 38,4 38,96 4,96" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="8" /></svg>
+                <div class="pildora alarma dc-pil larga" id="dc-pierde" style="left:310px;top:14px;opacity:0">PIERDE VALOR</div>
+                <div class="dc-s" id="dc-pon" style="left:316px;top:84px;opacity:0">AL PONÉRTELA</div>
+              </div>
+              <!-- estudios: el aviso -->
+              <div class="dc-pp" id="dc-p-estudios">
+                <svg class="dc-a" id="dc-suf" style="left:20px;top:8px" width="84" height="112" viewBox="0 0 120 160"><polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(--verde-osc)" stroke="var(--tinta)" stroke-width="7" /></svg>
+                <div class="dc-t" style="left:120px;top:6px;font-size:30px;color:var(--gris-osc)">SUELDO</div>
+                <div class="pildora oro dc-pil larga" id="dc-si" style="left:120px;top:52px">SI TE AYUDA A GANAR MÁS</div>
+              </div>
+              <!-- perfil: el botón de seguir ya pulsado -->
+              <div class="dc-pp" id="dc-p-perfil">
+                <span class="dc-a" style="left:20px;top:8px" data-art="pjBCara" data-px="2.6"></span>
+                <div class="dc-t" style="left:130px;top:8px;font-size:34px">{{pj_b}}</div>
+                <div class="pildora dc-pil" style="left:130px;top:58px;background:var(--verde-osc);font-size:30px"><span data-art="tick" data-px="1.2"></span>SIGUIENDO</div>
+              </div>
+            </div>
+          </div>
+          <!-- «A plazos si…» grande -->
+          <div class="w95" id="dc-regla" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="aviso" data-px="3"></span>A plazos si…<span class="w95-btns"><i>_</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="dc-rc">
+              <div class="dc-rf" id="dc-r1">
+                <span class="w95-chk" id="dc-chk1"></span>
+                <div class="dc-rn">TE <b>RENTA MÁS</b><br>QUE EL PRÉSTAMO</div>
+                <div id="dc-bal">
+                  <div id="dc-pie"></div>
+                  <div id="dc-viga"></div>
+                  <div class="dc-plato" id="dc-pl1"><em>LO QUE RENTA</em><svg width="28" height="36" viewBox="0 0 120 160"><polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(--verde-osc)" stroke="var(--tinta)" stroke-width="12" /></svg><i></i></div>
+                  <div class="dc-plato" id="dc-pl2"><em>PRÉSTAMO</em><span data-pix="ticket" data-px="2.6"></span><i></i></div>
+                </div>
+              </div>
+              <div class="dc-rf" id="dc-r2">
+                <span class="w95-chk" id="dc-chk2"></span>
+                <div class="dc-rn">O NO TE QUEDAS<br><b>SIN AHORROS</b></div>
+                <span id="dc-hu" data-art="hucha" data-px="1.6"></span>
+              </div>
+              <div id="dc-r3">
+                <div id="dc-r3l">CRÉDITO AL CONSUMO, MEDIA DE LA ZONA DEL EURO:</div>
+                <div class="w95-prog alarma" id="dc-barra"><i></i></div>
+                <div class="pildora alarma dc-pil" id="dc-pc7">7,82 <span style="font: 700 38px &quot;Plex&quot;, monospace">%</span></div>
+                <div id="dc-ano">AL AÑO</div>
+              </div>
+              <div class="fuente95" id="dc-fuente">Fuente: BCE, nota del 2-nov-2026 · nuevos créditos al consumo a hogares, zona del euro, septiembre de 2026</div>
+            </div>
+          </div>
+          <!-- «A plazos si…» pequeña, en la esquina -->
+          <div class="w95" id="dc-rmini" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="aviso" data-px="2"></span>A plazos si…</div>
+            <div class="w95-cuerpo" id="dc-rmc">
+              <div class="dc-mf" id="dc-mf1"><span class="dc-mchk"></span><span>TE RENTA MÁS<br>QUE EL PRÉSTAMO</span></div>
+              <div class="dc-mf" id="dc-mf2"><span class="dc-mchk"></span><span>O NO TE QUEDAS<br>SIN AHORROS</span></div>
+            </div>
+          </div>
+          <!-- el coche, de golpe si te lo puedes permitir -->
+          <div class="w95" id="dc-cw" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="carpeta" data-px="3"></span>¿Y el coche, de golpe?<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="dc-cwc">
+              <span id="dc-cwa" data-art="coche" data-px="3"></span>
+              <span id="dc-et" data-art="etiqueta" data-px="2"></span>
+              <svg id="dc-etf" width="44" height="58" viewBox="0 0 120 160"><polygon points="60,156 116,96 82,96 82,4 38,4 38,96 4,96" fill="var(--apoyo2)" stroke="var(--tinta)" stroke-width="10" /></svg>
+              <div class="pildora dc-pil larga" id="dc-dg">DE GOLPE, SI TE LO PUEDES PERMITIR</div>
+              <div class="pildora alarma dc-pil larga" id="dc-ni">UN COCHE NO SUELE SER UNA INVERSIÓN</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-columnas");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // ---- dibujos nuevos de este vídeo (móvil, tarta de boda, tienda con persiana, birrete y foto de la playa), con el mismo
+          //      método que PIXART: formas a baja resolución, color de la paleta más cercano y contorno de tinta
+          const CV = { k: "--tinta", w: "--papel", y: "--carpeta", Y: "--carpeta-osc", g: "--apoyo1", G: "--gris-osc", S: "--gris-sombra", l: "--gris-claro", r: "--apoyo2",
+            b: "--acento", B: "--acento-2", v: "--verde", V: "--verde-osc", n: "--marron", N: "--marron-osc", c: "--celeste", C: "--celeste-osc", p: "--rosa", P: "--rosa-osc", q: "--rosa-luz", o: "--crema" };
+          const cs = getComputedStyle(document.documentElement);
+          const hex = (k) => cs.getPropertyValue(CV[k]).trim() || "#000000";
+          const rgb = (h) => { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map((c) => c + c).join(""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+          const DIB2 = {
+            movil: [24, 40, (H) => { H.r(2, 1, 20, 38, "S"); H.r(4, 5, 16, 28, "c"); H.r(9, 2, 6, 1.5, "G"); H.e(12, 36, 1.8, 1.8, "g");
+              H.r(6, 8, 4, 4, "y"); H.r(14, 8, 4, 4, "r"); H.r(6, 15, 4, 4, "v"); H.r(14, 15, 4, 4, "b"); H.r(6, 22, 4, 4, "p"); H.r(14, 22, 4, 4, "o"); }],
+            tarta: [40, 46, (H) => { H.r(1, 42, 38, 3, "g"); H.r(4, 30, 32, 12, "o"); H.r(9, 19, 22, 11, "w"); H.r(13, 9, 14, 10, "o");
+              H.r(4, 30, 32, 2, "q"); H.r(9, 19, 22, 2, "q"); H.r(13, 9, 14, 2, "q"); [8, 16, 24, 32].forEach((x) => H.e(x, 37, 1.5, 1.5, "P")); H.e(17, 5, 2.6, 2.6, "p"); H.e(23, 5, 2.6, 2.6, "p"); }],
+            tienda: [48, 42, (H) => { H.r(4, 10, 40, 31, "o"); for (let i = 0; i < 6; i++) H.r(2 + i * 7.4, 2, 7.4, 9, i % 2 ? "w" : "r");
+              H.r(9, 15, 30, 26, "g"); for (let y = 18; y < 40; y += 3) H.l(9, y, 39, y, "G", 0.9); H.r(22, 36, 4, 2, "G"); }],
+            birrete: [44, 32, (H) => { H.p([[11, 12], [33, 12], [33, 25], [22, 28], [11, 25]], "G"); H.p([[22, 2], [43, 10], [22, 18], [1, 10]], "S");
+              H.l(22, 10, 37, 14, "y", 1.3); H.l(37, 14, 37, 25, "y", 1.3); H.e(37, 27, 1.6, 2.4, "y"); }],
+            playa: [46, 34, (H) => { H.r(0, 0, 46, 34, "w"); H.r(3, 3, 40, 13, "c"); H.e(35, 8, 4, 4, "y"); H.r(3, 16, 40, 6, "b"); H.r(3, 22, 40, 9, "o");
+              H.l(14, 12, 14, 28, "N", 1.2); H.p([[5, 14], [14, 7], [23, 14]], "r"); }],
+          };
+          const ART2 = (nombre, px) => {
+            const [w, h, dib] = DIB2[nombre], cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+            const c = cv.getContext("2d"), usados = new Set(); const col = (k) => { usados.add(k); return hex(k); };
+            const H = {
+              r: (x, y, ww, hh, k) => { c.fillStyle = col(k); c.fillRect(x, y, ww, hh); },
+              e: (x, y, rx, ry, k) => { c.fillStyle = col(k); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI); c.fill(); },
+              p: (pts, k) => { c.fillStyle = col(k); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); },
+              l: (x1, y1, x2, y2, k, gw) => { c.strokeStyle = col(k); c.lineWidth = gw || 1; c.lineCap = "round"; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); },
+            };
+            dib(H);
+            const d = c.getImageData(0, 0, w, h).data, lista = [...usados].map((k) => [k, rgb(hex(k))]), M = [];
+            for (let y = 0; y < h; y++) { const f = []; for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 110) { f.push(null); continue; }
+              let m = null, dm = 1e9; lista.forEach(([k, [r, g, b]]) => { const q = (d[i] - r) ** 2 + (d[i + 1] - g) ** 2 + (d[i + 2] - b) ** 2; if (q < dm) { dm = q; m = k; } }); f.push(m); } M.push(f); }
+            const lleno = (x, y) => y >= 0 && y < h && x >= 0 && x < w && M[y][x] && M[y][x] !== "#";
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!M[y][x] && (lleno(x - 1, y) || lleno(x + 1, y) || lleno(x, y - 1) || lleno(x, y + 1))) M[y][x] = "#";
+            let r = "";
+            for (let y = 0; y < h; y++) { let x = 0; while (x < w) { const k = M[y][x]; if (!k) { x++; continue; } let x2 = x; while (x2 + 1 < w && M[y][x2 + 1] === k) x2++;
+              r += '<rect x="' + x + '" y="' + y + '" width="' + (x2 - x + 1.04) + '" height="1.04" fill="var(' + (k === "#" ? "--tinta" : CV[k]) + ')"/>'; x = x2 + 1; } }
+            return '<svg class="pix" width="' + w * px + '" height="' + h * px + '" viewBox="0 0 ' + w + " " + h + '" shape-rendering="crispEdges" style="display:block">' + r + "</svg>";
+          };
+
+          // ---- qué toca en esta escena: la cosa que se nombra, el «depende» de {{PJ_B}}, el crédito, o las columnas llenas
+          const COSAS = [
+            { k: "movil", pal: "iphone", lab: "Móvil", col: "izq", c: 0, f: 0, art: ["movil", 2.5, 1] },
+            { k: "boda", pal: "boda", lab: "Boda", col: "izq", c: 1, f: 0, art: ["tarta", 2.2, 1] },
+            { k: "coche", pal: "coche", lab: "Coche", col: "der", c: 0, f: 0, art: ["coche", 3.1, 0] },
+            { k: "negocio", pal: "negocio", lab: "Negocio", col: "der", c: 0, f: 0, art: ["tienda", 2.3, 1] },
+            { k: "vacaciones", pal: "vacaciones", lab: "Vacaciones", col: "izq", c: 0, f: 1, art: ["maleta", 2.9, 0] },
+            { k: "casa", pal: "casa", lab: "Casa", col: "der", c: 1, f: 0, art: ["casa", 2.5, 0] },
+            { k: "ropa", pal: "ropa", lab: "Ropa", col: "izq", c: 1, f: 1, art: ["camiseta", 2.5, 0] },
+            { k: "estudios", pal: "estudios", lab: "Estudios", col: "der", c: 0, f: 1, art: ["birrete", 3, 1] },
+          ];
+          const COCHE = 2;
+          const modo = E.tiene("depende") ? "depende" : E.tiene("credito") ? "credito" : "cosa";
+          let actual = modo === "cosa" ? COSAS.findIndex((o) => E.tiene(o.pal)) : COCHE;
+          const llenas = modo === "cosa" && actual < 0;            // «en eso estamos de acuerdo los dos»: no se nombra ninguna
+          if (llenas) actual = COSAS.length;
+          const tres = modo === "cosa" && actual > COCHE;           // ya hay columna DEPENDE en medio
+          const conMini = tres;                                     // y «A plazos si…» pequeña en la esquina
+          const corta = modo === "depende";
+          if (corta) $("dc-win").classList.add("corta");
+
+          // ---- las columnas: dos (DE GOLPE | A PLAZOS) o tres (DE GOLPE | DEPENDE | A PLAZOS)
+          const L2 = { izq: [0, 428], der: [444, 872], w: 204 }, L3 = { izq: [0, 334], med: [338, 534], der: [538, 872], w: 160 };
+          const celX = (L, col, c) => { const [a, b] = L[col], g = (b - a - 2 * L.w) / 3; return a + g + c * (L.w + g); };
+          const cab = (L, col) => ({ left: L[col][0] + 8, width: L[col][1] - L[col][0] - 16 });
+          const ponCols = (L) => {
+            gsap.set("#dc-cg", cab(L, "izq")); gsap.set("#dc-cp", cab(L, "der"));
+            gsap.set("#dc-s2", { left: L.der[0] - 4 });
+            if (L === L3) gsap.set(["#dc-cm", "#dc-s1"], { opacity: 1 });
+          };
+          const medY = corta ? 72 : 140;
+          const cel = {};
+          COSAS.forEach((o, i) => {
+            if (i > actual) return;
+            const d = document.createElement("div"); d.className = "dc-cel";
+            const a = document.createElement("div"); a.className = "dc-art";
+            const s = document.createElement("span"); s.innerHTML = o.art[2] ? ART2(o.art[0], o.art[1]) : PIXART(o.art[0], o.art[1]); a.appendChild(s);
+            const l = document.createElement("div"); l.className = "dc-lab"; l.textContent = o.lab;
+            d.appendChild(a); d.appendChild(l);
+            const se = document.createElement("div"); se.className = "dc-sello " + (o.col === "der" ? "b" : "v"); se.textContent = o.col === "der" ? "A PLAZOS" : "DE GOLPE"; d.appendChild(se);
+            if (i === actual && modo === "cosa") d.classList.add("foco"); else if (!(modo === "depende" && i === COCHE)) se.style.display = "none";
+            $("dc-cuerpo").appendChild(d); cel[o.k] = d;
+            // dónde va: con dos columnas, en la suya; con tres, el coche está en medio
+            const L = tres ? L3 : L2;
+            if (i === COCHE && tres) gsap.set(d, { left: 356, top: medY, width: L3.w });
+            else gsap.set(d, { left: celX(L, o.col, o.c), top: 72 + o.f * 136, width: L.w });
+          });
+          ponCols(tres ? L3 : L2);
+          // la flecha de la casa (sube) y la de la ropa (baja), en su casilla
+          const flecha = (color, abajo) => '<svg width="56" height="74" viewBox="0 0 120 160"' + (abajo ? ' style="transform:rotate(180deg)"' : "") + '><polygon points="60,4 116,64 82,64 82,156 38,156 38,64 4,64" fill="var(' + color + ')" stroke="var(--tinta)" stroke-width="8" /></svg>';
+          if (cel.casa) { const f = document.createElement("div"); f.className = "dc-flecha"; f.id = "dc-fcasa"; f.innerHTML = flecha("--verde-osc"); cel.casa.appendChild(f); }
+          if (cel.ropa) { const f = document.createElement("div"); f.className = "dc-flecha"; f.id = "dc-fropa"; f.innerHTML = flecha("--apoyo2", true); cel.ropa.appendChild(f); }
+          // los meses de las vacaciones, cada uno con su cuota
+          ["SEP", "OCT", "NOV", "DIC"].forEach((m, i) => { const d = document.createElement("div"); d.className = "dc-mes"; d.style.left = 148 + i * 104 + "px"; d.innerHTML = "<b>" + m + "</b><span>" + PIX("ticket", 3.4) + "</span><em>CUOTA</em>"; $("dc-p-vacaciones").appendChild(d); });
+          // los recibos de la hipoteca, que se van pagando
+          for (let i = 0; i < 4; i++) {
+            const r = document.createElement("div"); r.className = "dc-rec"; r.style.left = 210 + i * 86 + "px";
+            r.innerHTML = PIX("ticket", 5) + '<span class="dc-rx">' + PIXART("tick", 1.5) + "</span>";
+            $("dc-p-casa").appendChild(r);
+          }
+          document.querySelectorAll("#dc-capa [data-art2]").forEach((el) => { el.innerHTML = ART2(el.getAttribute("data-art2"), +el.getAttribute("data-px")); });
+          PIXAR($("dc-capa"));
+          ["dc-chk1", "dc-chk2"].forEach((id) => { $(id).innerHTML = PIX("check", 4.4); });
+          document.querySelectorAll("#dc-capa .dc-mchk").forEach((m) => { m.innerHTML = PIX("check", 2.4); });
+          const A = ANIM95(tl);
+          const o = COSAS[actual];
+
+          // ---- qué ventanas hay
+          gsap.set(["#dc-pop", "#dc-regla", "#dc-rmini", "#dc-cw"], { opacity: 0 });
+          if (modo === "credito") gsap.set("#dc-win", { display: "none" });
+          else if (E.n === 1) A.abreDesde($("dc-win"), [300, 1880], 0, 0.2); else A.abre($("dc-win"), 0, 0.12);
+          if (conMini) { $("dc-pop").classList.add("estrecha"); tl.set("#dc-rmini", { opacity: 1 }, 0.12); }
+
+          // ---- la cosa cae en su columna cuando se nombra, y le ponen el sello
+          if (modo === "cosa" && !llenas) {
+            const tc = Math.max(0.2, E.ancla(o.pal, 0.08) - 0.05);
+            tl.fromTo(cel[o.k], { y: -460, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: "bounce.out" }, tc);
+            const ts = Math.max(tc + 0.45, E.ancla(o.col === "der" ? "plazos" : "golpe", 0.3));
+            tl.fromTo(cel[o.k].querySelector(".dc-sello"), { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.16, ease: "power4.in" }, ts);
+            A.tiembla(cel[o.k], ts + 0.16);
+          }
+          if (llenas) {
+            const ta = Math.max(0.3, E.ancla("acuerdo", 0.4));
+            ["dc-cg", "dc-cp"].forEach((id) => $(id).classList.add("conok"));
+            document.querySelectorAll("#dc-capa .dc-ok").forEach((c, i) => A.salta(c, ta + i * 0.18));
+          }
+
+          // ---- la ventanita de abajo con lo que se dice de cada una
+          const pop = (k, t, abrir) => {
+            if (abrir !== false) A.abreDesde($("dc-pop"), [700, 1880], t, 0.2);
+            document.querySelectorAll("#dc-capa .dc-pp, #dc-capa .dc-tt").forEach((el) => {
+              const mio = el.id === "dc-p-" + k || el.id === "dc-tt-" + k, dsp = el.classList.contains("dc-tt") ? "inline" : "block";
+              if (abrir === false) tl.set(el, { display: mio ? dsp : "none" }, t);
+              else if (mio) gsap.set(el, { display: dsp });
+            });
+          };
+          if (modo === "cosa" && o && o.k === "movil") {
+            const tp = Math.max(1.0, E.ancla("pagarlo", 0.35) - 0.3);
+            pop("movil", tp);
+            A.salta($("dc-nopuedes"), Math.max(tp + 0.5, E.ancla("permitir", 0.6) - 0.2), -2);
+            if (E.tiene("buenos")) {
+              const tb = Math.max(tp + 1.0, E.ancla("buenos", 0.75) - 0.3);
+              pop("chat", tb, false);
+              A.tiembla($("dc-pop"), tb);
+              A.escribe($("dc-bd"), tb + 0.2, 20);
+              tl.fromTo("#dc-car", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: Math.max(1, Math.floor((E.dur - tb) / 0.25)), yoyo: true }, tb + 0.3);
+            }
+          }
+          if (modo === "cosa" && o && o.k === "boda") {
+            const tp = Math.max(0.9, E.ancla("casados", 0.4) - 0.2);
+            pop("boda", tp);
+            gsap.set(["#dc-dia1", "#dc-yaya"], { opacity: 0 });
+            const td = Math.max(tp + 0.3, E.ancla("deudas", 0.55) - 0.1);
+            tl.fromTo("#dc-rec", { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "bounce.out" }, td);
+            A.salta($("dc-recp"), td + 0.25, -3);
+            const t1 = Math.max(td + 0.5, E.ancla("primer", 0.8) - 0.15);
+            A.salta($("dc-dia1"), t1, 3);
+            A.salta($("dc-yaya"), t1 + 0.25, -6);
+            A.tiembla($("dc-p-boda"), Math.max(td + 0.5, E.ancla("presion", 0.7)));
+          }
+          if (modo === "cosa" && o && o.k === "coche") {
+            // QA 4-nov: el letrero DINERO A MANO entraba medio segundo antes del corte; ahora la hucha se abre con «así te queda»
+            const tp = Math.max(0.8, E.ancla("asi", 0.4) - 0.15);
+            pop("coche", tp);
+            gsap.set(["#dc-cuo", "#dc-cuol"], { opacity: 0 });
+            document.querySelectorAll("#dc-capa .dc-mon").forEach((m, i) => tl.fromTo(m, { y: -120, opacity: 0 }, { y: 30, opacity: 1, duration: 0.3, ease: "power2.in" }, tp + 0.3 + i * 0.16));
+            A.salta($("dc-mano"), tp + 0.5, -3);
+            tl.to(["#dc-cuo", "#dc-cuol"], { opacity: 1, duration: 0.01 }, tp + 0.25);
+          }
+          if (conMini && o && o.k === "negocio") {
+            const tp = Math.max(0.9, E.ancla("gana", 0.6) - 0.5);
+            pop("negocio", tp);
+            const tg = Math.max(tp + 0.3, E.ancla("gana", 0.6));
+            document.querySelectorAll("#dc-capa .dc-mon2").forEach((m, i) => tl.fromTo(m, { x: 0, y: 0, opacity: 0 }, { x: 290, y: -6 - i * 14, opacity: 1, duration: 0.5, ease: "power1.inOut" }, tg + i * 0.2));
+            A.salta($("dc-negok"), Math.max(tg + 0.8, E.ancla("deuda", 0.85) - 0.1));
+            tl.to("#dc-negt", { opacity: 1, duration: 0.01 }, tg);
+          }
+          if (conMini && o && o.k === "vacaciones") {
+            const tp = Math.max(0.9, E.ancla("nadie", 0.45) - 0.2);
+            pop("vacaciones", tp);
+            const meses = [...document.querySelectorAll("#dc-capa .dc-mes")];
+            const tv = Math.max(tp + 0.4, E.ancla("viaje", 0.75) - 0.1);
+            tl.fromTo("#dc-vcruz", { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.14, ease: "steps(3)" }, tv);
+            A.salta($("dc-fin"), tv + 0.15, -4);
+            const t0 = Math.max(tp + 0.35, E.ancla("seguir", 0.5) - 0.05), t1 = Math.max(t0 + 1.0, E.anclaFin("terminado", 0.95));
+            meses.forEach((m, i) => A.salta(m, t0 + (i * (t1 - t0)) / meses.length, i % 2 ? 3 : -3));
+          }
+          if (conMini && o && o.k === "casa") {
+            const tf = Math.max(0.8, E.ancla("subir", 0.5) - 0.2);
+            pop("casa", tf - 0.25);
+            tl.fromTo("#dc-fcasa", { opacity: 0, y: 70 }, { opacity: 1, y: -10, duration: Math.max(0.8, E.dur - tf - 0.3), ease: "steps(8)" }, tf);
+            tl.fromTo("#dc-cflecha", { opacity: 0, y: 40 }, { opacity: 1, y: -14, duration: Math.max(0.8, E.dur - tf - 0.3), ease: "steps(8)" }, tf);
+            tl.to("#dc-csube", { opacity: 1, duration: 0.01 }, tf + 0.2);
+            const rx = [...document.querySelectorAll("#dc-capa .dc-rx")];
+            const t0 = Math.max(tf + 0.3, E.ancla("mientras", 0.6) - 0.1), t1 = Math.max(t0 + 0.8, E.anclaFin("pagas", 0.95));
+            rx.forEach((x, i) => tl.fromTo(x, { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.12, ease: "steps(3)" }, t0 + (i * (t1 - t0)) / rx.length));
+          }
+          if (conMini && o && o.k === "ropa") {
+            const tf = Math.max(0.9, E.ancla("pierde", 0.5) - 0.3);
+            pop("ropa", tf);
+            const tb = tf + 0.3;
+            tl.to("#dc-et2", { y: 46, rotation: 14, duration: 0.6, ease: "steps(6)" }, tb);
+            tl.fromTo("#dc-rflecha", { opacity: 0, y: -30 }, { opacity: 1, y: 10, duration: 0.5, ease: "steps(5)" }, tb);
+            A.salta($("dc-pierde"), tb + 0.1, -3);
+            tl.to("#dc-pon", { opacity: 1, duration: 0.01 }, Math.max(tb + 0.3, E.ancla("pones", 0.85) - 0.2));
+            tl.fromTo("#dc-fropa", { opacity: 0, y: -30 }, { opacity: 1, y: 20, duration: 0.5, ease: "steps(5)" }, tb);
+          }
+          if (conMini && o && o.k === "estudios" && E.tiene("ganar")) {
+            const tp = Math.max(1.0, E.ancla("si", 0.45) - 0.1);
+            pop("estudios", tp);
+            // QA 4-nov: el letrero SI TE AYUDA A GANAR MÁS entraba con «más» y se veía 0,7 s; ahora va al empezar la frase de {{PJ_B}}
+            tl.fromTo("#dc-suf", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "steps(5)" }, tp + 0.12);
+            A.salta($("dc-si"), tp + 0.25, -2);
+            // la casilla 1 de «A plazos si…» parpadea: lo que te renta (aquí, ganar más)
+            const tk = Math.max(tp + 0.4, E.ancla("ganar", 0.55));
+            tl.fromTo("#dc-mf1", { backgroundColor: "rgba(255,255,255,0)" }, { backgroundColor: "rgba(244,196,48,1)", duration: 0.2, ease: "steps(1)", repeat: 5, yoyo: true }, tk);
+          }
+          if (llenas) pop("perfil", 0.2);
+
+          // ---- «Eso depende de cada caso»: las columnas se apartan y el coche salta a DEPENDE; se abre «A plazos si…»
+          if (modo === "depende") {
+            const td = Math.max(0.25, E.ancla("depende", 0.1) - 0.05);
+            const dur = 0.35, ez = "steps(5)";
+            gsap.set(cel.coche.querySelector(".dc-sello"), { opacity: 1 });
+            // (todo con transformaciones: las cosas ya están en su sitio de tres columnas y empiezan desplazadas al de dos)
+            const cg2 = $("dc-cg").cloneNode(true), cp2 = $("dc-cp").cloneNode(true); cg2.id = "dc-cg2"; cp2.id = "dc-cp2";
+            $("dc-cuerpo").appendChild(cg2); $("dc-cuerpo").appendChild(cp2);
+            gsap.set(cg2, cab(L2, "izq")); gsap.set(cp2, cab(L2, "der"));
+            gsap.set(["#dc-cg", "#dc-cp"], { opacity: 0 }); gsap.set("#dc-cg", cab(L3, "izq")); gsap.set("#dc-cp", cab(L3, "der"));
+            tl.set([cg2, cp2], { opacity: 0 }, td + 0.2); tl.set(["#dc-cg", "#dc-cp"], { opacity: 1 }, td + 0.2);
+            gsap.set("#dc-s2", { left: L3.der[0] - 4 });
+            tl.fromTo("#dc-s2", { x: L2.der[0] - L3.der[0] }, { x: 0, duration: dur, ease: ez }, td);
+            ["movil", "boda"].forEach((k) => {
+              const c = COSAS.find((x) => x.k === k);
+              gsap.set(cel[k], { left: celX(L3, c.col, c.c), width: L3.w });
+              tl.fromTo(cel[k], { x: celX(L2, c.col, c.c) + L2.w / 2 - celX(L3, c.col, c.c) - L3.w / 2 }, { x: 0, duration: dur, ease: ez }, td);
+            });
+            gsap.set(cel.coche, { left: 356, top: medY, width: L3.w });
+            const dx = celX(L2, "der", 0) + L2.w / 2 - 356 - L3.w / 2;
+            tl.fromTo(cel.coche, { x: dx }, { x: 0, duration: 0.45, ease: "power2.inOut" }, td + 0.15);
+            tl.fromTo(cel.coche, { y: 0 }, { keyframes: [{ y: -70 }, { y: 0 }], duration: 0.45, ease: "power1.inOut" }, td + 0.15);
+            tl.to(cel.coche.querySelector(".dc-sello"), { opacity: 0, duration: 0.1 }, td + 0.15);
+            tl.set("#dc-s1", { opacity: 1 }, td + 0.35);
+            A.salta($("dc-cm"), td + 0.5);
+            tl.set(cel.coche, { outline: "4px dotted var(--tinta)", outlineOffset: "2px" }, td + 0.6);
+            // «A plazos, si lo que inviertes te renta más de lo que te cuesta el préstamo»
+            gsap.set(["#dc-r3", "#dc-fuente"], { display: "none" });
+            const tr = Math.max(td + 0.8, E.ancla("plazos", 0.3) - 0.2);
+            A.abreDesde($("dc-regla"), [760, 1880], tr, 0.2);
+            gsap.set("#dc-r2", { opacity: 0 });
+            const tb = Math.max(tr + 0.3, E.ancla("renta", 0.45) - 0.1);
+            tl.to("#dc-viga", { rotation: -9, duration: 0.3, ease: "steps(4)" }, tb);
+            tl.to("#dc-pl1", { y: 20, duration: 0.3, ease: "steps(4)" }, tb);
+            tl.to("#dc-pl2", { y: -20, duration: 0.3, ease: "steps(4)" }, tb);
+            A.marca($("dc-chk1"), Math.max(tb + 0.3, E.anclaFin("prestamo", 0.6)));
+            // «o si no quieres quedarte sin ahorros»
+            const ta = Math.max(tb + 0.5, E.ancla("quieres", 0.7) - 0.1);
+            tl.to("#dc-r2", { opacity: 1, duration: 0.01 }, ta);
+            A.salta($("dc-hu"), ta + 0.05);
+            A.marca($("dc-chk2"), Math.max(ta + 0.3, E.ancla("ahorros", 0.9)));
+          }
+
+          // ---- «Un crédito al consumo cuesta de media un 7,8 % al año. Si te lo puedes permitir, de golpe también vale…»
+          if (modo === "credito") {
+            $("dc-regla").classList.add("alta");
+            A.abre($("dc-regla"), 0, 0.12);
+            gsap.set("#dc-viga", { rotation: -9 }); gsap.set("#dc-pl1", { y: 20 }); gsap.set("#dc-pl2", { y: -20 });
+            gsap.set(["#dc-chk1 svg", "#dc-chk2 svg"], { opacity: 1 });
+            const tc = Math.max(0.2, E.ancla("credito", 0.05) - 0.15);
+            tl.to("#dc-r3", { opacity: 1, duration: 0.01 }, tc);
+            tl.to("#dc-fuente", { opacity: 1, duration: 0.01 }, tc);
+            const t8 = Math.max(tc + 0.6, E.ancla("ocho", 0.3));
+            A.llena($("dc-barra").querySelector("i"), tc + 0.2, Math.max(0.4, t8 - tc - 0.2), 0, 78.2);
+            A.salta($("dc-pc7"), t8 - 0.05, -3);
+            tl.to("#dc-ano", { opacity: 1, duration: 0.01 }, Math.max(t8 + 0.2, E.ancla("ano", 0.42) - 0.05));
+            // «Si te lo puedes permitir, de golpe también vale»
+            const tw = Math.max(t8 + 0.6, E.ancla("permitir", 0.6) - 0.5);
+            A.abreDesde($("dc-cw"), [300, 1880], tw, 0.2);
+            A.salta($("dc-dg"), Math.max(tw + 0.3, E.ancla("golpe", 0.7) - 0.15), -2);
+            // «que un coche no suele ser una inversión»: la etiqueta del precio baja
+            const ti = Math.max(tw + 0.7, E.ancla("suele", 0.85) - 0.1);
+            tl.to("#dc-et", { y: 40, rotation: 12, duration: 0.6, ease: "steps(6)" }, ti);
+            tl.fromTo("#dc-etf", { opacity: 0, y: -20 }, { opacity: 1, y: 10, duration: 0.5, ease: "steps(5)" }, ti);
+            A.salta($("dc-ni"), Math.max(ti + 0.2, E.ancla("inversion", 0.92) - 0.25), -2);
+          }
+          window.__timelines["escena-columnas"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

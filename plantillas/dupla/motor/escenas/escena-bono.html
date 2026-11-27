@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (006, 3-nov-2026): la lata de cereza sale rodando por la izquierda; «el banco se lo
+           presta al Gobierno»: del banco salen billetes hacia el edificio del Gobierno; «se queda con bonos del Estado»:
+           del Gobierno vuelve al banco un papel que dice BONO DEL ESTADO */
+        #bo-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #bo-win { left: 50px; top: 340px; width: 910px; height: 620px; }
+        #bo-cuerpo { height: 524px; }
+        #bo-suelo { position: absolute; left: 0; right: 0; top: 440px; height: 80px; background: repeating-linear-gradient(90deg, var(--apoyo1) 0 76px, var(--gris-osc) 76px 80px); border-top: 4px solid var(--gris-osc); }   /* 19-nov: la acera con sus baldosas, no una franja gris */
+        #bo-banco { position: absolute; left: 20px; top: 132px; }
+        #bo-gob { position: absolute; left: 520px; top: 104px; }
+        .bo-b { position: absolute; left: 220px; top: 200px; }
+        #bo-lata { position: absolute; left: 160px; top: 300px; }
+        #bo-et1 { left: 30px; top: 40px; font-size: 32px; }
+        #bo-et2 { left: 560px; top: 14px; font-size: 32px; }
+        #bo-bono { position: absolute; left: 560px; top: 210px; width: 250px; height: 170px; background: var(--crema); border: 5px solid var(--tinta); box-shadow: 8px 8px 0 rgba(var(--tinta-rgb), 0.35);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 30px "Plex", monospace; line-height: 1.15; text-align: center; }
+        #bo-bono b { font: 700 40px "Pixel", monospace; color: var(--acento); }
+        #bo-bono i { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 6px; background: var(--carpeta-osc); }
+      </style>
+      <div id="root" data-composition-id="escena-bono" data-width="1080" data-height="1920">
+        <div id="bo-capa">
+          <div class="w95" id="bo-win">
+            <div class="w95-tit"><span data-pix="edificio" data-px="3"></span>El banco → el Gobierno<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="bo-cuerpo">
+              <div id="bo-suelo"></div>
+              <span id="bo-banco" data-art="banco" data-px="6"></span>
+              <span id="bo-gob" data-art="gobierno" data-px="6"></span>
+              <div id="bo-bs"></div>
+              <div class="pildora clara" id="bo-et1">EL BANCO</div>
+              <div class="pildora clara" id="bo-et2">EL GOBIERNO</div>
+              <div id="bo-bono"><b>BONO</b>DEL ESTADO<i></i></div>
+              <span id="bo-lata" data-art="lata" data-px="4"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-bono");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const bs = [];
+          for (let k = 0; k < 5; k++) {
+            const s = document.createElement("span"); s.className = "bo-b"; s.setAttribute("data-art", "billete"); s.setAttribute("data-px", "2");
+            s.setAttribute("data-layout-allow-overlap", ""); $("bo-bs").appendChild(s); bs.push(s);
+          }
+          PIXAR($("bo-capa"));
+          const A = ANIM95(tl);
+          gsap.set(bs.concat(["#bo-gob", "#bo-et1", "#bo-et2", "#bo-bono"]), { opacity: 0 });
+
+          A.sale($("bo-win"), 0);
+          // la lata sale rodando por la izquierda
+          tl.to("#bo-lata", { x: -420, rotation: -540, duration: 0.6, ease: "power2.in" }, 0.05);
+          A.salta($("bo-et1"), 0.2, -3);
+          // «presta al Gobierno»: aparece el Gobierno y le llegan los billetes del banco
+          const tg = Math.max(0.4, E.ancla("gobierno", 0.35) - 0.35);
+          A.salta($("bo-gob"), tg, 0); A.salta($("bo-et2"), tg + 0.12, 3);
+          const tp = Math.max(tg + 0.1, E.ancla("presta", 0.25) - 0.05);
+          bs.forEach((b, k) => tl.fromTo(b, { opacity: 0, x: 0, y: 40 + k * 10 }, { keyframes: [{ opacity: 1, duration: 0.01 }, { x: 380, y: -20 + k * 14, duration: 0.4, ease: "power1.inOut" }, { opacity: 0, duration: 0.06 }] }, tp + 0.2 + k * 0.09));
+          A.tiembla($("bo-gob"), tp + 0.8);
+          // «se queda con bonos del Estado»: del Gobierno vuelve el papel BONO DEL ESTADO y se queda delante del banco
+          const tb = Math.max(tp + 0.9, E.ancla("bonos", 0.75) - 0.2);
+          tl.fromTo("#bo-bono", { opacity: 0, x: 0, y: 0, rotation: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" }, tb);
+          tl.to("#bo-bono", { x: -400, y: 60, rotation: -6, duration: 0.45, ease: "power2.inOut" }, tb + 0.25);
+          A.tiembla($("bo-banco"), tb + 0.7);
+          window.__timelines["escena-bono"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

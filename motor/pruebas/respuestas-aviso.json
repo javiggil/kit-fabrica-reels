@@ -1,0 +1,21 @@
+{
+  "_que_es": "Respuestas simuladas al aviso del día para probar --respuestas sin buzón: python3 -m motor.rutina --cuenta <nombre> --respuestas --dry-run --fixtures motor/pruebas/respuestas-aviso.json. Cada una se prueba sola contra el hilo del día; «plan» hace de Claude en las instrucciones libres; «ahora» y «estado_post» simulan la hora y el estado del post.",
+  "dia": "2026-11-05",
+  "ahora": "2026-11-05 11:00",
+  "respuestas": [
+    {"texto": "Fuera"},
+    {"texto": "cambia el caption: Comenta SUELDO y te mando la regla 50/30/20 y un sueldo de ejemplo con las cuentas hechas\n\nCómo repartir el sueldo neto en porcentajes, según el plan de Ramit Sethi.\nLo básico, los caprichos sin culpa, el ahorro y la inversión a largo plazo, en cinco números.\n\nEl Mié, 4 nov 2026 a las 10:00, Fábrica escribió:\n> Hola. Hoy..."},
+    {"texto": "cambia la portada: ¿CUÁNTO TE QUEDA A FIN DE MES?"},
+    {"texto": "Cámbialo a las 21:00\n\nEnviado desde mi iPhone"},
+    {"texto": "a las 11:05"},
+    {"texto": "Quita los hashtags y que salga una hora más tarde, que a las 20 hay partido",
+     "plan": {"acciones": [
+       {"tipo": "caption", "caption": "Comenta SUELDO y te mando la regla 50/30/20, otro reparto muy conocido y un sueldo de ejemplo con las cuentas hechas\n\nCómo repartir el sueldo neto en porcentajes, en cinco números, según el plan de Ramit Sethi.\nLo básico, del 50 al 60 %; los caprichos sin culpa, del 20 al 35 %; el ahorro, del 5 al 10 %, y la inversión a largo plazo, alrededor del 10 %.\nY dónde van las cuotas de las deudas, que X quería poner aparte y su vecino no le deja.\n\nPersonajes inventados. No es asesoramiento financiero."},
+       {"tipo": "hora", "hora": "21:00"}],
+      "respuesta": "Te quito los cinco hashtags del final y lo paso a las 21:00."}},
+    {"texto": "ponle otra música más alegre",
+     "plan": {"acciones": [], "respuesta": "La música no se puede cambiar desde el correo: el vídeo ya está hecho. Desde aquí puedo quitarlo de hoy, cambiar el caption, la portada o la hora."}},
+    {"texto": "ok"},
+    {"texto": "fuera", "ahora": "2026-11-05 20:30", "estado_post": "published"}
+  ]
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (006, 3-nov-2026): «ese dinero acabó en manos de la gente»: los billetes caen sobre
+           tres personas; «que lo guardó en el banco»: van de la gente al banco y la puerta se lo traga. Fila de X («Menos
+           tú, que te lo gastas en refrescos de cereza»): una lata de refresco de cereza cruza la ventana rodando y se
+           planta delante de la puerta del banco */
+        #gb-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #gb-win { left: 50px; top: 340px; width: 910px; height: 620px; }
+        #gb-cuerpo { height: 524px; }
+        #gb-suelo { position: absolute; left: 0; right: 0; top: 440px; height: 80px; background: repeating-linear-gradient(90deg, var(--apoyo1) 0 76px, var(--gris-osc) 76px 80px); border-top: 4px solid var(--gris-osc); }   /* 19-nov: la acera con sus baldosas, no una franja gris */
+        .gb-p { position: absolute; top: 210px; }
+        #gb-banco { position: absolute; left: 470px; top: 90px; }
+        .gb-b { position: absolute; left: 120px; top: 0px; }
+        #gb-et1 { left: 40px; top: 30px; font-size: 32px; }
+        #gb-et2 { left: 560px; top: 20px; font-size: 32px; }
+        #gb-lata { position: absolute; left: -160px; top: 300px; }
+      </style>
+      <div id="root" data-composition-id="escena-gente" data-width="1080" data-height="1920">
+        <div id="gb-capa">
+          <div class="w95" id="gb-win">
+            <div class="w95-tit"><span data-pix="billete" data-px="3"></span>La gente → el banco<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="gb-cuerpo">
+              <div id="gb-suelo"></div>
+              <span class="gb-p" id="gb-p1" data-art="gente1" data-px="5" style="left:40px"></span>
+              <span class="gb-p" id="gb-p2" data-art="gente2" data-px="5" style="left:180px"></span>
+              <span class="gb-p" id="gb-p3" data-art="gente3" data-px="5" style="left:320px"></span>
+              <span id="gb-banco" data-art="banco" data-px="7"></span>
+              <div id="gb-bs"></div>
+              <div class="pildora clara" id="gb-et1">LA GENTE</div>
+              <div class="pildora clara" id="gb-et2">EL BANCO</div>
+              <span id="gb-lata" data-art="lata" data-px="4"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-gente");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // seis billetes: dos por persona
+          const bs = [];
+          for (let k = 0; k < 6; k++) {
+            const s = document.createElement("span"); s.className = "gb-b"; s.setAttribute("data-art", "billete"); s.setAttribute("data-px", "2");
+            s.setAttribute("data-layout-allow-overlap", ""); $("gb-bs").appendChild(s); bs.push(s);
+          }
+          PIXAR($("gb-capa"));
+          const A = ANIM95(tl);
+          const P = ["#gb-p1", "#gb-p2", "#gb-p3"];
+          gsap.set(bs.concat(P, ["#gb-banco", "#gb-et1", "#gb-et2"]), { opacity: 0 });
+
+          A.abre($("gb-win"), 0, 0.12);
+          A.salta($("gb-banco"), 0.15, 0);
+          // «acabó en manos de la gente»: aparecen las tres personas y les caen los billetes
+          const tg = Math.max(0.2, E.ancla("gente", 0.3) - 0.35);
+          P.forEach((p, k) => A.salta($(p.slice(1)), tg + k * 0.08, 0));
+          A.salta($("gb-et1"), tg + 0.2, -3);
+          bs.forEach((b, k) => {
+            const px = 40 + (k % 3) * 140 - 120, py = 280 + Math.floor(k / 3) * 34;
+            tl.fromTo(b, { opacity: 0, x: px, y: -80 }, { opacity: 1, x: px, y: py, duration: 0.22, ease: "power2.in" }, tg + 0.15 + k * 0.05);
+          });
+          // «que lo guardó en el banco»: los billetes van al banco y entran por la puerta
+          const tb = Math.max(tg + 0.7, E.ancla("guardo", 0.6) - 0.05);
+          bs.forEach((b, k) => {
+            tl.to(b, { x: 494 + (k % 2) * 16, y: 290, duration: 0.35, ease: "power2.inOut" }, tb + k * 0.06);
+            tl.to(b, { opacity: 0, scale: 0.4, duration: 0.08 }, tb + k * 0.06 + 0.35);
+          });
+          A.salta($("gb-et2"), Math.max(tb + 0.2, E.ancla("banco", 0.75) - 0.05), 3);
+          A.tiembla($("gb-banco"), tb + 0.75);
+          // fila de X: «Menos tú, que te lo gastas en refrescos de cereza»: la lata cruza rodando y se planta delante de la puerta
+          if (E.filas.length > 1) {
+            const f2 = E.filas[1];
+            const tl0 = Math.max(f2.ls + 0.05, E.ancla("refrescos", (f2.vs + 0.6) / E.dur) - 0.6);
+            tl.fromTo("#gb-lata", { x: 0, rotation: -360 }, { x: 790, rotation: 0, duration: 0.7, ease: "power2.out" }, tl0);
+            tl.fromTo("#gb-lata", { rotation: 0 }, { keyframes: [{ rotation: -10 }, { rotation: 8 }, { rotation: -5 }, { rotation: 0 }], duration: 0.4, ease: "none", transformOrigin: "50% 100%" }, Math.max(tl0 + 0.75, E.ancla("cereza", (f2.vs + 1.2) / E.dur)));
+          }
+          window.__timelines["escena-gente"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

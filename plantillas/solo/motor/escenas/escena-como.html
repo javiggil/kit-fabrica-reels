@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · METÁFORA: Paint. «¿Lo pillas o te lo dibujo?» → el ratón pulsa «Dibújamelo» y un lápiz enorme
+           dibuja una gráfica; salen barras con su sello de fuente; y con {{PJ_B}}, un reloj de arena y un café: sin prisas */
+        #co-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #co-win { left: 50px; top: 320px; width: 980px; height: 680px; }
+        #co-lienzo { height: 580px; }
+        #co-svg { position: absolute; left: 0; top: 0; }
+        #co-lapiz { position: absolute; left: 0; top: 0; opacity: 0; }
+        .co-barra { position: absolute; top: 520px; width: 76px; height: 0; background: var(--acento); border: 5px solid var(--tinta); border-bottom: none; transform-origin: 50% 0; }
+        #co-fuente { left: 470px; top: 440px; font-size: 38px; }
+        #co-dlg { left: 140px; top: 470px; width: 800px; height: 340px; }
+        #co-dlg .w95-gris { height: 254px; }
+        #co-av { position: absolute; left: 24px; top: 20px; }
+        #co-pre { position: absolute; left: 178px; top: 14px; font: 700 44px "Plex", monospace; line-height: 1.2; white-space: nowrap; }
+        #co-b1 { position: absolute; left: 50px; top: 160px; }
+        #co-b2 { position: absolute; left: 380px; top: 160px; }
+        #co-cur { left: 920px; top: 1120px; }
+        #co-calma { left: 80px; top: 590px; width: 660px; height: 400px; }
+        #co-calma .w95-gris { height: 314px; }
+        #co-arena { position: absolute; left: 40px; top: 20px; }
+        #co-cafe { position: absolute; left: 430px; top: 40px; }
+        #co-ctxt { position: absolute; left: 210px; top: 40px; font: 700 44px "Plex", monospace; line-height: 1.15; }
+        #co-cprog { position: absolute; left: 210px; top: 200px; width: 410px; height: 80px; }
+      </style>
+      <div id="root" data-composition-id="escena-como" data-width="1080" data-height="1920">
+        <div id="co-capa">
+          <div class="w95" id="co-win">
+            <div class="w95-tit"><span data-pix="lapiz" data-px="4"></span>sin título · Paint<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="co-lienzo">
+              <svg id="co-svg" width="900" height="580" viewBox="0 0 900 580">
+                <path d="M40 30 V530 H880" stroke="var(--tinta)" stroke-width="8" fill="none"/>
+                <path id="co-linea" d="M60 480 L150 400 L230 430 L320 300 L410 340 L520 160" stroke="var(--apoyo2)" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+              </svg>
+              <div class="co-barra" id="co-r1" style="left:600px"></div>
+              <div class="co-barra" id="co-r2" style="left:700px"></div>
+              <div class="co-barra" id="co-r3" style="left:800px"></div>
+              <span id="co-lapiz" data-art="lapiz" data-px="5"></span>
+            </div>
+          </div>
+          <div class="pildora oro" id="co-fuente"><span data-art="tick" data-px="2"></span>CON FUENTE</div>
+
+          <div class="w95" id="co-dlg">
+            <div class="w95-tit"><span data-pix="pjX" data-px="3"></span>{{PJ_X}}.exe<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris">
+              <span id="co-av" data-art="aviso" data-px="3"></span>
+              <div id="co-pre">¿Lo pillas o<br>te lo dibujo?</div>
+              <div class="w95-boton" id="co-b1">Lo pillo</div>
+              <div class="w95-boton foco" id="co-b2">Dibújamelo</div>
+            </div>
+          </div>
+          <div class="cursor95" id="co-cur" data-pix="cursor" data-px="8"></div>
+
+          <div class="w95" id="co-calma">
+            <div class="w95-tit"><span data-pix="pjB" data-px="3"></span>{{PJ_B}}.exe · Sin prisas<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris">
+              <span id="co-arena" data-art="arena" data-px="5"></span>
+              <span id="co-cafe" data-art="cafe" data-px="4"></span>
+              <div class="w95-prog" id="co-cprog"><i id="co-cbarra"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-como");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("co-capa"));
+          const A = ANIM95(tl);
+
+          A.abreDesde($("co-win"), [700, 1880], 0, 0.2);
+          // «¿Lo pillas o te lo dibujo?»: diálogo; el ratón pulsa «Dibújamelo»
+          const tp = Math.max(0.4, E.ancla("pillas", 0.25) - 0.3);
+          A.abre($("co-dlg"), tp);
+          const tdj = Math.max(tp + 0.6, E.ancla("dibujo", 0.4));
+          tl.fromTo("#co-cur", { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: 0.01 }, tp + 0.1);
+          A.cursor($("co-cur"), -226, -354, tp + 0.1, Math.max(0.3, tdj - tp - 0.2));
+          A.clic($("co-cur"), tdj); A.pulsa($("co-b2"), tdj);
+          A.cierra($("co-dlg"), tdj + 0.2);
+          tl.to("#co-cur", { opacity: 0, duration: 0.01 }, tdj + 0.3);
+          // «Con dibujos»: el lápiz enorme dibuja la gráfica
+          const t1 = Math.max(tdj + 0.3, E.ancla("dibujos", 0.5) - 0.15);
+          const L = $("co-linea"), LL = L.getTotalLength(); L.style.strokeDasharray = LL + " " + LL;
+          tl.fromTo(L, { strokeDashoffset: LL }, { strokeDashoffset: 0, duration: 0.7, ease: "steps(12)" }, t1);
+          tl.set("#co-lapiz", { opacity: 1 }, t1);
+          const P = [[60, 480], [150, 400], [230, 430], [320, 300], [410, 340], [520, 160]].map(([x, y]) => ({ x: x - 35, y: y - 200 }));
+          tl.fromTo("#co-lapiz", P[0], { keyframes: P.slice(1), duration: 0.7, ease: "steps(12)" }, t1);
+          tl.to("#co-lapiz", { x: 980, y: 420, duration: 0.25, ease: "power2.in" }, t1 + 0.75);
+          // «y con datos exactos»: barras y sello de fuente
+          const tdt = Math.max(t1 + 0.5, E.ancla("datos", 0.65) - 0.15);
+          [["#co-r1", 170], ["#co-r2", 260], ["#co-r3", 350]].forEach(([id, h], i) => tl.fromTo(id, { height: 0, y: 0 }, { height: h, y: -h, duration: 0.2, ease: "steps(5)" }, tdt + i * 0.08));
+          A.salta($("co-fuente"), tdt + 0.35);
+          // «Y con calma. Sin prisas»: reloj de arena, café y una barra que va despacio
+          const tc = Math.max(tdt + 0.5, E.ancla("calma", 0.8) - 0.2);
+          A.abreDesde($("co-calma"), [300, 1880], tc, 0.2);
+          A.llena($("co-cbarra"), tc + 0.25, Math.max(0.4, E.dur - tc - 0.3), 0, 30);
+          tl.to("#co-arena", { rotation: 180, duration: 0.25, ease: "steps(2)", repeat: 2, repeatDelay: 0.3 }, tc + 0.3);
+          window.__timelines["escena-como"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

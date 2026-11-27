@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="{{LANG}}" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Reel con personaje</title>
+    <script src="gsap.min.js"></script>
+    <script src="datos-reel.js"></script>
+    <script src="ayudas.js"></script>
+    <script src="iconos.js"></script>
+    <script>
+      /* ESTILO ORDENADOR DE LOS 90, v2 (002-estilo-v2, 1-nov-2026): el lienzo entero es el escritorio (prado verde bajo cielo azul).
+         Ayudas globales para las escenas:
+           PIX("carpeta", 6)   → SVG de un icono pixel (cada pixel mide 6 px). Lista en PIX.lista.
+           PIXAR(elemento)     → rellena todos los [data-pix="nombre"] (con data-px="6") que haya dentro.
+           PIXART("hucha", 12) → ilustración pixel grande (se dibuja con formas a baja resolución, se cuantiza a la paleta
+                                 y se le pone contorno negro). Lista en PIXART.lista. PIXAR también rellena [data-art="hucha"].
+         Clases globales: .w95 (ventana), .w95-tit (barra azul con .w95-btns), .w95-menu, .w95-cuerpo (blanco hundido),
+         .w95-boton, .w95-prog > i (barra de progreso de bloques), .w95-chk (casilla; .on = marcada), .pildora, .cursor95. */
+      (function () {
+        const COL = { k: "var(--tinta)", w: "var(--papel)", y: "var(--carpeta)", Y: "var(--carpeta-osc)", g: "var(--apoyo1)", G: "var(--gris-osc)", r: "var(--apoyo2)", b: "var(--acento)", s: "var(--piel)", v: "var(--verde)", V: "var(--verde-osc)", n: "var(--marron)", c: "var(--fondo)", B: "var(--celeste)", T: "var(--traje)" };
+        const M = {
+          carpeta: ["................", ".kkkkkk.........", "kyyyyyyk........", "kyyyyyyykkkkkkk.", "kYYYYYYYYYYYYYYk", "kyyyyyyyyyyyyyyk", "kyyyyyyyyyyyyyyk", "kyyyyyyyyyyyyyyk", "kyyyyyyyyyyyyyyk", "kyyyyyyyyyyyyyyk", "kyyyyyyyyyyyyyyk", "kYYYYYYYYYYYYYYk", ".kkkkkkkkkkkkkk."],
+          documento: ["kkkkkkkkk...", "kwwwwwwwkk..", "kwwwwwwwkwk.", "kwkkkkwwkkkk", "kwwwwwwwwwwk", "kwkkkkkkkkwk", "kwwwwwwwwwwk", "kwkkkkkkkkwk", "kwwwwwwwwwwk", "kwkkkkkkwwwk", "kwwwwwwwwwwk", "kwkkkkkkkkwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kkkkkkkkkkkk"],
+          llave: ["..kkkk..........", ".kyyyyk.........", "kyykkyyk........", "kyk..kykkkkkkkk.", "kyk..kyyyyyyyyyk", "kyykkyykkkkykyk.", ".kyyyyk....k.k..", "..kkkk.........."],
+          candado: ["....kkkkkk....", "...kGGGGGGk...", "..kGk....kGk..", "..kGk....kGk..", "..kGk....kGk..", "kkkkkkkkkkkkkk", "kyyyyyyyyyyyyk", "kyyyyykkyyyyyk", "kyyyyykkyyyyyk", "kyyyyyykyyyyyk", "kyyyyyykyyyyyk", "kYYYYYYYYYYYYk", "kkkkkkkkkkkkkk"],
+          cursor: ["k...........", "kk..........", "kwk.........", "kwwk........", "kwwwk.......", "kwwwwk......", "kwwwwwk.....", "kwwwwwwk....", "kwwwwwwwk...", "kwwwwwwwwk..", "kwwwwwwwwwk.", "kwwwwwwkkkkk", "kwwwkwwk....", "kwwkkwwk....", "kwk..kwwk...", "kk...kwwk...", "k.....kwwk..", "......kwwk..", ".......kk..."],
+          arena: ["kkkkkkkkk", "kwwwwwwwk", ".kyyyyyk.", ".kwyyywk.", "..kwywk..", "...kyk...", "..kwwwk..", ".kwwywwk.", ".kwyyywk.", "kyyyyyyyk", "kkkkkkkkk"],
+          error: ["....kkkkkk....", "..kkrrrrrrkk..", ".krrrrrrrrrrk.", ".krwwrrrrwwrk.", "krrrwwrrwwrrrk", "krrrrwwwwrrrrk", "krrrrrwwrrrrrk", "krrrrrwwrrrrrk", "krrrrwwwwrrrrk", "krrrwwrrwwrrrk", ".krwwrrrrwwrk.", ".krrrrrrrrrrk.", "..kkrrrrrrkk..", "....kkkkkk...."],
+          aviso: [".......kk.......", "......kyyk......", "......kyyk......", ".....kyyyyk.....", ".....kykkyk.....", "....kyykkyyk....", "....kyykkyyk....", "...kyyykkyyyk...", "...kyyykkyyyk...", "..kyyyyyyyyyyk..", "..kyyyykkyyyyk..", ".kyyyyykkyyyyyk.", ".kyyyyyyyyyyyyk.", "kkkkkkkkkkkkkkkk"],
+          hucha: [".......kkkkk......", "..kk..kyyyyykk....", "..kykkyykkkyyyk...", "...kyyyyyyyyyyyk..", "..kyyyyyyyyyykyyk.", "kkyyyyyyyyyyyyyyk.", "kYyyyyyyyyyyyyykk.", "kkyyyyyyyyyyyyyyk.", "..kyyyyyyyyyyyyk..", "...kYYYYYYYYYYk...", "...kYk......kYk...", "...kkk......kkk..."],
+          moneda: ["..kkkkkk..", ".kyyyyyyk.", "kyyyYYYyyk", "kyyYyyyyyk", "kyYYYYyyyk", "kyyYyyyyyk", "kyYYYYyyyk", "kyyYyyyyyk", "kyyyYYYyyk", ".kyyyyyyk.", "..kkkkkk.."],
+          calendario: ["..k.......k...", ".kkkkkkkkkkkk.", "kbbbbbbbbbbbbk", "kbbbbbbbbbbbbk", "kkkkkkkkkkkkkk", "kwwwwwwwwwwwwk", "kwkwwkwwkwwkwk", "kwwwwwwwwwwwwk", "kwkwwkwwkwwkwk", "kwwwwwwwwwwwwk", "kwkwwkwwrrwkwk", "kwwwwwwwrrwwwk", "kkkkkkkkkkkkkk"],
+          carro: ["kk..............", ".k..............", ".kkkkkkkkkkkkkkk", ".kwwwwwwwwwwwwk.", "..kwkwkwkwkwwk..", "..kwwwwwwwwwwk..", "...kwkwkwkwwk...", "...kkkkkkkkkk...", "...k............", "...kkkkkkkkkkk..", "....kk.....kk...", "...kGGk...kGGk..", "....kk.....kk..."],
+          pan: ["....kkkkkkkkkk..", "..kknnnnnnnnnnk.", ".knnYnnnYnnnYnnk", "knnnnYnnnYnnnYnk", "knnnnnnnnnnnnnk.", ".kkkkkkkkkkkkk.."],
+          cafe: ["...k..k..k...", "..k..k..k....", "...k..k..k...", ".............", "kkkkkkkkkkk..", "kwwwwwwwwwkkk", "kwwwwwwwwwk.k", "kwwwwwwwwwk.k", "kwwwwwwwwwkkk", ".kwwwwwwwk...", "..kkkkkkk....", "kkkkkkkkkkkk."],
+          bombilla: ["...kkkkk...", "..kyyyyyk..", ".kyyywyyyk.", "kyyyywyyyyk", "kyyywwwyyyk", "kyyyyyyyyyk", ".kyyyyyyyk.", "..kyyyyyk..", "...kGGGk...", "...kgggk...", "...kGGGk...", "....kkk...."],
+          billete: ["kkkkkkkkkkkkkkkk", "kvvvvvvvvvvvvvvk", "kvVvvvvkkvvvvVvk", "kvvvvvkvvkvvvvvk", "kvvvvvkvvkvvvvvk", "kvVvvvvkkvvvvVvk", "kvvvvvvvvvvvvvvk", "kkkkkkkkkkkkkkkk"],
+          ticket: ["kkkkkkkkkk", "kwwwwwwwwk", "kwkkkkwwwk", "kwwwwwwwwk", "kwkkkwkkwk", "kwwwwwwwwk", "kwkkkwkkwk", "kwwwwwwwwk", "kwkkkwkkwk", "kwwwwwwwwk", "kwkkkkkkwk", "kwwwwwwwwk", "kwkwkwkwkk", "k.k.k.k.k."],
+          lapiz: [".........kk.", "........kyyk", ".......kyyk.", "......kyyk..", ".....kyyk...", "....kyyk....", "...kyyk.....", "..kyyk......", ".kssk.......", ".kkk........", "kk.........."],
+          grafica: ["k...............", "k.............v.", "k............vv.", "k.......v...v...", "k......vvv.vv...", "k.....v...vv....", "k..v.v..........", "k.vvv...........", "kv..............", "kkkkkkkkkkkkkkkk"],
+          nube: ["....kkkk........", "..kkGGGGkk.kkk..", ".kGGGGGGGGkGGGk.", "kGGGGGGGGGGGGGGk", "kGGGGGGGGGGGGGGk", ".kkkkkkkkkkkkkk.", "......kyk.......", ".....kyk........", "....kyyyk.......", "......kyk.......", ".....kyk........", ".....kk........."],
+          pc: [".kkkkkkkkkkkk.", ".kggggggggggk.", ".kgccccccccgk.", ".kgccccccccgk.", ".kgccccccccgk.", ".kgccccccccgk.", ".kggggggggggk.", ".kkkkkkkkkkkk.", "....kggggk....", "kkkkkkkkkkkkkk", "kggggggggGGggk", "kkkkkkkkkkkkkk"],
+          logo: ["kkkk.kkkk", "kbbk.kyyk", "kbbk.kyyk", "kkkk.kkkk", ".........", "kkkk.kkkk", "krrk.kvvk", "krrk.kvvk", "kkkk.kkkk"],
+          // muñecos genéricos de cada hueco (B = derecha, X = izquierda); si el personaje trae rig/pix.js, se cambian por los suyos
+          pjB: ["....kkkk....", "...kssssk...", "..kssssssk..", "..kskssksk..", "..kssssssk..", "..ksskkssk..", "...kssssk...", "....kkkk....", "..kkbbbbkk..", ".kbbbbbbbbk.", "kbbbbbbbbbbk", "kbbbbbbbbbbk"],
+          pjX: ["....kkkk....", "...kssssk...", "..kssssssk..", "..kskssksk..", "..kssssssk..", "..ksskkssk..", "...kssssk...", "....kkkk....", "..kkrrrrkk..", ".krrrrrrrrk.", "krrrrrrrrrrk", "krrrrrrrrrrk"],
+          edificio: ["...kkkkkkkkkk...", "...kggggggggk...", "...kgbgbgbgbk...", "...kggggggggk...", "...kgbgbgbgbk...", "...kggggggggk...", "...kgbgbgbgbk...", "...kggggggggk...", "...kgbgbgbgbk...", "...kgggkkgggk...", "...kgggkkgggk...", "kkkkkkkkkkkkkkkk"],
+          check: ["..........kk", ".........kvk", "........kvk.", "kk.....kvk..", "kvk...kvk...", ".kvk.kvk....", "..kvkvk.....", "...kvk......", "....k......."],
+          cruz: ["kk......kk", "krk....krk", ".krk..krk.", "..krkkrk..", "...krrk...", "...krrk...", "..krkkrk..", ".krk..krk.", "krk....krk", "kk......kk"],
+          flecha: ["....kk....", "...krrk...", "..krrrrk..", ".krrrrrrk.", "kkkrrrrkkk", "...krrk...", "...krrk...", "...krrk...", "...kkkk..."],
+          tick: ["......k", ".....kk", "k...kk.", "kk.kk..", ".kkk...", "..k...."],
+          lupa: ["..kkkk......", ".kBBBBk.....", "kBwBBBBk....", "kBBBBBBk....", "kBBBBBBk....", ".kBBBBk.....", "..kkkkkk....", "......kkk...", ".......kkk..", "........kkk.", ".........kk."],
+        };
+        function PIX(nombre, px) {
+          const m = M[nombre]; if (!m) throw new Error("PIX: no hay icono " + nombre);
+          px = px || 6; const w = Math.max(...m.map((f) => f.length)), h = m.length;
+          let r = "";
+          m.forEach((fila, y) => { for (let x = 0; x < fila.length; x++) { const c = fila[x]; if (c !== "." && COL[c]) r += '<rect x="' + x + '" y="' + y + '" width="1.04" height="1.04" fill="' + COL[c] + '"/>'; } });
+          return '<svg class="pix" width="' + w * px + '" height="' + h * px + '" viewBox="0 0 ' + w + " " + h + '" shape-rendering="crispEdges" style="display:block">' + r + "</svg>";
+        }
+        PIX.lista = Object.keys(M);
+        PIX.registra = (nombre, filas) => { M[nombre] = filas; PIX.lista = Object.keys(M); };   // los iconos de cada personaje (rig/pix.js)
+        window.PIX = PIX;
+        /* CURVA: las curvas de narración del oficio del movimiento (LEEME-MOVIMIENTO.md, 18-nov-2026). Lo del sistema
+           (ventanas, barras, texto tecleado) sigue a saltos con steps(); estas son para lo que viaja y lo que llega. */
+        const BEZIER = function (x1, y1, x2, y2) {
+          const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+          const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+          return function (p) {
+            if (p <= 0) return 0; if (p >= 1) return 1;
+            let t = p;
+            for (let i = 0; i < 8; i++) { const e = X(t) - p, d = dX(t); if (Math.abs(e) < 1e-6) break; if (Math.abs(d) < 1e-6) break; t -= e / d; }
+            if (t < 0 || t > 1 || Math.abs(X(t) - p) > 1e-4) { let lo = 0, hi = 1; t = p; for (let i = 0; i < 30; i++) { if (X(t) < p) lo = t; else hi = t; t = (lo + hi) / 2; } }
+            return Y(t);
+          };
+        };
+        window.CURVA = { viaje: BEZIER(0.45, 0, 0.1, 1), llegada: BEZIER(0.25, 0.8, 0.25, 1), bezier: BEZIER };
+
+        /* GRAFICO_REAL (decisión 18-nov-2026): un gráfico de Bolsa con datos reales y el aspecto de Yahoo Finance.
+           const g = GRAFICO_REAL(el, datos, { ancho: 860, alto: 640, marcas: [{ fecha: "2000-03", texto: "2000" }] });
+           datos = el JSON de `python3 motor/recursos.py bolsa ^GSPC` pegado en la escena. g.dibuja(tl, t, 1.6) traza la línea. */
+        window.GRAFICO_REAL = function (el, d, o) {
+          o = o || {};
+          const W = o.ancho || 860, H = o.alto || 640, cab = 196, pie = 74, der = 112, izq = 26;
+          const ch = H - cab - pie, cw = W - izq - der, v = d.valores, f = d.fechas;
+          const hi = Math.max.apply(null, v), lo = Math.min.apply(null, v), m = (hi - lo) * 0.08 || 1;
+          const y0 = lo - m, y1 = hi + m, X = i => izq + i / (v.length - 1) * cw, Y = x => cab + (y1 - x) / (y1 - y0) * ch;
+          const sube = v[v.length - 1] >= v[0], color = o.color || (sube ? "#008a3e" : "#d60a22");
+          const num = (x, n) => Number(x).toLocaleString("es-ES", { minimumFractionDigits: n, maximumFractionDigits: n });
+          const dec = Math.abs(hi) < 100 ? 2 : 0, cambio = v[v.length - 1] - v[0], pc = v[0] ? cambio / Math.abs(v[0]) * 100 : 0;
+          const id = "gr" + Math.abs(String(d.ticker + W + H).split("").reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7));
+          const linea = v.map((x, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(x).toFixed(1)).join(" ");
+          const area = linea + " L" + X(v.length - 1).toFixed(1) + " " + (cab + ch) + " L" + izq + " " + (cab + ch) + " Z";
+          let rejilla = "";
+          for (let i = 0; i < 5; i++) {
+            const x = y0 + (y1 - y0) * (i + 0.5) / 5, yy = Y(x).toFixed(1);
+            rejilla += '<line x1="' + izq + '" x2="' + (izq + cw) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e8eaed" stroke-width="2"/>' +
+              '<text x="' + (izq + cw + 14) + '" y="' + (Number(yy) + 8) + '" font-size="23" fill="#5b636a">' + num(x, dec) + "</text>";
+          }
+          const anios = [], paso = Math.max(1, Math.round((Number(f[f.length - 1].slice(0, 4)) - Number(f[0].slice(0, 4))) / 5));
+          f.forEach((x, i) => { const a = Number(x.slice(0, 4)); if (a % paso === 0 && !anios.some(b => b.a === a)) anios.push({ a, i }); });
+          const ejeX = anios.map(b => '<text x="' + X(b.i).toFixed(1) + '" y="' + (cab + ch + 38) + '" font-size="23" fill="#5b636a" text-anchor="middle">' + b.a + "</text>").join("");
+          const marcas = (o.marcas || []).map((k, n) => {
+            let i = f.findIndex(x => x >= k.fecha); if (i < 0) i = f.length - 1;
+            const px = X(i), py = Y(v[i]), arriba = py - cab > 92, ty = arriba ? py - 34 : py + 54, c = k.color || "#d60a22";
+            return { i, html: '<g class="' + id + '-m" data-i="' + i + '" opacity="0"><circle cx="' + px + '" cy="' + py + '" r="10" fill="' + c + '" stroke="#fff" stroke-width="4"/>' +
+              '<text x="' + px + '" y="' + ty + '" font-size="28" font-weight="700" fill="' + c + '" text-anchor="middle">' + k.texto + "</text></g>" };
+          });
+          const pestanas = ["1D", "5D", "1M", "6M", "1A", "5A", "Máx"].map(t => '<span style="padding:5px 15px;border-radius:18px;font-size:24px;font-weight:600;' +
+            (t === "Máx" ? "background:#e0f0ff;color:#0f69ff" : "color:#5b636a") + '">' + t + "</span>").join("");
+          el.innerHTML = '<div style="position:relative;width:' + W + "px;height:" + H + 'px;background:#fff;color:#141414;font-family:-apple-system,\'Helvetica Neue\',Arial,sans-serif;overflow:hidden">' +
+            '<div style="position:absolute;left:26px;top:16px;font-size:30px;font-weight:700;white-space:nowrap">' + d.nombre + ' <span style="color:#5b636a;font-weight:400;font-size:25px">(' + d.ticker + ")</span></div>" +
+            '<div style="position:absolute;left:26px;top:60px;display:flex;align-items:baseline;gap:18px"><span class="' + id + '-p" style="font-size:60px;font-weight:700">' + num(v[v.length - 1], dec) + '</span><span style="font-size:29px;font-weight:600;color:' + color + '">' + (cambio >= 0 ? "+" : "") + num(cambio, dec) + " (" + (cambio >= 0 ? "+" : "") + num(pc, 2) + " %)</span></div>" +
+            '<div style="position:absolute;left:16px;top:142px;display:flex;gap:4px">' + pestanas + "</div>" +
+            '<svg width="' + W + '" height="' + H + '" style="position:absolute;left:0;top:0;font-family:inherit"><defs><linearGradient id="' + id + '-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".28"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient><clipPath id="' + id + '-c"><rect class="' + id + '-r" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
+            rejilla + ejeX + '<g clip-path="url(#' + id + '-c)"><path d="' + area + '" fill="url(#' + id + '-g)"/><path d="' + linea + '" fill="none" stroke="' + color + '" stroke-width="4" stroke-linejoin="round"/></g>' + marcas.map(k => k.html).join("") + "</svg>" +
+            '<div style="position:absolute;left:26px;bottom:8px;font-size:21px;color:#5b636a;white-space:nowrap">Datos reales · ' + d.fuente + " · " + d.fecha_ultimo + "</div></div>";
+          return {
+            dibuja(tl, t, dur) {
+              dur = dur || 1.6;
+              const r = el.querySelector("." + id + "-r");
+              tl.fromTo(r, { attr: { width: izq } }, { attr: { width: W }, duration: dur, ease: window.CURVA.viaje }, t);
+              el.querySelectorAll("." + id + "-m").forEach(g => {
+                tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, t + dur * Number(g.dataset.i) / (v.length - 1));
+              });
+              return t + dur;
+            }
+          };
+        };
+        /* TEXTO_HOOK(tl, capa, { texto, clave, desde, hasta, titulo }) (decisión 18-nov-2026): si el reel original enseña un texto en el hook, ese texto
+           ES la animación principal: gigante, en una ventana que tapa la escena y lo que más destaca de la pantalla, los mismos segundos que en el
+           original. clave = las palabras que van resaltadas. Parte las líneas y calcula la letra solo. */
+        window.TEXTO_HOOK = function (tl, capa, o) {
+          const ANCHO = 800, ALTO = 530, EM = 0.86, ALTURA = 1.16;
+          const clave = (o.clave || []).map((c) => c.toUpperCase());
+          // cada frase va en su golpe, para que la letra sea lo más grande posible; el tiempo se reparte según lo que hay que leer
+          const frases = (o.texto.toUpperCase().match(/[^.?!]+[.?!]*/g) || [o.texto.toUpperCase()]).map((f) => f.trim().split(/\s+/).filter(Boolean)).filter((f) => f.length);
+          const lineas = (pals) => {
+            const mide = (ls) => Math.min(ANCHO / (EM * Math.max(...ls.map((l) => l.join(" ").length))), ALTO / (ls.length * ALTURA));
+            let mejor = [pals], fs = mide(mejor);
+            const parte = (i, ls) => {
+              if (i === pals.length) { const f = mide(ls); if (f > fs) { fs = f; mejor = ls; } return; }
+              if (ls.length >= 5) return;
+              for (let j = i + 1; j <= pals.length; j++) parte(j, ls.concat([pals.slice(i, j)]));
+            };
+            parte(0, []);
+            return { ls: mejor, fs: Math.floor(Math.min(fs, 170)) };
+          };
+          const win = document.createElement("div"); win.className = "w95"; win.setAttribute("data-layout-allow-overlap", "");
+          win.style.cssText = "left:50px;top:320px;width:910px;height:690px;z-index:40";
+          win.innerHTML = '<div class="w95-tit">' + (o.titulo || "Mensaje") + '<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>';
+          const cu = document.createElement("div"); cu.className = "w95-cuerpo"; cu.style.height = "590px"; cu.setAttribute("data-layout-allow-overlap", "");
+          win.appendChild(cu); capa.appendChild(win);
+          const t0 = o.desde || 0, t1 = o.hasta, total = frases.reduce((n, f) => n + f.join(" ").length, 0);
+          if (t0 > 0.01) tl.fromTo(win, { scale: 0.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.14, ease: "steps(4)", transformOrigin: "50% 50%" }, t0);
+          let ta = t0;
+          frases.forEach((f, n) => {
+            const dura = (t1 - t0) * f.join(" ").length / total, m = lineas(f), todas = [], claves = [];
+            const dentro = document.createElement("div"); dentro.setAttribute("data-layout-allow-overlap", "");
+            dentro.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;" +
+              'font:700 ' + m.fs + 'px/' + ALTURA + ' "Pixel",monospace;color:var(--tinta)';
+            m.ls.forEach((l) => {
+              const fila = document.createElement("div"); fila.style.whiteSpace = "nowrap";
+              l.forEach((w, i) => {
+                const s = document.createElement("span"); s.textContent = w; s.style.display = "inline-block"; s.setAttribute("data-layout-allow-overlap", "");
+                if (i) s.style.marginLeft = "0.42em";
+                if (clave.includes(w)) { s.style.background = "var(--acento)"; s.style.color = "var(--papel)"; s.style.padding = "0 0.12em"; claves.push(s); }
+                fila.appendChild(s); todas.push(s);
+              });
+              dentro.appendChild(fila);
+            });
+            cu.appendChild(dentro);
+            const paso = Math.min(0.07, 0.4 / todas.length), yaEsta = n === 0 && t0 <= 0.01;
+            if (n) tl.fromTo(dentro, { visibility: "hidden" }, { visibility: "visible", duration: 0.01 }, ta);
+            if (!yaEsta) todas.forEach((s, i) => tl.fromTo(s, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.1, ease: "steps(3)" }, ta + 0.03 + i * paso));
+            if (claves.length) tl.to(claves, { scale: 1.1, duration: 0.1, ease: "steps(2)", yoyo: true, repeat: 1 }, ta + (yaEsta ? 0.25 : 0.15 + todas.length * paso));
+            tl.fromTo(dentro, { scale: 1 }, { scale: 1.05, duration: dura, ease: "none" }, ta);
+            ta += dura;
+            if (n < frases.length - 1) tl.set(dentro, { visibility: "hidden" }, ta);
+          });
+          win.querySelectorAll("*").forEach((e) => e.setAttribute("data-layout-allow-overlap", ""));   // tapa la escena a propósito
+          tl.to(win, { scale: 0.35, opacity: 0, duration: 0.12, ease: "steps(3)", transformOrigin: "50% 50%" }, t1 - 0.12);
+          tl.set(win, { display: "none" }, t1);
+          return win;
+        };
+        /* ANIM95(tl): movimientos de ordenador para las escenas (todo por tiempo, sin morph) */
+        window.ANIM95 = function (tl) {
+          const BOTON_ARRIBA = { borderColor: "var(--bisel) var(--tinta) var(--tinta) var(--bisel)", boxShadow: "inset -3px -3px 0 var(--gris-osc), inset 3px 3px 0 var(--gris-claro)" };
+          const BOTON_ABAJO = { borderColor: "var(--tinta) var(--bisel) var(--bisel) var(--tinta)", boxShadow: "inset 3px 3px 0 var(--gris-osc), inset -1px -1px 0 var(--gris-claro)" };
+          return {
+            // la ventana se abre a saltos, como en Windows 95
+            abre: (el, t, d) => tl.fromTo(el, { scale: 0.35, opacity: 0 }, { scale: 1, opacity: 1, duration: d || 0.16, ease: "steps(4)", transformOrigin: "50% 50%" }, t),
+            cierra: (el, t) => tl.to(el, { scale: 0.35, opacity: 0, duration: 0.12, ease: "steps(3)", transformOrigin: "50% 50%" }, t),
+            salta: (el, t, r) => tl.fromTo(el, { scale: 0.2, opacity: 0, rotation: (r || 0) - 8 }, { scale: 1, opacity: 1, rotation: r || 0, duration: 0.22, ease: "back.out(2.4)", transformOrigin: "50% 50%" }, t),
+            sale: (el, t) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t),
+            // texto que se teclea letra a letra
+            escribe: (el, t, cps) => {
+              const txt = el.textContent; el.textContent = ""; const v = cps || 24;
+              [...txt].forEach((ch, i) => { const s = document.createElement("span"); s.textContent = ch; s.style.opacity = "0"; el.appendChild(s); tl.set(s, { opacity: 1 }, t + i / v); });
+              return t + txt.length / v;
+            },
+            // barra de progreso de bloques: se llena a saltos
+            llena: (barra, t, d, de, a) => tl.fromTo(barra, { width: (de || 0) + "%" }, { width: (a == null ? 100 : a) + "%", duration: d, ease: "steps(" + Math.max(2, Math.round(d * 14)) + ")" }, t),
+            cursor: (el, x, y, t, d) => tl.to(el, { x: x, y: y, duration: d || 0.4, ease: CURVA.viaje }, t),
+            clic: (el, t) => tl.to(el, { scale: 0.84, duration: 0.07, yoyo: true, repeat: 1, transformOrigin: "0 0" }, t),
+            pulsa: (boton, t) => { tl.set(boton, BOTON_ABAJO, t); tl.set(boton, BOTON_ARRIBA, t + 0.16); },
+            marca: (chk, t) => tl.set(chk.querySelector("svg"), { opacity: 1 }, t),
+            desmarca: (chk, t) => tl.set(chk.querySelector("svg"), { opacity: 0 }, t),
+            // la ventana se abre como en Windows: un rectángulo que crece desde el icono (desde = [x, y] en el lienzo)
+            abreDesde: (el, desde, t, d) => {
+              d = d || 0.22; const cs = getComputedStyle(el);
+              const L = parseFloat(cs.left), T = parseFloat(cs.top), W = parseFloat(cs.width), Hh = parseFloat(cs.height);
+              if ([L, T, W, Hh].some((v) => !isFinite(v))) { tl.fromTo(el, { scale: 0.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.16, ease: "steps(4)" }, t); return; }
+              const z = document.createElement("div"); z.className = "zoom95"; el.parentNode.appendChild(z);
+              tl.fromTo(z, { left: desde[0], top: desde[1], width: 40, height: 30 }, { left: L, top: T, width: W, height: Hh, duration: d, ease: "steps(6)", immediateRender: false }, t);
+              tl.set(z, { opacity: 1 }, t); tl.set(z, { opacity: 0 }, t + d);
+              tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t + d - 0.01);
+            },
+            // se minimiza hacia la barra de tareas
+            minimiza: (el, t, d) => {
+              const cs = getComputedStyle(el); const L = parseFloat(cs.left) || 0, T = parseFloat(cs.top) || 0, W = parseFloat(cs.width) || 0, Hh = parseFloat(cs.height) || 0;
+              tl.to(el, { x: 520 - (L + W / 2), y: 1885 - (T + Hh / 2), scale: 0.04, opacity: 0, duration: d || 0.24, ease: "steps(6)", transformOrigin: "50% 50%" }, t);
+            },
+            // arrastrar: el elemento y el ratón van juntos hasta (x, y) de traslación
+            arrastra: (el, cur, ex, ey, cx, cy, t, d) => { tl.to(el, { x: ex, y: ey, duration: d, ease: CURVA.viaje }, t); tl.to(cur, { x: cx, y: cy, duration: d, ease: CURVA.viaje }, t); },
+            tiembla: (el, t) => tl.fromTo(el, { x: 0 }, { keyframes: [{ x: -14 }, { x: 12 }, { x: -9 }, { x: 6 }, { x: 0 }], duration: 0.3, ease: "none" }, t),
+            /* ---- oficio del movimiento (LEEME-MOVIMIENTO.md) ---- */
+            // llega moviéndose y opaco (lo sólido no se funde: solo un fundido cortísimo al principio para no aparecer de golpe)
+            entra: (el, t, o) => {
+              o = o || {}; const dist = o.dist == null ? 60 : o.dist, d = o.d || 0.6;
+              const desde = { arriba: { y: -dist }, abajo: { y: dist }, izquierda: { x: -dist }, derecha: { x: dist }, nada: {} }[o.desde || "arriba"] || { y: -dist };
+              tl.fromTo(el, Object.assign({ opacity: 0, scale: o.escala || 0.96 }, desde), { opacity: 1, duration: Math.min(0.12, d / 3), ease: "none", immediateRender: false }, t);
+              tl.fromTo(el, Object.assign({ scale: o.escala || 0.96 }, desde), { x: 0, y: 0, scale: 1, duration: d, ease: CURVA.llegada, immediateRender: false }, t);
+              return t + d;
+            },
+            // cascada que se acelera: cada hueco es el anterior × decae (nunca un metrónomo). Devuelve el instante del último.
+            cascada: (els, t, o) => {
+              o = o || {}; let gap = o.gap == null ? 0.08 : o.gap; const decae = o.decae == null ? 0.75 : o.decae, como = o.como || "entra";
+              const lista = Array.from(els); const maxEsc = o.max == null ? 3 : o.max;   // en listas largas, cascada solo de las primeras
+              let tt = t;
+              lista.forEach((el, i) => {
+                if (i > 0 && i < maxEsc) { tt += gap; gap *= decae; }
+                if (como === "abre") tl.fromTo(el, { scale: 0.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.16, ease: "steps(4)", transformOrigin: "50% 50%", immediateRender: false }, tt);
+                else if (como === "salta") tl.fromTo(el, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "back.out(2.4)", transformOrigin: "50% 50%", immediateRender: false }, tt);
+                else {
+                  tl.fromTo(el, { opacity: 0, y: o.dist == null ? 24 : o.dist }, { opacity: 1, duration: 0.1, ease: "none", immediateRender: false }, tt);
+                  tl.fromTo(el, { y: o.dist == null ? 24 : o.dist }, { y: 0, duration: o.d || 0.45, ease: CURVA.llegada, immediateRender: false }, tt);
+                }
+              });
+              return tt;
+            },
+            // salidas: todas a la vez, cortas y por donde entraron ("barra": se minimizan a la barra de tareas, a saltos)
+            salida: (els, t, o) => {
+              o = o || {}; const d = o.d || 0.2, hacia = o.hacia || "arriba";
+              if (hacia === "barra") {   // como minimiza, todas a la vez hacia el botón de la barra de tareas
+                Array.from(els).forEach((el) => {
+                  const cs = getComputedStyle(el); const L = parseFloat(cs.left) || 0, T = parseFloat(cs.top) || 0, W = parseFloat(cs.width) || 0, Hh = parseFloat(cs.height) || 0;
+                  tl.to(el, { x: 520 - (L + W / 2), y: 1885 - (T + Hh / 2), scale: 0.04, opacity: 0, duration: 0.24, ease: "steps(6)", transformOrigin: "50% 50%" }, t);
+                });
+                return t + 0.24;
+              }
+              const v = { arriba: { y: -60 }, abajo: { y: 60 }, izquierda: { x: -120 }, derecha: { x: 120 } }[hacia] || { y: -60 };
+              tl.to(Array.from(els), Object.assign({ opacity: 0, duration: d, ease: "power2.in" }, v), t);
+              return t + d;
+            },
+            // un número que rueda hasta su valor y se queda (fmt: cómo se escribe; por defecto, con puntos de miles)
+            rueda: (el, de, a, t, d, o) => {
+              o = o || {}; const fmt = o.fmt || ((v) => Math.round(v).toLocaleString("es-ES")); const obj = { v: de };
+              el.textContent = fmt(de);
+              tl.fromTo(obj, { v: de }, { v: a, duration: d || 0.8, ease: o.ease || CURVA.viaje, immediateRender: false, onUpdate: () => { el.textContent = fmt(obj.v); } }, t);
+              return t + (d || 0.8);
+            },
+          };
+        };
+        /* ---------- PIXART: ilustraciones pixel grandes ----------
+           Cada dibujo se hace con formas sencillas en un lienzo pequeño (w × h celdas); luego cada celda se lleva al color de la
+           paleta más cercano (sin medios tonos), se le pone contorno de tinta y se pinta en SVG con celdas de px píxeles. */
+        const CV = { k: "--tinta", w: "--papel", y: "--carpeta", Y: "--carpeta-osc", g: "--apoyo1", G: "--gris-osc", S: "--gris-sombra", l: "--gris-claro", r: "--apoyo2",
+          b: "--acento", B: "--acento-2", s: "--piel", z: "--piel-osc", u: "--piel-gris", v: "--verde", V: "--verde-osc", n: "--marron", N: "--marron-osc", c: "--celeste", C: "--celeste-osc",
+          p: "--rosa", P: "--rosa-osc", q: "--rosa-luz", o: "--crema", m: "--granate", T: "--traje" };
+        let HEX = null;
+        const hexDe = (k) => { if (!HEX) { const cs = getComputedStyle(document.documentElement); HEX = {}; Object.keys(CV).forEach((c) => { HEX[c] = cs.getPropertyValue(CV[c]).trim() || "#000000"; }); } return HEX[k]; };
+        const rgbDe = (h) => { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map((c) => c + c).join(""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+        const DIB = {
+          carro: [54, 46, (H) => {
+            H.p([[15, 13], [21, 2], [25, 4], [19, 14]], "n"); H.l(18, 8, 21, 9, "N", 1); H.l(20, 5, 23, 6, "N", 1);
+            H.r(27, 3, 9, 11, "w"); H.r(27, 3, 9, 4, "b"); H.e(41, 9, 5, 5, "r"); H.r(41, 2, 1, 3, "V"); H.e(33, 10, 4, 3, "v");
+            H.l(2, 4, 9, 11, "S", 2.5); H.p([[8, 11], [50, 11], [45, 30], [13, 30]], "l");
+            for (let x = 14; x <= 45; x += 6) H.l(x, 12, x - (x - 30) * 0.12, 29, "g", 1.6);
+            H.l(10, 18, 48, 18, "g", 1.6); H.l(11, 24, 46, 24, "g", 1.6); H.l(8, 11, 50, 11, "k", 1.4);
+            H.l(13, 30, 15, 36, "S", 2.5); H.l(15, 36, 46, 36, "S", 2.5);
+            H.e(19, 40, 4, 4, "k"); H.e(19, 40, 1.6, 1.6, "g"); H.e(42, 40, 4, 4, "k"); H.e(42, 40, 1.6, 1.6, "g");
+          }],
+          hucha: [56, 42, (H) => {
+            H.o(6, 19, 3, 3, "P", 1.6);
+            H.r(13, 28, 7, 10, "P"); H.r(39, 28, 7, 10, "P"); H.r(21, 29, 7, 9, "p"); H.r(31, 29, 7, 9, "p");
+            H.e(28, 21, 20, 14, "p"); H.e(22, 14, 10, 4, "q");
+            H.p([[31, 8], [38, 1], [40, 11]], "P"); H.e(49, 22, 5, 6.5, "P"); H.r(47, 20, 1.2, 3, "k"); H.r(50, 20, 1.2, 3, "k");
+            H.r(39, 15, 2.4, 3.4, "k"); H.r(21, 7, 11, 2.2, "k"); H.e(41, 25, 3, 2, "q");
+          }],
+          bloque: [16, 14, (H) => { H.r(1, 1, 14, 12, "g"); H.r(1, 1, 14, 2, "l"); H.r(3, 4, 4, 3, "c"); H.r(9, 4, 4, 3, "c"); H.r(3, 9, 4, 3, "c"); H.r(9, 9, 4, 3, "c"); H.r(3, 4, 2, 1, "w"); H.r(9, 4, 2, 1, "w"); }],
+          tejado: [50, 10, (H) => { H.p([[1, 9], [6, 1], [44, 1], [49, 9]], "S"); H.r(22, 2, 6, 6, "y"); }],
+          puertaMarco: [44, 70, (H) => { H.r(1, 1, 42, 68, "N"); H.r(5, 5, 34, 64, "S"); H.r(1, 1, 42, 3, "n"); }],
+          puertaHoja: [36, 66, (H) => { H.r(1, 1, 34, 64, "n"); H.r(5, 5, 26, 24, "N"); H.r(7, 7, 22, 20, "n"); H.r(5, 35, 26, 26, "N"); H.r(7, 37, 22, 22, "n"); H.e(29, 33, 2.4, 2.4, "y"); H.r(2, 1, 2, 64, "o"); }],
+          nube: [64, 48, (H) => {
+            H.e(16, 19, 12, 10, "G"); H.e(31, 13, 14, 12, "G"); H.e(47, 19, 12, 10, "G"); H.r(8, 19, 48, 10, "G"); H.e(31, 27, 25, 6, "S");
+            H.e(27, 9, 7, 3, "g"); H.e(13, 15, 4, 2, "g");
+            H.p([[33, 27], [26, 38], [31, 38], [27, 47], [40, 33], [34, 33], [38, 27]], "y");
+            [[13, 31], [19, 31], [45, 31], [51, 31]].forEach(([x, y]) => H.l(x, y, x - 2, y + 7, "c", 1.4));
+          }],
+          cartera: [56, 44, (H) => {
+            H.r(9, 4, 30, 13, "v"); H.r(17, 1, 30, 13, "v"); H.e(32, 7, 4, 4, "V"); H.r(19, 3, 26, 1, "V"); H.r(19, 11, 26, 1, "V");
+            H.r(3, 12, 50, 29, "n"); H.r(3, 12, 50, 3, "o"); H.p([[3, 15], [53, 15], [53, 25], [30, 29], [3, 25]], "N");
+            H.r(42, 20, 10, 8, "y"); H.r(44, 22, 4, 4, "Y"); H.l(6, 37, 50, 37, "N", 1);
+          }],
+          // caras pixel genéricas de cada hueco (las del personaje llegan con su rig/pix.js)
+          pjBCara: [36, 40, (H) => { H.p([[2, 39], [6, 30], [30, 30], [34, 39]], "b"); H.e(18, 17, 11, 12, "s"); H.r(12, 15, 3, 3, "k"); H.r(21, 15, 3, 3, "k"); H.e(18, 24, 4, 1.6, "k"); }],
+          pjXCara: [36, 40, (H) => { H.p([[2, 39], [6, 30], [30, 30], [34, 39]], "r"); H.e(18, 17, 11, 12, "s"); H.r(12, 15, 3, 3, "k"); H.r(21, 15, 3, 3, "k"); H.e(18, 24, 4, 1.6, "k"); }],
+          moneda: [22, 22, (H) => { H.e(11, 11, 9, 9, "Y"); H.e(11, 11, 7.4, 7.4, "y"); H.r(9, 6, 5, 2, "Y"); H.r(8, 8, 2, 6, "Y"); H.r(9, 14, 5, 2, "Y"); H.r(7, 10, 5, 1, "Y"); H.e(7, 7, 1.6, 1.6, "w"); }],
+          pan: [50, 22, (H) => { H.e(25, 11, 23, 8, "n"); H.e(24, 8, 16, 3, "o"); [10, 18, 26, 34].forEach((x) => H.l(x, 7, x + 5, 13, "N", 1.6)); }],
+          cafe: [40, 40, (H) => {
+            H.l(13, 2, 11, 9, "l", 1.6); H.l(19, 1, 17, 9, "l", 1.6); H.l(25, 2, 23, 9, "l", 1.6);
+            H.e(19, 35, 17, 3.5, "l"); H.r(7, 14, 24, 19, "w"); H.o(33, 22, 4.5, 5.5, "w", 2.6); H.e(19, 14, 12, 3, "N"); H.r(7, 21, 24, 4, "b");
+          }],
+          bombilla: [32, 44, (H) => {
+            H.l(2, 4, 6, 8, "y", 1.4); H.l(30, 4, 26, 8, "y", 1.4); H.l(1, 16, 5, 16, "y", 1.4); H.l(31, 16, 27, 16, "y", 1.4);
+            H.e(16, 16, 11, 12, "y"); H.e(12, 11, 3, 4, "w"); H.l(12, 19, 16, 15, "Y", 1); H.l(16, 15, 20, 19, "Y", 1);
+            H.r(11, 28, 10, 3, "g"); H.r(11, 31, 10, 3, "G"); H.r(11, 34, 10, 3, "g"); H.r(13, 37, 6, 3, "S");
+          }],
+          billete: [52, 28, (H) => { H.r(1, 1, 50, 26, "v"); H.r(3, 3, 46, 22, "V"); H.r(5, 5, 42, 18, "v"); H.e(26, 14, 7, 7, "V"); H.e(26, 14, 5, 5, "v"); H.r(8, 8, 6, 2, "V"); H.r(38, 18, 6, 2, "V"); }],
+          ticket: [32, 46, (H) => {
+            H.r(2, 1, 28, 40, "w"); for (let x = 2; x < 30; x += 4) H.p([[x, 41], [x + 2, 44], [x + 4, 41]], "w");
+            [7, 12, 17, 22, 27].forEach((y) => { H.r(6, y, 12, 2, "l"); H.r(21, y, 5, 2, "l"); }); H.r(6, 33, 20, 3, "k");
+          }],
+          lapiz: [46, 46, (H) => {
+            H.p([[7, 40], [11, 31], [37, 5], [42, 10], [16, 36]], "y"); H.p([[11, 31], [37, 5], [39, 7], [13, 33]], "o");
+            H.p([[7, 40], [11, 31], [16, 36]], "s"); H.p([[7, 40], [8, 36], [11, 38]], "k");
+            H.p([[37, 5], [42, 10], [44, 8], [39, 3]], "p"); H.l(35, 7, 40, 12, "g", 2);
+          }],
+          arena: [30, 44, (H) => { H.r(2, 1, 26, 4, "n"); H.r(2, 39, 26, 4, "n"); H.p([[5, 5], [25, 5], [16, 22], [25, 39], [5, 39], [14, 22]], "c"); H.p([[8, 8], [22, 8], [15, 17]], "y"); H.p([[7, 38], [23, 38], [15, 30]], "y"); H.r(14, 22, 2, 8, "y"); }],
+          libro: [44, 36, (H) => { H.p([[2, 4], [21, 8], [21, 34], [2, 30]], "w"); H.p([[42, 4], [23, 8], [23, 34], [42, 30]], "w"); H.r(21, 8, 2, 26, "b");
+            [12, 17, 22].forEach((y) => { H.l(6, y, 17, y + 2, "l", 1.2); H.l(27, y + 2, 38, y, "l", 1.2); }); }],
+          carpeta: [52, 42, (H) => { H.r(2, 7, 48, 32, "Y"); H.p([[2, 7], [2, 2], [18, 2], [21, 7]], "Y"); H.p([[1, 13], [51, 13], [48, 40], [4, 40]], "y"); H.l(3, 15, 49, 15, "o", 1.2); }],
+          papelera: [36, 44, (H) => { H.r(12, 1, 12, 4, "g"); H.r(2, 5, 32, 5, "g"); H.p([[4, 10], [32, 10], [28, 42], [8, 42]], "l");
+            [11, 18, 25].forEach((x) => H.l(x, 13, x + (18 - x) * 0.15, 39, "g", 1.8)); }],
+          lupa: [44, 44, (H) => { H.l(28, 28, 41, 41, "n", 6); H.e(17, 17, 13, 13, "S"); H.e(17, 17, 10, 10, "c"); H.e(13, 13, 3.4, 3.4, "w"); }],
+          estrella: [30, 30, (H) => { const P = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? 6 : 14; P.push([15 + R * Math.cos(a), 16 + R * Math.sin(a)]); } H.p(P, "y"); H.e(12, 11, 2, 2, "o"); }],
+          flecha: [28, 34, (H) => { H.p([[14, 1], [27, 15], [19, 15], [19, 33], [9, 33], [9, 15], [1, 15]], "r"); H.p([[14, 4], [22, 13], [14, 13]], "q"); }],
+          etiqueta: [40, 24, (H) => { H.p([[1, 12], [9, 1], [39, 1], [39, 23], [9, 23]], "y"); H.e(9, 12, 2, 2, "k"); H.r(16, 8, 18, 3, "Y"); H.r(16, 14, 12, 3, "Y"); }],
+          silueta: [24, 70, (H) => { H.e(12, 8, 5.5, 6.5, "S"); H.p([[3, 18], [21, 18], [22, 44], [18, 44], [18, 69], [13, 69], [12, 46], [11, 69], [6, 69], [6, 44], [2, 44]], "S"); H.p([[10, 18], [14, 18], [12, 26]], "w"); }],
+          pjBMini: [16, 26, (H) => { H.e(8, 6, 5, 5.5, "s"); H.r(4, 6, 2, 2, "k"); H.r(10, 6, 2, 2, "k"); H.r(3, 12, 10, 9, "b"); H.r(4, 21, 3, 5, "k"); H.r(9, 21, 3, 5, "k"); }],
+          pjXMini: [16, 26, (H) => { H.e(8, 6, 5, 5.5, "s"); H.r(4, 6, 2, 2, "k"); H.r(10, 6, 2, 2, "k"); H.r(3, 12, 10, 9, "r"); H.r(4, 21, 3, 5, "k"); H.r(9, 21, 3, 5, "k"); }],
+          trueno: [16, 26, (H) => { H.p([[10, 1], [2, 14], [8, 14], [5, 25], [14, 10], [8, 10], [12, 1]], "y"); }],
+          aviso: [40, 36, (H) => { H.p([[20, 1], [39, 35], [1, 35]], "y"); H.r(18, 11, 4, 14, "k"); H.r(18, 28, 4, 4, "k"); }],
+          error: [36, 36, (H) => { H.e(18, 18, 16, 16, "r"); H.e(14, 12, 6, 3, "q"); H.l(11, 11, 25, 25, "w", 4); H.l(25, 11, 11, 25, "w", 4); }],
+          tick: [34, 30, (H) => { H.p([[2, 15], [8, 10], [13, 16], [27, 2], [33, 8], [13, 28]], "v"); }],
+          dedo: [28, 34, (H) => { H.r(10, 1, 6, 16, "w"); H.r(4, 14, 22, 14, "w"); H.r(16, 11, 5, 6, "w"); H.r(21, 13, 5, 4, "w"); H.r(1, 16, 4, 8, "w"); H.r(6, 28, 18, 5, "w"); }],
+          /* 003-sueldo-cajones y 004-numero-libertad (3-nov-2026): dibujos literales de los vídeos definitivos */
+          casa: [44, 40, (H) => { H.r(31, 5, 4, 9, "m"); H.r(6, 18, 32, 21, "o"); H.p([[1, 19], [22, 2], [43, 19]], "m"); H.r(18, 26, 8, 13, "n"); H.e(24, 33, 0.8, 0.8, "y"); H.r(9, 22, 7, 6, "c"); H.r(29, 22, 7, 6, "c"); H.r(12, 22, 1, 6, "w"); H.r(32, 22, 1, 6, "w"); }],
+          tarjeta: [48, 32, (H) => { H.r(1, 1, 46, 30, "B"); H.r(1, 1, 46, 5, "c"); H.r(6, 11, 10, 8, "y"); H.l(6, 15, 16, 15, "Y", 1); H.r(6, 23, 22, 3, "w"); H.r(32, 23, 10, 3, "w"); }],
+          bolsa: [36, 42, (H) => { H.o(18, 12, 7, 8, "N", 2.2); H.p([[3, 15], [33, 15], [35, 40], [1, 40]], "p"); H.r(3, 15, 30, 4, "P"); H.e(18, 28, 5, 5, "q"); }],
+          camiseta: [44, 40, (H) => { H.p([[12, 2], [18, 5], [26, 5], [32, 2], [43, 11], [37, 18], [33, 15], [33, 38], [11, 38], [11, 15], [7, 18], [1, 11]], "B"); H.e(22, 4, 4.5, 2.5, "b"); H.r(11, 21, 22, 4, "w"); }],
+          lata: [28, 46, (H) => { H.r(3, 4, 22, 38, "r"); H.r(5, 1, 18, 4, "l"); H.r(5, 41, 18, 4, "l"); H.r(3, 15, 22, 18, "w"); H.r(6, 5, 3, 9, "q");
+            H.l(12, 21, 15, 17, "V", 1); H.l(18, 22, 15, 17, "V", 1); H.e(11, 25, 3.4, 3.4, "m"); H.e(18, 26, 3.4, 3.4, "m"); H.r(10, 23, 1, 1, "q"); H.r(17, 24, 1, 1, "q"); }],
+          bus: [50, 36, (H) => { H.r(2, 4, 46, 24, "y"); H.r(2, 20, 46, 3, "Y"); for (let i = 0; i < 4; i++) H.r(6 + i * 8, 8, 6, 7, "c"); H.r(39, 8, 6, 15, "l"); H.r(2, 4, 46, 2, "Y"); H.e(13, 29, 4.5, 4.5, "k"); H.e(37, 29, 4.5, 4.5, "k"); H.e(13, 29, 1.6, 1.6, "g"); H.e(37, 29, 1.6, 1.6, "g"); }],
+          maleta: [40, 34, (H) => { H.r(14, 1, 12, 3, "N"); H.r(14, 1, 3, 8, "N"); H.r(23, 1, 3, 8, "N"); H.r(2, 8, 36, 24, "n"); H.r(10, 8, 3, 24, "N"); H.r(27, 8, 3, 24, "N"); H.r(2, 8, 36, 2, "o"); }],
+          bandera: [46, 34, (H) => { H.r(1, 1, 3, 33, "G"); for (let i = 0; i < 7; i++) H.r(4, 2 + i * 3, 41, 3, i % 2 ? "w" : "r"); H.r(4, 2, 18, 12, "b");
+            for (let y = 4; y < 13; y += 3) for (let x = 6; x < 21; x += 4) H.r(x + (y % 2), y, 1, 1, "w"); }],
+          sobre: [40, 28, (H) => { H.r(2, 2, 36, 24, "w"); H.l(2, 3, 20, 16, "G", 1.6); H.l(38, 3, 20, 16, "G", 1.6); H.l(2, 25, 15, 13, "l", 1.2); H.l(38, 25, 25, 13, "l", 1.2); }],
+          calc: [30, 40, (H) => { H.r(1, 1, 28, 38, "g"); H.r(4, 4, 22, 9, "v"); for (let y = 16; y < 36; y += 6) for (let x = 4; x < 26; x += 6) H.r(x, y, 4, 4, y > 30 && x > 18 ? "r" : "l"); }],
+          banderaUS: [38, 46, (H) => { H.r(0, 0, 2.5, 46, "G"); for (let i = 0; i < 9; i++) H.r(2.5, 2 * i, 34, 2, i % 2 ? "w" : "r"); H.r(2.5, 0, 15, 10, "b"); [[5, 2], [9, 2], [13, 2], [7, 5], [11, 5], [5, 7.5], [9, 7.5], [13, 7.5]].forEach(([x, y]) => H.r(x, y, 1.2, 1.2, "w")); }],
+          banderaES: [38, 46, (H) => { H.r(0, 0, 2.5, 46, "G"); H.r(2.5, 0, 34, 5, "r"); H.r(2.5, 5, 34, 8, "y"); H.r(2.5, 13, 34, 5, "r"); H.r(9, 6.5, 3, 5, "m"); }],
+          lavadora: [36, 40, (H) => { H.r(2, 4, 32, 34, "l"); H.r(2, 4, 32, 8, "g"); H.e(8, 8, 2, 2, "G"); H.e(14, 8, 2, 2, "G"); H.r(20, 6.5, 10, 3, "c"); H.e(18, 25, 11, 11, "G"); H.e(18, 25, 8.5, 8.5, "c"); H.e(15, 22, 2.5, 2.5, "w"); H.e(21, 28, 1.5, 1.5, "w"); H.r(4, 37, 5, 2, "S"); H.r(27, 37, 5, 2, "S"); }],
+          banco: [56, 50, (H) => { H.p([[2, 15], [28, 2], [54, 15]], "l"); H.e(28, 10, 3, 3, "y"); H.r(4, 15, 48, 4, "g"); [7, 17, 35, 45].forEach((x) => { H.r(x, 19, 5, 22, "w"); H.r(x + 3.5, 19, 1.5, 22, "l"); }); H.r(23, 24, 10, 17, "N"); H.r(2, 41, 52, 4, "g"); H.r(0, 45, 56, 4, "G"); }],
+          plato: [52, 28, (H) => { H.e(26, 17, 24, 9, "l"); H.e(26, 16, 19, 6, "w"); H.e(21, 13, 7, 4, "n"); H.e(31, 14, 6, 3.5, "v"); H.e(26, 11, 3, 2, "r"); }],
+          escudo: [32, 38, (H) => { H.p([[2, 3], [16, 1], [30, 3], [29, 20], [16, 36], [3, 20]], "b"); H.p([[6, 6], [16, 4.5], [26, 6], [25, 19], [16, 31], [7, 19]], "B"); H.l(10, 18, 15, 23, "w", 2.6); H.l(15, 23, 23, 12, "w", 2.6); }],
+          humo: [32, 22, (H) => { H.e(8, 14, 7, 6, "G"); H.e(17, 9, 8, 7, "g"); H.e(25, 14, 6, 6, "G"); H.e(15, 7, 3, 2, "l"); }],
+          coche: [48, 28, (H) => { H.p([[4, 13], [12, 4], [34, 4], [42, 13]], "b"); H.r(14, 6, 9, 7, "c"); H.r(25, 6, 9, 7, "c"); H.r(1, 12, 46, 9, "r"); H.r(43, 14, 4, 3, "y"); H.e(12, 21, 5, 5, "k"); H.e(12, 21, 2.2, 2.2, "g"); H.e(36, 21, 5, 5, "k"); H.e(36, 21, 2.2, 2.2, "g"); }],
+          timbre: [22, 30, (H) => { H.r(2, 1, 18, 28, "g"); H.r(2, 1, 18, 2, "l"); H.r(5, 5, 12, 5, "w"); H.r(7, 7, 8, 1.2, "G"); H.e(11, 19, 5.5, 5.5, "Y"); H.e(11, 19, 4, 4, "y"); H.e(10, 18, 1.4, 1.4, "w"); }],
+          azucar: [26, 24, (H) => { H.p([[2, 8], [13, 2], [24, 8], [13, 13]], "w"); H.p([[2, 8], [13, 13], [13, 23], [2, 17]], "l"); H.p([[13, 13], [24, 8], [24, 17], [13, 23]], "g"); [[8, 7], [15, 6], [12, 9], [6, 13], [9, 17], [17, 16], [20, 12]].forEach(([x, y]) => H.r(x, y, 1, 1, "o")); }],
+          cine: [36, 22, (H) => { H.r(1, 1, 34, 20, "r"); H.e(1, 11, 3, 3.5, "w"); H.e(35, 11, 3, 3.5, "w"); H.r(9, 1, 1.2, 20, "q"); H.r(12, 6, 18, 3, "w"); H.r(12, 12, 13, 3, "w"); }],
+          /* 006-deuda-mundo (3-nov-2026): la bola del mundo, el lingote, la impresora, la carretera con su puente, el Gobierno,
+             la bandera de China, la pancarta y la gente */
+          mundo: [48, 48, (H) => { H.e(24, 24, 22, 22, "C"); H.e(22, 21, 19, 19, "c");
+            H.p([[9, 12], [17, 8], [22, 11], [20, 18], [14, 21], [15, 28], [10, 30], [6, 22]], "v");
+            H.p([[26, 9], [33, 7], [40, 13], [37, 18], [30, 17], [27, 14]], "v");
+            H.p([[28, 22], [36, 21], [41, 27], [38, 34], [33, 40], [29, 36], [30, 29]], "v");
+            H.p([[14, 33], [20, 32], [22, 38], [17, 42]], "V"); H.e(16, 14, 3, 2, "V"); H.e(36, 28, 2.5, 3, "V"); H.e(14, 9, 4, 1.5, "w"); }],
+          lingote: [40, 22, (H) => { H.p([[1, 20], [7, 4], [33, 4], [39, 20]], "Y"); H.p([[7, 4], [33, 4], [30, 9], [10, 9]], "o"); H.p([[10, 9], [30, 9], [33, 20], [7, 20]], "y");
+            H.l(12, 11, 16, 11, "o", 1.2); H.l(11, 14, 14, 14, "o", 1); }],
+          impresora: [56, 46, (H) => { H.r(14, 1, 28, 14, "w"); H.r(17, 5, 18, 1.5, "l"); H.r(17, 9, 22, 1.5, "l"); H.r(3, 14, 50, 22, "g"); H.r(3, 14, 50, 4, "l");
+            H.r(43, 21, 5, 3, "v"); H.r(9, 21, 20, 2, "G"); H.r(7, 36, 42, 5, "S"); H.r(12, 33, 32, 3, "k"); H.r(1, 40, 54, 5, "G"); }],
+          puente: [72, 40, (H) => { H.r(0, 30, 72, 10, "c"); H.r(0, 20, 72, 16, "l"); [12, 36, 60].forEach((x) => { H.e(x, 37, 9, 11, "c"); H.r(x - 9, 37, 18, 3, "c"); });
+            H.r(0, 13, 72, 7, "S"); for (let x = 3; x < 72; x += 10) H.r(x, 16, 5, 1.2, "w"); H.r(0, 20, 72, 1.5, "g");
+            for (let x = 2; x < 72; x += 6) H.r(x, 8, 1.5, 5, "g"); H.r(0, 8, 72, 1.5, "g"); H.r(0, 37, 72, 1, "C"); }],
+          gobierno: [60, 56, (H) => { H.r(29, 1, 1.5, 12, "G"); H.r(30.5, 1, 10, 8, "b");
+            H.e(30, 20, 11, 8, "l"); H.r(19, 20, 22, 4, "g"); H.p([[3, 30], [30, 22], [57, 30]], "l"); H.r(5, 30, 50, 4, "g");
+            [8, 18, 38, 48].forEach((x) => { H.r(x, 34, 5, 13, "w"); H.r(x + 3.5, 34, 1.5, 13, "l"); }); H.r(25, 36, 10, 11, "N"); H.r(3, 47, 54, 4, "g"); H.r(1, 51, 58, 4, "G"); }],
+          banderaCN: [38, 46, (H) => { H.r(0, 0, 2.5, 46, "G"); H.r(2.5, 0, 34, 23, "r");
+            const P = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.2 : 5; P.push([10 + r * Math.cos(a), 7.5 + r * Math.sin(a)]); } H.p(P, "y");
+            [[18, 3], [21, 6], [21, 10], [18, 13]].forEach(([x, y]) => H.r(x, y, 1.6, 1.6, "y")); }],
+          banderaFR: [38, 46, (H) => { H.r(0, 0, 2.5, 46, "G"); H.r(2.5, 0, 11.3, 23, "b"); H.r(13.8, 0, 11.3, 23, "w"); H.r(25.1, 0, 11.4, 23, "r"); }],
+          banderaDE: [38, 46, (H) => { H.r(0, 0, 2.5, 46, "G"); H.r(2.5, 0, 34, 7.7, "k"); H.r(2.5, 7.7, 34, 7.6, "r"); H.r(2.5, 15.3, 34, 7.7, "y"); }],
+          banderaJP: [38, 46, (H) => { H.r(0, 0, 2.5, 46, "G"); H.r(2.5, 0, 34, 23, "w"); H.e(19.5, 11.5, 6, 6, "r"); }],
+          pancarta: [36, 46, (H) => { H.r(16, 20, 4, 26, "n"); H.r(1, 1, 34, 22, "w"); H.r(1, 1, 34, 3, "l"); H.r(15, 5, 6, 10, "r"); H.r(15, 17, 6, 4, "r"); }],
+          gente1: [24, 44, (H) => { H.e(12, 8, 6, 6.5, "s"); H.r(6, 2, 12, 3, "N"); H.p([[2, 43], [3, 18], [21, 18], [22, 43]], "b"); H.r(10, 18, 4, 6, "w"); }],
+          gente2: [24, 44, (H) => { H.e(12, 8, 6, 6.5, "z"); H.e(12, 3, 7, 3, "k"); H.p([[2, 43], [3, 18], [21, 18], [22, 43]], "v"); }],
+          gente3: [24, 44, (H) => { H.e(12, 8, 6, 6.5, "s"); H.e(12, 4, 7.5, 4, "y"); H.r(5, 4, 3, 10, "y"); H.r(16, 4, 3, 10, "y"); H.p([[2, 43], [3, 18], [21, 18], [22, 43]], "p"); }],
+          /* 007-inflacion-platanos (3-nov-2026): la fábula del original (monos, plátanos, hojas, gobierno de los monos, palos) */
+          mono: [36, 44, (H) => MONO(H, "neutro")],
+          monoContento: [36, 44, (H) => MONO(H, "contento")],
+          monoTriste: [36, 44, (H) => MONO(H, "triste")],
+          monoGafas: [36, 44, (H) => MONO(H, "gafas")],
+          monoMano: [36, 44, (H) => MONO(H, "mano")],
+          monoRey: [36, 44, (H) => MONO(H, "rey")],
+          platano: [30, 16, (H) => { H.p([[2, 5], [7, 10], [15, 12.5], [23, 10.5], [27.5, 5], [28.5, 2.5], [25.5, 3.5], [21.5, 7], [15, 8.5], [8, 6.5], [3.5, 3]], "y"); H.l(7, 8.6, 16, 10.8, "Y", 1); H.r(27, 1, 2.4, 2.4, "N"); H.r(1, 3, 2.4, 2.4, "N"); }],
+          platanoPelado: [26, 30, (H) => { H.e(13, 9, 3.6, 8, "o"); H.p([[8.5, 15], [17.5, 15], [16, 28], [10, 28]], "y"); H.p([[8.5, 15], [2.5, 21], [4.5, 23], [10.5, 18]], "y"); H.p([[17.5, 15], [23.5, 21], [21.5, 23], [15.5, 18]], "y"); H.r(11, 27, 4, 2.4, "N"); }],
+          hoja: [22, 16, (H) => { H.p([[1, 8], [6, 3], [14, 2], [21, 7.5], [14, 13.5], [6, 13]], "v"); H.l(2, 8, 19, 7.6, "V", 1); H.l(8, 8, 11, 4.4, "V", 0.8); H.l(13, 7.8, 16, 11.4, "V", 0.8); }],
+          saco: [32, 36, (H) => { H.p([[7, 9], [25, 9], [29, 33], [3, 33]], "o"); H.p([[11, 2], [21, 2], [19, 9], [13, 9]], "o"); H.r(11, 8, 10, 2.4, "N"); H.e(16, 21, 6, 5, "n"); H.e(16, 21, 3, 2.4, "N");
+            [[5, 34.5], [9, 35], [24, 34.6], [27, 35]].forEach(([x, y]) => H.e(x, y, 1.3, 1, "N")); }],
+          maquina: [46, 42, (H) => { H.r(9, 1, 7, 8, "G"); H.r(2, 8, 42, 26, "g"); H.r(2, 8, 42, 3, "l"); H.r(7, 29, 32, 3, "k"); H.r(30, 13, 10, 7, "c"); H.e(9, 16, 2.2, 2.2, "r"); H.e(16, 16, 2.2, 2.2, "v");
+            H.r(6, 22, 20, 2, "G"); H.r(4, 34, 5, 7, "G"); H.r(37, 34, 5, 7, "G"); }],
+          hoguera: [40, 40, (H) => { H.p([[7, 31], [11, 15], [15, 22], [20, 3], [25, 20], [29, 12], [33, 31]], "r"); H.p([[12, 31], [16, 21], [20, 12], [24, 22], [28, 31]], "y");
+            H.l(5, 37, 35, 31, "N", 4); H.l(5, 31, 35, 37, "n", 4); }],
+          palos: [42, 26, (H) => { [[2, 5, 40, 3, "n"], [1, 9, 39, 8, "N"], [3, 13, 41, 13, "n"], [1, 17, 40, 18, "N"], [3, 21, 39, 23, "n"]].forEach(([a, b, c, d, k]) => H.l(a, b, c, d, k, 3)); H.r(13, 1, 4, 24, "r"); H.r(27, 1, 4, 24, "r"); }],
+          diana: [40, 40, (H) => { H.e(20, 20, 19, 19, "r"); H.e(20, 20, 15, 15, "w"); H.e(20, 20, 11, 11, "r"); H.e(20, 20, 7, 7, "w"); H.e(20, 20, 3.5, 3.5, "r"); }],
+          dardo: [32, 12, (H) => { H.l(6, 6, 25, 6, "G", 1.8); H.p([[24, 3], [31, 6], [24, 9]], "S"); H.p([[1, 1], [8, 6], [1, 11]], "b"); }],
+          carteraPalos: [56, 44, (H) => {
+            H.l(9, 12, 40, 2, "n", 3); H.l(13, 13, 47, 6, "N", 3); H.l(7, 10, 30, 1, "N", 3);
+            H.r(3, 12, 50, 29, "n"); H.r(3, 12, 50, 3, "o"); H.p([[3, 15], [53, 15], [53, 25], [30, 29], [3, 25]], "N");
+            H.r(42, 20, 10, 8, "y"); H.r(44, 22, 4, 4, "Y"); H.l(6, 37, 50, 37, "N", 1);
+          }],
+          /* 008 fin de mes (3-nov-2026): fachadas de una calle española, la cruz de farmacia y el móvil */
+          fachada: [40, 62, (H) => { H.r(1, 5, 38, 56, "o"); H.r(0, 1, 40, 5, "n"); for (let f = 0; f < 4; f++) for (let c = 0; c < 3; c++) { const x = 6 + c * 12, y = 10 + f * 10; H.r(x, y, 6, 7, "C"); H.r(x + 1, y + 1, 2, 2, "c"); H.r(x - 2, y, 2, 7, "V"); H.r(x + 6, y, 2, 7, "V"); H.r(x - 2, y + 7, 10, 1.4, "S"); } H.r(1, 50, 38, 1.5, "N"); H.r(15, 51, 10, 10, "N"); H.r(4, 53, 8, 6, "c"); H.r(28, 53, 8, 6, "c"); }],
+          fachadaB: [34, 54, (H) => { H.r(1, 4, 32, 50, "q"); H.r(0, 1, 34, 4, "m"); for (let f = 0; f < 4; f++) for (let c = 0; c < 2; c++) { const x = 6 + c * 15, y = 9 + f * 9; H.r(x, y, 7, 6, "C"); H.r(x + 1, y + 1, 2, 2, "c"); H.r(x - 2, y, 2, 6, "m"); H.r(x + 7, y, 2, 6, "m"); H.r(x - 2, y + 6, 11, 1.4, "S"); } H.r(1, 44, 32, 1.5, "N"); H.r(12, 45, 10, 9, "n"); H.r(3, 47, 7, 5, "c"); H.r(24, 47, 7, 5, "c"); }],
+          farmacia: [30, 30, (H) => { H.r(10, 1, 10, 28, "V"); H.r(1, 10, 28, 10, "V"); H.r(12, 3, 6, 24, "v"); H.r(3, 12, 24, 6, "v"); }],
+          movil: [24, 42, (H) => { H.r(1, 1, 22, 40, "S"); H.r(3, 5, 18, 29, "c"); H.r(4, 6, 6, 2, "w"); H.r(9, 2, 6, 1.5, "G"); H.e(12, 37.5, 2, 2, "G"); }],
+          /* 009 (3-nov-2026): banderitas sin mástil para la punta de cada línea de una gráfica: EE. UU., zona euro (doce estrellas) y Japón */
+          chapaUS: [36, 24, (H) => { for (let i = 0; i < 11; i++) H.r(1, 1 + 2 * i, 34, 2, i % 2 ? "w" : "r"); H.r(1, 1, 15, 12, "b"); [[3, 3], [7, 3], [11, 3], [5, 6], [9, 6], [13, 6], [3, 9], [7, 9], [11, 9]].forEach(([x, y]) => H.r(x, y, 1.4, 1.4, "w")); }],
+          chapaEU: [36, 24, (H) => { H.r(1, 1, 34, 22, "b"); for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * Math.PI; H.r(18 + 7 * Math.cos(a) - 0.8, 12 + 7 * Math.sin(a) - 0.8, 1.6, 1.6, "y"); } }],
+          chapaJP: [36, 24, (H) => { H.r(1, 1, 34, 22, "w"); H.e(18, 12, 6, 6, "r"); }],
+          /* 010-deuda-vence (3-nov-2026): la bomba de relojería del original (esfera sin agujas: la aguja la anima la escena), la chispa, la mascarilla de la pandemia y el recibo */
+          bomba: [44, 46, (H) => { H.l(22, 9, 27, 4, "N", 1.6); H.l(27, 4, 33, 3, "N", 1.6); H.r(17, 7, 10, 6, "G"); H.r(17, 7, 10, 2, "l"); H.e(22, 28, 18, 17, "S"); H.e(15, 20, 4, 3, "G"); H.e(22, 29, 10, 10, "o"); H.e(22, 29, 8.4, 8.4, "w");
+            [[22, 21], [30, 29], [22, 37], [14, 29]].forEach(([x, y]) => H.r(x - 0.6, y - 0.6, 1.4, 1.4, "k")); }],
+          chispa: [12, 12, (H) => { H.e(6, 6, 3, 3, "y"); H.l(6, 0, 6, 12, "y", 1); H.l(0, 6, 12, 6, "y", 1); H.l(2, 2, 10, 10, "r", 0.8); H.l(10, 2, 2, 10, "r", 0.8); H.e(6, 6, 1.4, 1.4, "w"); }],
+          mascarilla: [44, 26, (H) => { H.l(1, 5, 10, 8, "w", 1.4); H.l(1, 21, 10, 17, "w", 1.4); H.l(43, 5, 34, 8, "w", 1.4); H.l(43, 21, 34, 17, "w", 1.4);
+            H.p([[9, 5], [35, 5], [37, 13], [35, 21], [9, 21], [7, 13]], "c"); [10, 14, 18].forEach((y) => H.l(10, y, 34, y, "C", 1)); H.r(9, 5, 26, 1.5, "w"); }],
+          recibo: [30, 40, (H) => { H.p([[1, 1], [29, 1], [29, 36], [26, 39], [23, 36], [20, 39], [17, 36], [14, 39], [11, 36], [8, 39], [5, 36], [1, 39]], "w");
+            H.r(4, 5, 14, 2, "G"); [11, 15, 19, 23].forEach((y) => { H.r(4, y, 12, 1.4, "l"); H.r(20, y, 6, 1.4, "l"); }); H.r(4, 29, 22, 2, "k"); }],
+          // 006 v4 (4-nov-2026): la tienda, la fábrica y el carro de dinero de la economía (fila 2 del 006)
+          tienda: [48, 44, (H) => { H.r(4, 14, 40, 29, "o"); H.p([[1, 14], [6, 3], [42, 3], [47, 14]], "r"); for (let x = 8; x < 44; x += 10) H.p([[x, 3], [x + 5, 3], [x + 4, 14], [x - 1, 14]], "w");
+            H.r(8, 20, 14, 23, "n"); H.r(10, 22, 10, 10, "c"); H.r(26, 20, 15, 12, "c"); H.r(27, 21, 3, 10, "w"); H.r(1, 42, 46, 2, "G"); }],
+          fabrica: [56, 46, (H) => { H.r(40, 2, 7, 22, "N"); H.r(40, 2, 7, 3, "r"); H.p([[2, 45], [2, 22], [14, 14], [14, 22], [26, 14], [26, 22], [38, 14], [38, 22], [54, 22], [54, 45]], "l");
+            [6, 18, 30, 42].forEach((x) => H.r(x, 28, 7, 6, "c")); H.r(22, 36, 10, 9, "n"); H.r(0, 44, 56, 2, "G"); H.e(48, 1, 4, 2, "l"); }],
+          /* 007 v4 (4-nov-2026): la misma fábula con ardillas, bellotas, piñones (el dinero) y piñas (la moneda nueva) */
+          ardilla: [36, 44, (H) => ARDILLA(H, "neutro")],
+          ardillaContenta: [36, 44, (H) => ARDILLA(H, "contento")],
+          ardillaTriste: [36, 44, (H) => ARDILLA(H, "triste")],
+          ardillaGafas: [36, 44, (H) => ARDILLA(H, "gafas")],
+          ardillaMano: [36, 44, (H) => ARDILLA(H, "mano")],
+          ardillaRey: [36, 44, (H) => ARDILLA(H, "rey")],
+          ardillaPaja: [36, 44, (H) => ARDILLA(H, "paja")],
+          ardillaCome: [36, 44, (H) => ARDILLA(H, "come")],
+          ardillaPinones: [36, 44, (H) => ARDILLA(H, "pinones")],
+          bellota: [18, 24, (H) => { H.r(8, 0.5, 2.2, 4, "N"); H.e(9, 14.5, 6.6, 8, "Y"); H.e(6.6, 14, 1.6, 4, "y"); H.r(8, 21.6, 2, 2, "N");
+            H.e(9, 8.6, 8.4, 4.4, "N"); [[3, 7.4], [7, 6.4], [11, 6.4], [15, 7.4], [5, 9.6], [9, 9.4], [13, 9.6]].forEach(([x, y]) => H.r(x, y, 1.4, 1.2, "n")); }],
+          pinon: [12, 20, (H) => { H.p([[6, 1], [9.4, 7], [10.6, 13], [9, 18], [6, 19.2], [3, 18], [1.4, 13], [2.6, 7]], "o"); H.e(4.4, 9, 1, 3, "w"); H.e(8.8, 13, 0.9, 3.6, "y"); H.r(5.2, 0.6, 1.6, 2.4, "N"); }],
+          pina: [24, 32, (H) => { H.r(11, 0.5, 2.4, 4, "V"); H.e(12, 17.5, 10, 13.5, "n"); RETICULA(H, 12, 17.5, 10, 13.5, 4); }],
+          abono: [32, 38, (H) => { H.p([[6, 9], [26, 9], [30, 36], [2, 36]], "o"); H.p([[10, 2], [22, 2], [20, 9], [12, 9]], "o"); H.r(10, 8, 12, 2.4, "N");
+            H.r(15, 18, 2, 12, "V"); H.e(11.6, 19, 4.6, 2.6, "v"); H.e(20.4, 16, 4.6, 2.6, "v"); H.l(9, 19, 14, 19, "V", 0.8); H.l(18, 16, 23, 16, "V", 0.8); H.r(8, 30, 16, 2, "n"); }],
+          carteraPinas: [56, 48, (H) => {
+            [[14, 2], [26, 0], [38, 3]].forEach(([x, y]) => { H.e(x + 6, y + 10, 5.6, 9, "n"); RETICULA(H, x + 6, y + 10, 5.6, 9, 3.4); });
+            H.r(3, 16, 50, 29, "n"); H.r(3, 16, 50, 3, "o"); H.p([[3, 19], [53, 19], [53, 29], [30, 33], [3, 29]], "N");
+            H.r(42, 24, 10, 8, "y"); H.r(44, 26, 4, 4, "Y"); H.l(6, 41, 50, 41, "N", 1);
+          }],
+        };
+        /* las escamas de la piña: una retícula de rombos oscuros, solo dentro del óvalo */
+        function RETICULA(H, cx, cy, rx, ry, paso) {
+          const dentro = (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 0.8;
+          for (let k = -8; k <= 8; k++) for (const s of [1, -1]) for (let u = -ry; u <= ry; u += 0.4) { const x = cx + k * paso + s * u * 0.75, y = cy + u; if (dentro(x, y)) H.r(x - 0.5, y - 0.5, 1.1, 1.1, "N"); }
+        }
+        /* la ardilla de la fábula (007 v4): sentada, de frente, con la cola a la izquierda.
+           cara = neutro, contento, triste, gafas (de sol), mano (tendida), rey (corona), paja (sombrero de agricultora),
+           come (mordisquea una bellota), pinones (con piñones en las manos) */
+        function ARDILLA(H, cara) {
+          // la cola: grande, a la izquierda, con la punta enroscada hacia la cabeza
+          H.e(8.5, 27, 7.5, 13.5, "N"); H.e(8.4, 10.6, 6.6, 5.8, "N"); H.e(7.6, 28.4, 4.2, 10.4, "n"); H.e(7.6, 10.8, 3.6, 3, "n"); H.l(5, 18, 6, 39, "N", 0.8); H.l(10, 18, 10.6, 38, "N", 0.8);
+          // el cuerpo sentado, la barriga y las patas de atrás
+          H.e(22.5, 33, 8.6, 9.4, "n"); H.e(22.5, 35, 5.2, 6.4, "o");
+          H.e(16.5, 39.6, 4, 3, "n"); H.e(28.5, 39.6, 4, 3, "n"); H.e(15.8, 42, 3.6, 1.5, "N"); H.e(29.2, 42, 3.6, 1.5, "N");
+          // las orejas (con su pincel oscuro) y la cabeza
+          H.p([[15, 12], [16, 2.6], [19.6, 9]], "n"); H.p([[25.4, 9], [29, 2.6], [30, 12]], "n");
+          H.l(16, 3, 16.4, 6, "N", 1.2); H.l(29, 3, 28.6, 6, "N", 1.2);
+          H.e(22.5, 15.5, 8.2, 7.2, "n"); H.e(22.5, 19, 5.4, 3.6, "o");
+          if (cara === "paja") { H.e(22.5, 9, 11.5, 2.2, "y"); H.r(17, 3.6, 11, 5.6, "y"); H.r(17, 7, 11, 1.6, "r"); }
+          if (cara === "rey") { H.p([[17, 9.4], [17, 3.4], [19.8, 6], [22.5, 2.2], [25.2, 6], [28, 3.4], [28, 9.4]], "y"); H.e(22.5, 6.6, 1.3, 1.3, "r"); H.r(17, 8.4, 11, 1.4, "Y"); }
+          // los ojos
+          if (cara === "gafas") { H.r(16, 12.6, 5.4, 3.6, "k"); H.r(23.6, 12.6, 5.4, 3.6, "k"); H.l(21, 13.4, 24, 13.4, "k", 1); H.r(17, 13, 1.4, 1, "w"); H.r(24.6, 13, 1.4, 1, "w"); }
+          else { H.r(18.4, 13, 2.2, 2.8, "k"); H.r(24.4, 13, 2.2, 2.8, "k"); H.r(18.4, 13, 1, 1, "w"); H.r(24.4, 13, 1, 1, "w"); }
+          if (cara === "triste") { H.l(17, 11.6, 20.4, 10.6, "N", 1); H.l(24.6, 10.6, 28, 11.6, "N", 1); H.r(17.4, 16.2, 1.4, 2.4, "c"); }
+          // la nariz, la boca y los dientes de roedor
+          H.r(21.5, 16.6, 2.2, 1.5, "k");
+          if (cara === "contento") { H.p([[19, 18.6], [26, 18.6], [24.6, 21.8], [20.4, 21.8]], "k"); H.r(21.4, 18.6, 2.3, 1.6, "w"); }
+          else if (cara === "triste") { H.l(19.6, 20.8, 22.6, 19.2, "k", 1); H.l(22.6, 19.2, 25.6, 20.8, "k", 1); }
+          else { H.l(20.2, 18.8, 22.6, 19.8, "k", 1); H.l(22.6, 19.8, 25, 18.8, "k", 1); H.r(21.5, 19.6, 2.2, 1.8, "w"); }
+          // las manos
+          if (cara === "mano") { H.e(20.4, 26, 1.9, 1.7, "N"); H.l(27, 26.6, 33.2, 20.6, "n", 3.2); H.e(33.6, 20, 2.2, 2.2, "N"); }
+          else if (cara === "come") { H.e(22.5, 24.4, 3, 3.6, "Y"); H.e(22.5, 21.6, 3.4, 1.8, "N"); H.e(19, 25.4, 1.8, 1.8, "N"); H.e(26, 25.4, 1.8, 1.8, "N"); }
+          else if (cara === "pinones") { [[17.4, 26], [27.6, 26]].forEach(([x, y]) => { H.e(x, y, 2.8, 1.8, "o"); H.e(x - 1.2, y - 1.4, 1, 1.6, "o"); H.e(x + 1.2, y - 1.6, 1, 1.6, "o"); }); H.e(17.4, 27.6, 2, 1.6, "N"); H.e(27.6, 27.6, 2, 1.6, "N"); }
+          else { H.e(20.4, 26, 1.9, 1.7, "N"); H.e(24.6, 26, 1.9, 1.7, "N"); }
+        }
+        /* el mono de la fábula: sentado, de frente; cara = neutro, contento, triste, gafas (de sol), mano (tendida), rey (corona) */
+        function MONO(H, cara) {
+          const d = 4;
+          if (cara === "rey") { H.p([[10, 7.5], [10, 1], [14, 4], [18, 0.5], [22, 4], [26, 1], [26, 7.5]], "y"); H.e(18, 5, 1.4, 1.4, "r"); }
+          H.e(8, 12 + d, 3.4, 3.8, "n"); H.e(28, 12 + d, 3.4, 3.8, "n"); H.e(8, 12 + d, 1.6, 2, "s"); H.e(28, 12 + d, 1.6, 2, "s");
+          if (cara === "rey") { H.e(18, 13 + d, 9, 8, "n"); H.r(10, 7.5, 16, 2, "Y"); } else H.e(18, 12 + d, 9, 8.5, "n");
+          H.e(18, 31 + d, 9.5, 9, "n"); H.e(18, 32 + d, 5.5, 6, "s");
+          H.e(15, 11 + d, 3.3, 3, "s"); H.e(21, 11 + d, 3.3, 3, "s"); H.e(18, 15 + d, 6.5, 4.6, "s");
+          if (cara === "gafas") { H.r(11.5, 9 + d, 5.5, 3.6, "k"); H.r(19, 9 + d, 5.5, 3.6, "k"); H.l(16, 10 + d, 20, 10 + d, "k", 1); }
+          else { H.r(14, 10 + d, 1.8, 2.2, "k"); H.r(20.4, 10 + d, 1.8, 2.2, "k"); }
+          if (cara === "triste") { H.l(13, 9.2 + d, 16, 8 + d, "N", 0.9); H.l(20, 8 + d, 23, 9.2 + d, "N", 0.9); }
+          H.r(16.4, 14 + d, 1, 1, "N"); H.r(19, 14 + d, 1, 1, "N");
+          if (cara === "contento") H.p([[13.6, 15.8 + d], [22.4, 15.8 + d], [20.4, 19.4 + d], [15.6, 19.4 + d]], "k");   // 007 (QA): sonrisa abierta, que se vea a tamaño de escena
+          else if (cara === "gafas" || cara === "mano") { H.l(14, 16.4 + d, 18, 18.4 + d, "k", 1); H.l(18, 18.4 + d, 22, 16.4 + d, "k", 1); }
+          else if (cara === "triste") { H.l(14, 18.6 + d, 18, 16.6 + d, "k", 1); H.l(18, 16.6 + d, 22, 18.6 + d, "k", 1); }
+          else H.l(15, 17.6 + d, 21, 17.6 + d, "k", 1);
+          H.l(10, 25 + d, 6, 33 + d, "n", 3.4); H.e(6, 34 + d, 2.3, 2.3, "s");
+          if (cara === "mano") { H.l(26, 25 + d, 33, 18 + d, "n", 3.4); H.e(33.5, 17 + d, 2.4, 2.4, "s"); }
+          else { H.l(26, 25 + d, 30, 33 + d, "n", 3.4); H.e(30, 34 + d, 2.3, 2.3, "s"); }
+          H.e(12, 38.5 + d, 4, 1.8, "n"); H.e(24, 38.5 + d, 4, 1.8, "n");
+        }
+        const CACHE = {};
+        window.PIXART = function (nombre, px, sinContorno) {
+          px = px || 8; const key = nombre + "|" + px + "|" + (sinContorno ? 1 : 0);
+          if (CACHE[key]) return CACHE[key];
+          const D = DIB[nombre]; if (!D) throw new Error("PIXART: no hay dibujo " + nombre);
+          const [w, h, dib] = D, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+          const c = cv.getContext("2d"), usados = new Set();
+          const col = (k) => { usados.add(k); return hexDe(k); };
+          const H = {
+            r: (x, y, ww, hh, k) => { c.fillStyle = col(k); c.fillRect(x, y, ww, hh); },
+            e: (x, y, rx, ry, k) => { c.fillStyle = col(k); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI); c.fill(); },
+            o: (x, y, rx, ry, k, gw) => { c.strokeStyle = col(k); c.lineWidth = gw || 1; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI); c.stroke(); },
+            p: (pts, k) => { c.fillStyle = col(k); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); },
+            l: (x1, y1, x2, y2, k, gw) => { c.strokeStyle = col(k); c.lineWidth = gw || 1; c.lineCap = "round"; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); },
+          };
+          dib(H);
+          const datos = c.getImageData(0, 0, w, h).data, lista = [...usados].map((k) => [k, rgbDe(hexDe(k))]);
+          const M = [];
+          for (let y = 0; y < h; y++) { const fila = []; for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4; if (datos[i + 3] < 110) { fila.push(null); continue; }
+            let mejor = null, dm = 1e9; lista.forEach(([k, [r, g, b]]) => { const d = (datos[i] - r) ** 2 + (datos[i + 1] - g) ** 2 + (datos[i + 2] - b) ** 2; if (d < dm) { dm = d; mejor = k; } });
+            fila.push(mejor); } M.push(fila); }
+          if (!sinContorno) {
+            const lleno = (x, y) => y >= 0 && y < h && x >= 0 && x < w && M[y][x] && M[y][x] !== "#";
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!M[y][x] && (lleno(x - 1, y) || lleno(x + 1, y) || lleno(x, y - 1) || lleno(x, y + 1))) M[y][x] = "#";
+          }
+          let r = "";
+          for (let y = 0; y < h; y++) { let x = 0; while (x < w) { const k = M[y][x]; if (!k) { x++; continue; } let x2 = x; while (x2 + 1 < w && M[y][x2 + 1] === k) x2++;
+            r += '<rect x="' + x + '" y="' + y + '" width="' + (x2 - x + 1.04) + '" height="1.04" fill="var(' + (k === "#" ? "--tinta" : CV[k]) + ')"/>'; x = x2 + 1; } }
+          return (CACHE[key] = '<svg class="pix" width="' + w * px + '" height="' + h * px + '" viewBox="0 0 ' + w + " " + h + '" shape-rendering="crispEdges" style="display:block">' + r + "</svg>");
+        };
+        window.PIXART.lista = Object.keys(DIB);
+        window.PIXART.registra = (nombre, dib) => { DIB[nombre] = dib; window.PIXART.lista = Object.keys(DIB); };
+        /* 006 v4 (4-nov-2026): TIRA(capa, pre) · EL CIRCUITO en pequeño, la pieza que se queda arriba (de la deuda del mundo
+           a las opciones): el Gobierno → obras → gente → banco → otra vez al Gobierno, con las flechas en marcha, y el recibo
+           DEUDA DEL GOBIERNO que sigue creciendo. Devuelve { win, barra, gira(tl, t, d), crece(tl, t, d, ancho) }. */
+        window.TIRA = function (capa, pre) {
+          const w = document.createElement("div"); w.className = "w95 tira95"; w.id = pre + "-tira";
+          w.innerHTML = '<div class="w95-tit"><span data-pix="edificio" data-px="2"></span>El circuito<span class="tira-v">sigue en marcha</span></div>' +
+            '<div class="w95-cuerpo tira-c">' +
+            '<svg class="tira-svg" width="420" height="96" viewBox="0 0 420 96"><g fill="none" stroke="var(--acento)" stroke-width="5" stroke-dasharray="12 8">' +
+            '<path d="M70 34 H94" /><path d="M178 34 H200" /><path d="M286 34 H304" /></g>' +
+            '<g fill="var(--acento)"><path d="M94 27 L104 34 L94 41 Z" /><path d="M200 27 L210 34 L200 41 Z" /><path d="M304 27 L314 34 L304 41 Z" /></g></svg><div class="tira-otra">↺</div>' +
+            '<span class="tira-i" style="left:8px;top:6px" data-art="gobierno" data-px="1.05"></span>' +
+            '<span class="tira-i" style="left:106px;top:14px" data-art="puente" data-px="1"></span>' +
+            '<span class="tira-i" style="left:212px;top:8px" data-art="gente1" data-px="1"></span><span class="tira-i" style="left:238px;top:8px" data-art="gente2" data-px="1"></span><span class="tira-i" style="left:264px;top:8px" data-art="gente3" data-px="1"></span>' +
+            '<span class="tira-i" style="left:316px;top:2px" data-art="banco" data-px="1.05"></span>' +
+            '<div class="tira-rec"><b>DEUDA</b><div class="tira-bar"><i></i></div></div></div>';
+          capa.appendChild(w); PIXAR(w);
+          const barra = w.querySelector(".tira-bar i"), flechas = w.querySelectorAll(".tira-svg path[stroke-dasharray], .tira-svg g:first-child path");
+          return {
+            win: w, barra,
+            gira: (tl, t, d) => tl.fromTo(flechas, { strokeDashoffset: 0 }, { strokeDashoffset: -20 * Math.max(4, Math.round(d * 6)), duration: d, ease: "none" }, t),
+            crece: (tl, t, d, a) => tl.to(barra, { width: a, duration: d, ease: "steps(" + Math.max(3, Math.round(d * 12)) + ")" }, t),
+          };
+        };
+        /* 007 v4 (4-nov-2026): la ventanita TIPOS DE INFLACIÓN, la pieza que se queda y se va llenando del 1 al 5.
+           TIPOS95(el, n) rellena el (un div.tipos95) con el título y las cinco líneas; se ven las n primeras. Devuelve las líneas. */
+        window.TIPOS95 = function (el, n) {
+          const L = ["1 DEMANDA", "2 COSTES", "3 PRODUCCIÓN", "4 MONETARIA", "5 HIPERINFLACIÓN"];
+          el.innerHTML = '<div class="tt">TIPOS DE INFLACIÓN</div><div class="tl">' + L.map((x, k) => '<div style="opacity:' + (k < n ? 1 : 0) + '">' + x + "</div>").join("") + "</div>";
+          return [...el.querySelectorAll(".tl div")];
+        };
+        window.PIXAR = function (raiz) {
+          raiz.querySelectorAll("[data-pix]").forEach((el) => { el.innerHTML = PIX(el.getAttribute("data-pix"), +(el.getAttribute("data-px") || 6)); });
+          raiz.querySelectorAll("[data-art]").forEach((el) => { el.innerHTML = PIXART(el.getAttribute("data-art"), +(el.getAttribute("data-px") || 8)); });
+          LIMITES(raiz);
+        };
+        /* 4-nov-2026 : cada dibujo pixel y su caja quedan
+           marcados para el revisor de maquetación (npx hyperframes inspect / check): la caja que contiene un dibujo y el cuerpo de
+           cada ventana son límites (data-layout-boundary), y un dibujo que se salga de su caja sale como container_overflow.
+           Un dibujo que DEBE salirse (vuela, asoma a propósito) se marca con data-layout-allow-overflow. */
+        window.LIMITES = function (raiz) {
+          raiz.querySelectorAll(".w95-cuerpo").forEach((c) => c.setAttribute("data-layout-boundary", ""));
+          raiz.querySelectorAll("[data-pix], [data-art]").forEach((el) => {
+            if (getComputedStyle(el).display === "inline") el.style.display = "inline-block";
+            const p = el.parentElement;
+            if (p && !p.hasAttribute("data-composition-id") && !/-capa$/.test(p.id || "") && p.id !== "root") p.setAttribute("data-layout-boundary", "");
+          });
+          ENCAJA(raiz);
+        };
+        /* 4-nov-2026: ningún dibujo es más grande que su caja. Si el dibujo (con su data-px) no cabe en el hueco de dentro de la
+           caja que lo contiene, se encoge entero (sin deformarlo) hasta caber, con 6 px de aire. Medido sin transformaciones
+           (clientWidth), así que da igual que la escena esté entrando con zoom. Lo que debe salirse lleva data-layout-allow-overflow. */
+        window.ENCAJA = function (raiz) {
+          raiz.querySelectorAll("[data-pix], [data-art]").forEach((el) => {
+            if (el.closest("[data-layout-allow-overflow]")) return;
+            const v = el.querySelector("svg"), p = el.parentElement;
+            if (!v || !p || p.hasAttribute("data-composition-id") || /-capa$/.test(p.id || "")) return;
+            const cs = getComputedStyle(p), pos = getComputedStyle(el).position;
+            const aw = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 6;
+            const ah = p.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 6;
+            if (aw < 20 || ah < 20) return;
+            // un dibujo suelto (absolute) solo se encoge si además se sale de la caja por su sitio
+            const x0 = pos === "absolute" ? el.offsetLeft : 0, y0 = pos === "absolute" ? el.offsetTop : 0;
+            const w = +v.getAttribute("width"), h = +v.getAttribute("height");
+            const k = Math.min(1, (aw - Math.max(0, x0)) / w, (ah - Math.max(0, y0)) / h);
+            if (k < 0.98 && k > 0.2) { v.setAttribute("width", Math.floor(w * k)); v.setAttribute("height", Math.floor(h * k)); }
+          });
+        };
+      })();
+    </script>
+    <script>
+      /* FÁBRICA: cada personaje llega de su carpeta (personajes/CONTRATO.md). Antes de cargar sus .js se apuntan los globales
+         que hay; después se busca el objeto nuevo con montar() y se guarda en FABRICA_RIGS[hueco] (X = izquierda, B = derecha).
+         Su pix.js (opcional) deja window.PIX_PERSONAJE = { icono, cara, mini } y se registra como pjB / pjBCara / pjBMini. */
+      window.FABRICA_RIGS = {};
+      window.__fabricaAntes = function () { window.__fabricaClaves = new Set(Object.keys(window)); };
+      window.__fabricaCaptura = function (hueco, global) {
+        let r = global ? window[global] : null;
+        if (!r) { const nuevas = Object.keys(window).filter((k) => !window.__fabricaClaves.has(k) && window[k] && typeof window[k].montar === "function"); r = nuevas.length ? window[nuevas[nuevas.length - 1]] : null; }
+        if (!r || typeof r.montar !== "function") throw new Error("El personaje del hueco " + hueco + " no deja ningún objeto con montar()");
+        window.FABRICA_RIGS[hueco] = r;
+      };
+      window.__fabricaPix = function (hueco) {
+        const P = window.PIX_PERSONAJE; window.PIX_PERSONAJE = null;
+        if (!P) return;
+        if (P.icono) PIX.registra("pj" + hueco, P.icono);
+        if (P.cara) PIXART.registra("pj" + hueco + "Cara", P.cara);
+        if (P.mini) PIXART.registra("pj" + hueco + "Mini", P.mini);
+      };
+    </script>
+    <!--FONDO_SCRIPT-->
+    <!--RIG_SCRIPT-->
+    <style>
+      /* PLANTILLA DEL REEL · ESTILO ORDENADOR DE LOS 90
+         Capas (de abajo arriba): escritorio (#fondo: cielo, nubes, colinas y prado con paralaje) · escenas (ventanas) · personajes
+         (de pie en el prado) · barra de tareas · rótulo, indicador y subtítulos.
+         Los colores y la caja de subtítulos salen de config.json (construir.py rellena los __MARCADORES__ y el bloque :root).
+         Este archivo no se edita a mano en el proyecto: se edita motor/index.plantilla.html y se vuelve a construir.
+         ZONA UTIL de Instagram: arriba 220 px, derecha 120 px (x > 960), abajo 380 px (y > 1540). */
+      /* Fuentes metidas en el proyecto (OFL, Google Fonts): nada se descarga al renderizar */
+      @font-face { font-family: "Montserrat"; font-style: normal; font-weight: 100 900; src: url("fuentes/montserrat-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Plex"; font-style: normal; font-weight: 500; src: url("fuentes/plexmono-500-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Plex"; font-style: normal; font-weight: 700; src: url("fuentes/plexmono-700-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Pixel"; font-style: normal; font-weight: 400; src: url("fuentes/silkscreen-400-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Pixel"; font-style: normal; font-weight: 700; src: url("fuentes/silkscreen-700-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Terminal"; font-style: normal; font-weight: 400; src: url("fuentes/vt323-latin.woff2") format("woff2"); }
+      /*PALETA*/
+      /* tonos del ordenador que no cambian de una marca a otra (biseles de Windows, carpeta, piel de los avatares) */
+      :root {
+        --bisel: #ffffff; --gris-claro: #dfdfdf; --gris-osc: #808080; --gris-sombra: #404040;
+        --carpeta: #f4c430; --carpeta-osc: #b8860b; --verde: #6cc06f; --verde-osc: #2f7d3a; --marron: #c98a44;
+        --piel: #f3cfae; --piel-osc: #dba57f; --piel-gris: #d9d4c3; --celeste: #8fd3f0; --celeste-osc: #3d8fc4; --rosa: #f7a3bd; --rosa-osc: #d9718f; --rosa-luz: #fcd3e0;
+        --marron-osc: #8a5524; --crema: #fff1bf; --granate: #8c2a32; --traje: #3a3947; --acento-2: #2a6fd6; --alarma-2: #f07a6a;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--apoyo3); }
+      body { font-family: "Plex", monospace; color: var(--tinta); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--apoyo3); }
+      /* ---------- ESCRITORIO: prado verde bajo cielo azul (dibujo propio en SVG, lo monta el script); capas con paralaje ---------- */
+      #fondo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 0; overflow: hidden; background: var(--fondo); }
+      #fondo .capa { position: absolute; left: 0; top: 0; }
+
+      /* ---------- BARRA DE TAREAS de Windows 98, pegada abajo (por encima de los personajes) ---------- */
+      #barra-tareas { position: absolute; left: 0; top: 1850px; width: 1080px; height: 70px; z-index: 55; background: var(--apoyo1); border-top: 3px solid var(--gris-claro);
+        box-shadow: inset 0 3px 0 var(--bisel); display: flex; align-items: center; gap: 8px; padding: 0 16px 0 10px; overflow: hidden; }
+      .bt { height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font: 700 26px "Plex", monospace; white-space: nowrap; background: var(--apoyo1);
+        border: 3px solid; border-color: var(--bisel) var(--tinta) var(--tinta) var(--bisel); box-shadow: inset -2px -2px 0 var(--gris-osc); }
+      .bt[data-on="1"] { border-color: var(--tinta) var(--bisel) var(--bisel) var(--tinta); box-shadow: inset 2px 2px 0 var(--gris-osc); background: var(--gris-claro); }
+      #bt-inicio { font-size: 28px; }
+      #bt-ventana { position: relative; width: 250px; overflow: hidden; }
+      #bt-ventana span.n { position: absolute; left: 12px; top: 8px; opacity: 0; }
+      #bt-reloj { margin-left: auto; height: 54px; display: flex; align-items: center; padding: 0 16px; font: 500 26px "Plex", monospace;
+        border: 3px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); }
+
+      /* ---------- RÓTULO (columna TEXTO de PANTALLA): etiqueta píldora arriba a la izquierda de la pantalla ---------- */
+      #rotulos { position: absolute; left: 50px; top: 236px; width: 600px; height: 76px; z-index: 60; }
+      .rotulo { position: absolute; left: 0; top: 0; opacity: 0; }
+      .rotulo .rl { display: inline-flex; align-items: center; gap: 0.45em; padding: 8px 20px 10px; background: var(--papel); border: 4px solid var(--tinta);
+        box-shadow: 7px 7px 0 rgba(var(--tinta-rgb), 0.45); font: 700 40px "Plex", monospace; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+      .rotulo .rw { display: inline-block; position: relative; }
+      .rotulo .rw.clave .bw { background: var(--acento); color: var(--papel); padding: 0 6px; }
+      .rotulo .rw .t { display: inline-block; }
+      .rotulo .sub { display: none; }
+
+      /* ---------- INDICADOR: el sistema que se va completando (un bloque por escena) ---------- */
+      #sistema { position: absolute; left: 676px; top: 240px; width: 284px; height: 66px; z-index: 60; display: flex; align-items: center; gap: 10px;
+        padding: 0 12px; background: var(--apoyo1); border: 3px solid; border-color: var(--bisel) var(--tinta) var(--tinta) var(--bisel); box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.45); }
+      #sistema b { font: 700 20px "Pixel", monospace; white-space: nowrap; }
+      #sistema .seg { display: flex; gap: 3px; flex: 1; height: 30px; padding: 3px; background: var(--papel); border: 2px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); }
+      #sistema .seg i { flex: 1; background: var(--acento); opacity: 0; }
+
+      /* ---------- SUBTÍTULOS: cajita clara en el marco, letra monoespaciada; la palabra que suena, invertida ---------- */
+      #subs { position: absolute; left: __SUBS_IZQ__px; top: __SUBS_ARR__px; width: __SUBS_ANCHO__px; height: 120px; z-index: 60; }
+      .trozo { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; gap: 0; white-space: nowrap; opacity: 0;
+        padding: 12px 18px 14px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 9px 9px 0 rgba(var(--tinta-rgb), 0.4);
+        font: 700 52px "Plex", monospace; line-height: 1.12; letter-spacing: -0.01em; }
+      .pal { display: inline-block; padding: 0 0.28em; }
+      .pal[data-on="1"] { background: var(--acento); color: var(--papel); }
+
+      /* ---------- CLASES GLOBALES PARA LAS ESCENAS (ventanas de Windows 95/98, grandes para el móvil) ---------- */
+      .w95 { position: absolute; background: var(--apoyo1); padding: 7px; border: 3px solid; border-color: var(--gris-claro) var(--tinta) var(--tinta) var(--gris-claro);
+        box-shadow: inset 3px 3px 0 var(--bisel), inset -3px -3px 0 var(--gris-osc), 16px 18px 0 rgba(var(--tinta-rgb), 0.3); font-family: "Plex", monospace; }
+      .w95-tit { height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 8px 0 14px; background: linear-gradient(90deg, var(--acento), var(--acento-2)); color: var(--papel); font: 700 36px "Plex", monospace; white-space: nowrap; overflow: hidden; }
+      .w95-tit.alarma { background: linear-gradient(90deg, var(--apoyo2), var(--alarma-2)); }
+      .w95-tit.inactiva { background: var(--gris-osc); color: var(--papel); }
+      .w95-btns { margin-left: auto; display: flex; gap: 4px; }
+      .w95-btns i { width: 48px; height: 42px; display: flex; align-items: center; justify-content: center; font: 700 30px "Plex", monospace; font-style: normal; color: var(--tinta); line-height: 1;
+        background: var(--apoyo1); border: 3px solid; border-color: var(--bisel) var(--tinta) var(--tinta) var(--bisel); box-shadow: inset -2px -2px 0 var(--gris-osc); }
+      .w95-menu { display: flex; gap: 34px; padding: 8px 12px 4px; font: 500 30px "Plex", monospace; }
+      .w95-menu span::first-letter { text-decoration: underline; }
+      .w95-cuerpo { position: relative; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); box-shadow: inset 3px 3px 0 var(--gris-sombra); margin-top: 7px; overflow: hidden; }
+      .w95-gris { position: relative; margin-top: 7px; }
+      .w95-boton { display: inline-flex; align-items: center; justify-content: center; gap: 14px; padding: 0 32px; height: 86px; font: 700 40px "Plex", monospace; background: var(--apoyo1); white-space: nowrap;
+        border: 4px solid; border-color: var(--bisel) var(--tinta) var(--tinta) var(--bisel); box-shadow: inset -4px -4px 0 var(--gris-osc), inset 4px 4px 0 var(--gris-claro); }
+      .w95-boton.foco { outline: 4px dotted var(--tinta); outline-offset: -14px; }
+      .w95-prog { position: relative; height: 80px; padding: 8px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); overflow: hidden; }
+      .w95-prog i { display: block; height: 100%; width: 0%; background: repeating-linear-gradient(90deg, var(--acento) 0 36px, transparent 36px 44px); }
+      .w95-prog.alarma i { background: repeating-linear-gradient(90deg, var(--apoyo2) 0 36px, transparent 36px 44px); }
+      .w95-prog.verde i { background: repeating-linear-gradient(90deg, var(--verde-osc) 0 36px, transparent 36px 44px); }
+      .w95-chk { position: relative; display: inline-block; width: 64px; height: 64px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); box-shadow: inset 3px 3px 0 var(--gris-sombra); vertical-align: middle; }
+      .w95-chk svg { position: absolute; left: 6px; top: 8px; opacity: 0; }
+      .pildora { position: absolute; display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px 10px; background: var(--tinta); color: var(--papel); font: 700 38px "Pixel", monospace; white-space: nowrap; box-shadow: 7px 7px 0 rgba(var(--tinta-rgb), 0.35); }
+      .pildora.clara { background: var(--papel); color: var(--tinta); border: 4px solid var(--tinta); }
+      .pildora.alarma { background: var(--apoyo2); color: var(--papel); }
+      .pildora.oro { background: var(--carpeta); color: var(--tinta); border: 4px solid var(--tinta); }
+      .cursor95 { position: absolute; width: 96px; height: 152px; z-index: 30; filter: drop-shadow(6px 6px 0 rgba(var(--tinta-rgb), 0.35)); }
+      .zoom95 { position: absolute; border: 6px dashed var(--tinta); opacity: 0; z-index: 25; }
+      .icono95 { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 700 30px "Plex", monospace; color: var(--papel); white-space: nowrap; text-shadow: 3px 3px 0 var(--tinta); }
+      .icono95 .pix { filter: drop-shadow(5px 5px 0 rgba(var(--tinta-rgb), 0.35)); }
+
+      /* ESCENAS (sub-composiciones): ocupan todo el lienzo, detras de los personajes y de la barra de tareas */
+      .escena { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 10; }
+
+      /* personaje por piezas (sin rig): no se usa en la dupla, se queda escondido */
+      #pj-svg { position: absolute; left: __PJ_IZQ__px; top: __PJ_ARR__px; width: __PJ_ANCHO__px; height: __PJ_ALTO__px; z-index: 50; overflow: hidden; }
+      #contador { display: none; }
+      /* 003 y 004 (3-nov-2026): la barra de estado de la fuente (003), la línea de la fuente (004) y el aviso legal fijo */
+      .estado95 { position: absolute; height: 48px; display: flex; align-items: center; padding: 0 16px; background: var(--apoyo1); border: 3px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc);
+        font: 500 23px "Plex", monospace; white-space: nowrap; box-shadow: 8px 8px 0 rgba(var(--tinta-rgb), 0.3); }
+      .fuente95 { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 14px 8px; background: var(--gris-claro); border-top: 3px solid var(--gris-osc);
+        font: 500 24px "Plex", monospace; color: var(--gris-sombra); white-space: nowrap; overflow: hidden; z-index: 5; }
+      /* 006 v4 (4-nov-2026): la tira de EL CIRCUITO, arriba del todo (y 318-472), y la escena de debajo, más baja */
+      .tira95 { left: 50px; top: 318px; width: 910px; height: 152px; z-index: 6; }   /* 006 v4.1: hasta x 960 (margen de Instagram) */
+      .tira95 .w95-tit { height: 42px; font-size: 26px; gap: 10px; }
+      .tira95 .tira-v { margin-left: auto; padding-right: 8px; font: 500 22px "Plex", monospace; opacity: 0.9; }
+      .tira95 .tira-c { height: 82px; }
+      .tira-svg { position: absolute; left: 0; top: -6px; }
+      .tira-i { position: absolute; }
+      .tira-otra { position: absolute; left: 384px; top: -4px; font: 400 76px "Terminal", monospace; line-height: 1; color: var(--acento); }
+      .tira-rec { position: absolute; left: 440px; top: 6px; width: 450px; height: 66px; }
+      .tira-rec b { display: block; font: 700 24px "Pixel", monospace; color: var(--apoyo2); white-space: nowrap; }
+      .tira-bar { position: relative; margin-top: 6px; height: 30px; }
+      .tira-bar i { position: absolute; left: 0; top: 0; height: 30px; width: 300px; background: repeating-linear-gradient(90deg, var(--apoyo2) 0 26px, var(--papel) 26px 30px); border: 3px solid var(--tinta); box-sizing: border-box; }
+      .baja95 { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.8); transform-origin: 540px 1010px; }
+      /* 007 v4: la ventanita TIPOS DE INFLACIÓN (TIPOS95) */
+      .tipos95 { position: absolute; width: 280px; background: var(--apoyo1); padding: 5px; border: 3px solid; border-color: var(--gris-claro) var(--tinta) var(--tinta) var(--gris-claro);
+        box-shadow: inset 2px 2px 0 var(--bisel), inset -2px -2px 0 var(--gris-osc), 8px 9px 0 rgba(var(--tinta-rgb), 0.3); }
+      .tipos95 .tt { height: 36px; display: flex; align-items: center; padding: 0 8px; background: linear-gradient(90deg, var(--acento), var(--acento-2)); color: var(--papel); font: 700 19px "Plex", monospace; white-space: nowrap; }
+      .tipos95 .tl { margin-top: 5px; background: var(--papel); border: 3px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); padding: 4px 6px; }
+      .tipos95 .tl div { height: 32px; padding: 0 6px; font: 700 23px "Plex", monospace; line-height: 32px; white-space: nowrap; }
+      #aviso-legal { position: absolute; left: 0; top: 1806px; width: 1080px; z-index: 56; text-align: center; pointer-events: none; }
+      #aviso-legal span { display: inline-block; padding: 4px 14px 6px; background: rgba(var(--tinta-rgb), 0.62); color: var(--papel); font: 500 24px "Plex", monospace; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURACION__" data-width="1080" data-height="1920">
+      <div id="fondo"></div>
+
+      <audio id="voz" src="__VOZ__" data-start="0" data-duration="__VOZ_DUR__" data-track-index="2" data-volume="1"></audio>
+      <!--SONIDOS-->
+
+      <!--ESCENAS-->
+
+      <!--PERSONAJE-->
+      <!--RIG_CAJA-->
+
+      <div id="aviso-legal"><span>{{AVISO_LEGAL}}</span></div>
+
+      <div id="barra-tareas">
+        <div class="bt" id="bt-inicio"><span data-pix="logo" data-px="4"></span>Inicio</div>
+        <!--BOTONES_PJ-->
+        <div class="bt" id="bt-ventana" data-on="1"></div>
+        <div id="bt-reloj">19:00</div>
+      </div>
+
+      <div id="rotulos"></div>
+      <div id="sistema"><b>{{SISTEMA}}</b><div class="seg"></div></div>
+      <div id="subs"></div>
+      <div id="contador"></div>
+    </div>
+
+    <script>
+      (function () {
+        const R = window.REEL;
+        const $ = (id) => document.getElementById(id);
+        const tl = gsap.timeline({ paused: true });
+        PIXAR($("barra-tareas"));
+
+        /* ---------- ESCRITORIO: lo dibuja el fondo de la cuenta (plantillas/fondos/<nombre>/fondo.js, copiado a fondo/).
+           window.__escritorio(cx, t) lo mueve con la cámara (paralaje); sin fondo, se queda el color liso. ---------- */
+        window.__escritorio = window.FONDO_MONTA ? window.FONDO_MONTA($("fondo"), window.FONDO) : () => {};
+
+        /* ---------- datos del reel: salen solos de preparar.py (guion + voz), aqui no se escribe nada ---------- */
+        const TROZOS = R.trozos;      // [primera palabra, ultima palabra, palabra clave]
+        const ROTULOS = R.rotulos;    // columna TEXTO de PANTALLA: texto, palabra clave, ventana de tiempo
+
+        /* ---------- rótulos: píldora que se teclea ---------- */
+        const cont = $("rotulos");
+        ROTULOS.forEach((r) => {
+          const d = document.createElement("div"); d.className = "rotulo";
+          const rl = document.createElement("div"); rl.className = "rl"; d.appendChild(rl);
+          r.t.split(" ").forEach((w) => {
+            const s = document.createElement("span"); const esClave = w === r.k;
+            s.className = "rw" + (esClave ? " clave" : "");
+            const bw = document.createElement("span"); bw.className = "bw";
+            const t = document.createElement("span"); t.className = "t"; t.textContent = w; bw.appendChild(t); s.appendChild(bw); rl.appendChild(s);
+          });
+          cont.appendChild(d);
+          // rótulos largos (3-nov-2026; 005, 006, 007, 008, 009 y 010 lo arreglaron cada uno a su manera, esta es la buena):
+          // no pueden pisar el indicador del sistema (x 676). Plex Mono mide 0,62 em por letra (con el tracking), 0,45 em por hueco
+          // entre palabras, y hay 60 px fijos (relleno, borde y la caja de la palabra clave). La letra baja hasta que cabe en
+          // 600 px (mínimo 24 px); si a 24 px no cabe, el rótulo se parte en dos líneas equilibradas (como mucho 26 px).
+          {
+            const pals = r.t.split(" "), LIBRE = 540, em = (ws) => 0.62 * ws.join("").length + 0.45 * (ws.length - 1);
+            const fs = Math.min(40, Math.floor(LIBRE / em(pals)));
+            if (fs >= 24 || pals.length < 2) { if (fs < 40) rl.style.fontSize = Math.max(24, fs) + "px"; }
+            else {
+              let corte = 1, mejor = Infinity;
+              for (let i = 1; i < pals.length; i++) { const m = Math.max(em(pals.slice(0, i)), em(pals.slice(i))) + (/^[·•=→↑↓–—\-€$%]$/.test(pals[i]) ? 4 : 0); if (m < mejor) { mejor = m; corte = i; } }   // la segunda línea no empieza por «·» ni por «€» o «%» (se quedan con su cifra; QA 3-nov noche)
+              rl.style.fontSize = Math.max(18, Math.min(26, Math.floor(LIBRE / Math.max(em(pals.slice(0, corte)), em(pals.slice(corte)))))) + "px";   // 26 como mucho: dos líneas no tapan la ventana de la escena
+              rl.style.flexWrap = "wrap"; rl.style.maxWidth = "600px"; rl.style.rowGap = "0px"; rl.style.lineHeight = "1.15";
+              const salto = document.createElement("span"); salto.style.flexBasis = "100%"; salto.style.height = "0";
+              rl.insertBefore(salto, rl.children[corte]);
+            }
+          }
+          const palabras = d.querySelectorAll(".rw");
+          if (r.s <= 0.001) d.style.opacity = "1";
+          else {
+            tl.set(d, { opacity: 1 }, r.s);
+            tl.fromTo(rl, { scaleX: 0.2, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.12, ease: "steps(4)", transformOrigin: "0 50%" }, r.s);
+            tl.fromTo(palabras, { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: Math.min(0.08, 0.6 / Math.max(1, palabras.length)) }, r.s + 0.1);
+          }
+          tl.set(d, { opacity: 0 }, r.e);
+        });
+
+        /* ---------- indicador del sistema: un bloque más con cada escena ---------- */
+        const seg = document.querySelector("#sistema .seg");
+        R.escenas.forEach((e, i) => {
+          const b = document.createElement("i"); seg.appendChild(b);
+          if (e.s <= 0.001) b.style.opacity = "1"; else tl.set(b, { opacity: 1 }, e.s);
+        });
+
+        /* ---------- barra de tareas: la ventana de cada escena y quién está en pantalla ---------- */
+        const NOMBRES = { "escena-periodico": "{{pj_b}}.exe", "escena-tallimetro": "Tallímetro.exe", "escena-vecino": "Vecino 4.ºB", "escena-dia": "Tu día a día", "escena-inflacion": "Inflación.exe",
+          "escena-intereses": "Intereses.exe", "escena-accion": "Empresa S.A.", "escena-como": "Paint", "escena-consejos": "Consejos", "escena-cosa-tuya": "Manual.txt",
+          "escena-martes": "Calendario", "escena-seguir": "Perfil: {{pj_b}}",
+          "escena-calculadora": "Calculadora", "escena-tramo": "Reparto del sueldo", "escena-orientacion": "Plan EE. UU.", "escena-cajero": "Cajero",
+          "escena-comenta95": "Comentarios", "escena-comentario": "Comentarios", "escena-cuatro": "Jubilación.exe", "escena-eeuu": "Bolsa EE. UU.",
+          "escena-alquiler": "Alquiler", "escena-libreta": "Libreta.txt", "escena-hucha300": "Gastos del mes", "escena-calcu": "Calculadora",
+          "escena-referencia": "Tu sueldo neto",
+          // 3-nov-2026: las escenas de los vídeos 005 a 010
+          "escena-altura": "Altura", "escena-bar": "El bar de abajo", "escena-columnas": "¿Contado o plazos?", "escena-prestamo": "Préstamo",
+          "escena-mundo": "Mundo.exe", "escena-1971": "1971", "escena-imprimir": "Imprimir dinero", "escena-gente": "La gente → el banco",
+          "escena-bono": "Bono del Estado", "escena-circulo": "Gasta · banco · presta", "escena-deuda365": "Deuda del mundo",
+          "escena-barras": "Deuda y producción", "escena-pagan": "Recibos del Gobierno", "escena-opciones": "Opciones",
+          "escena-oro": "Banco central", "escena-burbuja": "Mundo.exe",
+          "escena-monos": "Monos.exe", "escena-hojas": "Gobierno.exe", "escena-barras-mono": "El mono.exe", "escena-precios": "Precios.exe",
+          "escena-crisis": "Calendario", "escena-tomo6": "Libreta.txt",
+          "escena-espana": "España.bmp", "escena-cuentas": "Cuentas del mes", "escena-imputado": "Lo de la casa", "escena-inquilino": "Piso de alquiler",
+          "escena-paises": "Precios desde 1996", "escena-japon": "PIB de Japón",
+          "escena-bomba": "Bomba.exe", "escena-pila": "Deuda EE. UU.", "escena-barra": "Toda la deuda", "escena-refinancia": "Préstamos",
+          "escena-tipo": "Tipo de interés", "escena-factura": "Intereses", "escena-lata": "Intereses", "escena-vida": "Vencimientos",
+          // 4-nov-2026: las escenas nuevas de los vídeos 01-08 (v4, con las notas de revisión)
+          "escena-siguenos-plazos": "Perfil: {{pj_b}}", "escena-circuito": "El circuito", "escena-quien": "¿A quién?", "escena-razon-oro": "Razón.exe",
+          "escena-siguenos-deuda": "Perfil: {{pj_b}}", "escena-ardillas": "Ardillas.exe", "escena-cuando": "Cuando.txt", "escena-cuarenta-bellota": "Calendario",
+          "escena-hiper": "Hiperinflación", "escena-razon-tipos": "Tipos.exe", "escena-tres": "Ardilla.exe", "escena-cuarenta-cuentas": "Calendario",
+          "escena-decada": "Calendario", "escena-trece": "Cuentas del mes", "escena-buenamala": "Cuándo.txt", "escena-cuarenta-podio": "Calendario",
+          "escena-hilo": "Deuda EE. UU.", "escena-claves": "Claves.txt", "escena-renueva": "Calendario",
+          "escena-timbre": "Portal", "escena-muestra-1": "Ejemplo.exe", "escena-muestra-2": "Ejemplo.exe", "escena-muestra-3": "Ejemplo.exe", "escena-marcador": "Marcador.exe", "escena-comenta-dos": "Comentarios", "escena-siguenos-dia": "Perfil: {{pj_b}}", "escena-calendario-hojas": "Calendario", "escena-otra-mas": "Buscar cuentas", "escena-cereza": "Caprichos de {{PJ_B}}", "escena-libre": "Comentarios" };
+        const btv = $("bt-ventana");
+        R.escenas.forEach((e) => {
+          const s = document.createElement("span"); s.className = "n";
+          s.textContent = NOMBRES[e.id.replace(/-\d+$/, "")] || e.id.replace(/^escena-/, "") + ".exe";
+          btv.appendChild(s);
+          if (e.s <= 0.001) s.style.opacity = "1"; else tl.set(s, { opacity: 1 }, e.s);
+          if (e.e < R.duracion - 0.01) tl.set(s, { opacity: 0 }, e.e);
+        });
+        (R.planos || []).forEach(([s, e, plano]) => {
+          ["X", "B"].forEach((q) => { const el = $(q === "X" ? "bt-x" : "bt-b"); if (!el) return; const v = plano.includes(q) ? "1" : "0"; if (s <= 0.001) el.setAttribute("data-on", v); else tl.set(el, { attr: { "data-on": v } }, s); });
+        });
+
+        /* ---------- subtítulos: trozos de 4 palabras como mucho, en la cajita; la palabra que suena se invierte ---------- */
+        const subs = $("subs");
+        const TR = [];
+        // 008 (3-nov): si el reparto por número de palabras deja un trozo de más de 25 letras (que saldría con letra más
+        // pequeña, como «Supermercado cuatrocientos cuarenta»), se reparte por letras: el menor número de trozos (4 palabras
+        // como mucho cada uno) en el que el más largo no pase de 28 letras.
+        const LET = (i0, i1) => { let l = 0; for (let i = i0; i <= i1; i++) l += R.palabras[i].t.length + 1; return l; };
+        const porLetras = (a, n, k) => {
+          const memo = {};
+          const f = (i, k_) => {
+            const key = i + "," + k_; if (key in memo) return memo[key];
+            let best = [Infinity, null];
+            if (k_ === 1) { if (n - i <= 4) best = [LET(a + i, a + n - 1), [n - i]]; }
+            else for (let m = 1; m <= 4 && n - i - m >= k_ - 1; m++) {
+              const r = f(i + m, k_ - 1); const v = Math.max(LET(a + i, a + i + m - 1), r[0]);
+              if (r[1] && v < best[0]) best = [v, [m].concat(r[1])];
+            }
+            return (memo[key] = best);
+          };
+          return f(0, k);
+        };
+        TROZOS.forEach(([a, b]) => {
+          const n = b - a + 1, k = Math.ceil(n / 4), base = Math.floor(n / k), extra = n % k;
+          let tam = []; for (let j = 0; j < k; j++) tam.push(base + (j < extra ? 1 : 0));
+          let i0 = a, largo = 0;
+          tam.forEach((m) => { largo = Math.max(largo, LET(i0, i0 + m - 1)); i0 += m; });
+          if (largo > 25) {
+            for (let k2 = k; k2 <= n; k2++) { const r = porLetras(a, n, k2); if (r[1] && r[0] <= 28) { tam = r[1]; break; } }
+          }
+          i0 = a;
+          tam.forEach((m) => { TR.push([i0, i0 + m - 1]); i0 += m; });
+        });
+        // 008 (3-nov): el subtítulo no se queda colgado en un barrido de cámara (el escritorio vacío del cambio de escena):
+        // si entre el final de la voz y la salida del trozo empieza un barrido, el trozo se va cuando empieza el barrido.
+        const BARRIDOS = R.dupla && window.Dupla ? window.Dupla.cortes(R).filter((c) => c.pan).map((c) => c.t - 0.2) : [];
+        TR.forEach(([a, b], ci) => {
+          const d = document.createElement("div"); d.className = "trozo";
+          const letras = LET(a, b);
+          if (letras > 25) d.style.fontSize = Math.round(46 * 25 / letras) + "px";
+          const sig = TR[ci + 1];
+          let hasta = sig ? Math.min(R.palabras[sig[0]].s - 0.05, R.palabras[b].e + 0.45) : R.duracion;
+          BARRIDOS.forEach((tb) => { if (tb >= R.palabras[b].e && tb < hasta) hasta = Math.max(R.palabras[b].e + 0.08, tb); });
+          const ini = R.palabras[a].s;
+          for (let i = a; i <= b; i++) {
+            const P_ = R.palabras[i];
+            const s_ = document.createElement("span"); s_.className = "pal"; s_.textContent = P_.t; s_.setAttribute("data-on", "0"); d.appendChild(s_);
+            const fin = i < b ? R.palabras[i + 1].s : hasta;
+            if (P_.s <= 0.001) s_.setAttribute("data-on", "1"); else tl.set(s_, { attr: { "data-on": "1" } }, P_.s);
+            if (fin < R.duracion) tl.set(s_, { attr: { "data-on": "0" } }, Math.max(P_.s + 0.02, fin));
+          }
+          subs.appendChild(d);
+          if (ini <= 0.05) d.style.opacity = "1"; else tl.set(d, { opacity: 1 }, ini - 0.03);
+          if (hasta < R.duracion) tl.set(d, { opacity: 0 }, hasta);
+        });
+
+
+        /* ---------- personaje: boca (por tiempo, de la voz), parpadeo y gestos ---------- */
+        const boca = { cerrada: $("boca-cerrada"), entreabierta: $("boca-entreabierta"), abierta: $("boca-abierta"), redonda: $("boca-redonda"), sonrisa: $("boca-sonrisa") };
+        const oAb = $("ojos-abiertos"), oCe = $("ojos-cerrados");
+        const brazos = { reposo: $("brazo-reposo"), arriba: $("brazo-senala-arriba"), lado: $("brazo-senala-lado"), saluda: $("brazo-saluda") };
+        // giro del brazo alrededor del hombro (__GIRO_X__, __GIRO_Y__): sale de los comentarios del SVG o de config.json (construir.py lo escribe aqui).
+        // Se escribe el atributo transform del SVG (interpolado por GSAP). ENTRADA = grados desde los que el brazo sube a su pose.
+        const ENTRADA = __ANGULO__;
+        const rot = (g) => ({ attr: { transform: "rotate(" + g + " __GIRO_X__ __GIRO_Y__)" } });
+
+        // estado inicial (t = 0): boca del primer cambio, brazo saludando
+        let prev = R.boca[0][1];
+        Object.keys(boca).forEach((k) => { boca[k].style.display = k === prev ? "inline" : "none"; });
+        R.boca.slice(1).forEach(([t, f]) => {
+          if (f === prev) return;
+          tl.set(boca[prev], { display: "none" }, t);
+          tl.set(boca[f], { display: "inline" }, t);
+          prev = f;
+        });
+        R.parpadeos.forEach(([t, d]) => {
+          tl.set(oAb, { display: "none" }, t); tl.set(oCe, { display: "inline" }, t);
+          tl.set(oCe, { display: "none" }, t + d); tl.set(oAb, { display: "inline" }, t + d);
+        });
+
+        const primero = R.gestos[0];
+        Object.keys(brazos).forEach((k) => { brazos[k].style.display = (primero[0] <= 0.001 && k === primero[2]) || (primero[0] > 0.001 && k === "reposo") ? "inline" : "none"; });
+        R.gestos.forEach(([a, b, g], gi) => {
+          const el = brazos[g];
+          if (!el || ((window.FABRICA_RIGS || {}).B && R.dupla)) return;   // con rig, el SVG por piezas no se ve; y no conoce las poses nuevas (explica, encoge)
+          const desdeCero = a <= 0.001;
+          const encadena = gi > 0 && Math.abs(R.gestos[gi - 1][1] - a) < 0.001;   // viene de otro gesto sin pasar por reposo
+          const subida = desdeCero ? 0 : 0.17;
+          if (!desdeCero) {
+            if (!encadena) tl.set(brazos.reposo, { display: "none" }, a);
+            tl.set(el, { display: "inline" }, a);
+            tl.fromTo(el, rot(ENTRADA), Object.assign(rot(0), { duration: subida, ease: "power2.out", immediateRender: false }), a);
+          }
+          if (g === "saluda") {   // el saludo agita la mano: oscilacion finita calculada por tiempo
+            let t = a + subida; const pasos = [10, -10, 10, -10, 10, -10, 10, -10, 10, -10, 10, -10, 10, -10];
+            let i = 0, cur = 0;
+            while (t + 0.27 < b - 0.2 && i < pasos.length * 3) {
+              const v = pasos[i % pasos.length];
+              tl.fromTo(el, rot(cur), Object.assign(rot(v), { duration: 0.27, ease: "sine.inOut", immediateRender: false }), t);
+              cur = v; t += 0.27; i++;
+            }
+            tl.fromTo(el, rot(cur), Object.assign(rot(0), { duration: 0.14, ease: "sine.out", immediateRender: false }), t);
+          }
+          const sigue = gi + 1 < R.gestos.length && Math.abs(R.gestos[gi + 1][0] - b) < 0.001;
+          if (b < R.duracion - 0.01 && !sigue) {
+            tl.fromTo(el, rot(0), Object.assign(rot(ENTRADA), { duration: 0.15, ease: "power2.in", immediateRender: false }), b - 0.15);
+            tl.set(el, { display: "none" }, b);
+            tl.set(brazos.reposo, { display: "inline" }, b);
+          } else if (sigue) {
+            tl.set(el, { display: "none" }, b);
+          }
+        });
+
+        /* ---------- RITMO REEL (opcional, config.json ritmo): golpes de zoom solo donde se mueve el original (window.GOLPES), subtitulos al lado
+           contrario del personaje y fondo que se mueve. Los sonidos de cada corte los mete construir.py. ---------- */
+        const RT = window.RITMO, GOL = window.GOLPES || [];
+        if (RT) {
+          $("root").classList.add("ritmo");
+          // DUPLA: barrido de camara en los cortes que pasan de un personaje solo al otro (Dupla.cortes)
+          const PANES = R.dupla && window.Dupla ? window.Dupla.cortes(R).filter((c) => c.pan) : [];
+          const panEn = (t) => PANES.find((c) => Math.abs(c.t - t) < 0.002);
+          R.escenas.forEach((e, i) => {
+            const h = $(e.id + "-host"), esc = RT.escalaEscena || 1, deriva = RT.deriva || 1;
+            gsap.set(h, { scale: esc, transformOrigin: "50% 400px" });
+            const pe = panEn(e.s), ps = panEn(e.e);
+            if (pe) tl.fromTo(h, { x: pe.pan * window.Dupla.PAN, filter: "blur(14px)" }, { x: 0, filter: "blur(0px)", duration: window.Dupla.PAN_ENTRA, ease: "power3.out", immediateRender: false }, e.s);
+            const gE = GOL.find((g) => g.id === e.id && g.tipo === "entrada");
+            if (gE && !pe) {   // golpe de entrada, calcado de un movimiento del original (motor/calco.py): zoom seco de lo que dure el suyo, aterriza con un empujón
+              tl.fromTo(h, { scale: esc * (1 + 0.3 * Math.max(0.5, gE.f)), filter: "blur(9px)" }, { scale: esc, filter: "blur(0px)", duration: gE.d || 7 / 30, ease: "expo.out", immediateRender: false }, e.s);
+              tl.fromTo(h, { scale: esc }, { scale: esc * (1 + 0.03 * gE.f), duration: 0.05, ease: "power2.out", immediateRender: false }, gE.t);
+              tl.to(h, { scale: esc, duration: 0.26, ease: "power2.out" }, gE.t + 0.05);
+            }
+            GOL.filter((g) => g.id === e.id && g.tipo === "paso").forEach((g) => {   // escalón donde el original se mueve, y se queda quieto
+              const d = g.d == null ? 0.2 : g.d;
+              if (d <= 0.04) { tl.set(h, { scale: esc * g.nivel }, g.t); return; }   // en el original es un corte de un fotograma: seco
+              tl.to(h, { scale: esc * g.nivel, duration: d, ease: "power4.inOut" }, g.t - d);
+              tl.fromTo(h, { filter: "blur(0px)" }, { filter: "blur(5px)", duration: d / 2, ease: "none", yoyo: true, repeat: 1, immediateRender: false }, g.t - d);
+            });
+            if (!gE && !pe && e.s > 0.01) tl.fromTo(h, { scale: esc * RT.zoom }, { scale: esc, duration: 0.3, ease: "power3.out", transformOrigin: "50% 400px", immediateRender: false }, e.s);
+            // la camara se acerca despacio mientras dura la escena
+            if (deriva !== 1 && e.e - e.s > 0.8) tl.fromTo(h, { scale: esc }, { scale: esc * deriva, duration: e.e - e.s - 0.3, ease: "sine.inOut", immediateRender: false }, e.s + 0.3);
+            if (ps) tl.fromTo(h, { x: 0, filter: "blur(0px)" }, { x: -ps.pan * window.Dupla.PAN, filter: "blur(14px)", duration: window.Dupla.PAN_SALE, ease: "power3.in", immediateRender: false }, e.e - window.Dupla.PAN_SALE);
+            const izq = !R.dupla && RT.posiciones[i % RT.posiciones.length].startsWith("izq");
+            if (i === 0) gsap.set("#subs", { x: izq ? RT.subsDerecha : 0 });
+            tl.set("#subs", { x: izq ? RT.subsDerecha : 0 }, Math.max(0.001, e.s));
+          });
+          // la onda, las rayitas y las chispas al aterrizar cada golpe, en una capa por encima de la escena y por debajo de personajes y subtítulos
+          if (GOL.some((g) => g.tipo === "entrada")) {
+            const cv = document.createElement("canvas"); cv.id = "golpes"; cv.width = 1080; cv.height = 1920; cv.setAttribute("data-layout-allow-overflow", "");
+            cv.style.cssText = "position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:40;pointer-events:none"; $("root").appendChild(cv);
+            const c = cv.getContext("2d"), css = getComputedStyle(document.documentElement), TINTA = css.getPropertyValue("--tinta").trim() || "#000", ACENTO = css.getPropertyValue("--acento").trim() || "#f60";
+            const azar = (s) => { let a = s >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let q = Math.imul(a ^ (a >>> 15), 1 | a); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; }; };
+            window.__golpes = (t) => { c.clearRect(0, 0, 1080, 1920); GOL.forEach((g) => { if (g.tipo !== "entrada") return; const u = t - g.t; if (u < 0 || u > 0.75) return; const x = 540, y = 640, k = 0.6 + g.f * 0.6, r = azar(Math.round(g.t * 1000));
+              [[0, TINTA, 8], [0.07, ACENTO, 5]].forEach(([ret, col, gr]) => { const p = (u - ret) / 0.42; if (p < 0 || p > 1) return; c.strokeStyle = col; c.globalAlpha = 1 - p; c.lineWidth = Math.max(2, gr * k * (1 - p)); c.beginPath(); c.arc(x, y, (60 + 430 * (1 - (1 - p) ** 3)) * k, 0, 6.2832); c.stroke(); });
+              for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.2832 + r() * 0.2, e2 = r(), p = u / 0.3; if (p > 1) continue; const d = (120 + (170 + e2 * 60) * (1 - (1 - p) ** 2)) * k, l = (58 * (1 - p) + 6) * k; c.strokeStyle = TINTA; c.globalAlpha = 1 - p; c.lineWidth = 6 * k * (1 - p) + 2; c.beginPath(); c.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d); c.lineTo(x + Math.cos(a) * (d + l), y + Math.sin(a) * (d + l)); c.stroke(); }
+              if (g.f >= 0.6) for (let i = 0; i < 18; i++) { const a = r() * 6.2832, v = (220 + r() * 520) * k, s = Math.round(8 + r() * 14), col = r() > 0.5 ? ACENTO : TINTA, e3 = 1 - Math.exp(-u / 0.16); c.globalAlpha = Math.max(1 - u / 0.75, 0); c.fillStyle = col; c.fillRect(Math.round(x + Math.cos(a) * v * e3), Math.round(y + Math.sin(a) * v * e3 + 620 * u * u), s, s); }
+              c.globalAlpha = 1; }); };
+            window.__golpes(0);
+            if (!(window.FABRICA_RIGS || {}).B) tl.eventCallback("onUpdate", () => window.__golpes(tl.time()));
+          }
+          // iconos de fondo: una rejilla con un poco de desorden (fija), muy suaves, que sube despacio
+          if (RT.iconosFondo) {
+            const capa = document.createElement("div"); capa.id = "iconos-fondo"; capa.style.cssText = "position:absolute;inset:0;opacity:" + RT.iconosFondo + ";pointer-events:none";
+            $("fondo").appendChild(capa);
+            const L = ICONOS_LISTA; let k = 0;
+            for (let fila = 0; fila < 9; fila++) for (let col = 0; col < 5; col++) {
+              const d = document.createElement("div"); d.style.cssText = "position:absolute;left:" + (col * 230 + (fila % 2) * 115 - 60 + ((k * 37) % 50)) + "px;top:" + (fila * 260 - 80 + ((k * 53) % 70)) + "px;transform:rotate(" + (((k * 29) % 40) - 20) + "deg)";
+              d.innerHTML = ICONO(L[(k * 7) % L.length], { tam: 110 }); capa.appendChild(d); k++;
+            }
+            if (!R.dupla) tl.fromTo(capa, { y: 0 }, { y: -Math.round(R.duracion * 22), duration: R.duracion, ease: "none" }, 0);
+          }
+          if (!R.dupla) tl.fromTo("#fondo", { backgroundPosition: "0px 0px" }, { backgroundPosition: "0px -" + Math.round(R.duracion * 46) + "px", duration: R.duracion, ease: "none" }, 0);
+        }
+
+        /* ---------- RIG (opcional, config.json personaje.rig): un cuerpo entero dibujado por tiempo con el mismo plan ---------- */
+        const RIGS = window.FABRICA_RIGS || {};
+        if (RIGS.B && $("pj-rig")) {
+          $("pj-svg").style.display = "none";
+          const rig = RIGS.B.montar($("pj-rig"), R, Object.assign({}, window.RITMO, (window.DUPLA || {}).B));
+          const rigX = (RIGS.X && $("pj-rig-x")) ? RIGS.X.montar($("pj-rig-x"), R, Object.assign({}, window.RITMO, window.DUPLA.X)) : null;
+          // DUPLA: el fondo se mueve con la camara (los puntos y los iconos, con un poco de paralaje)
+          const fondo = $("fondo"), capa = $("iconos-fondo");
+          const pinta = (t) => {
+            rig.render(t); if (rigX) rigX.render(t); if (window.__golpes) window.__golpes(t);
+            if (R.dupla && window.Dupla) {
+              const cx = window.Dupla.camara(R, t);
+              window.__escritorio(cx, t);   // paralaje: nubes lentas, colinas más rápidas
+            }
+          };
+          pinta(0);
+          tl.eventCallback("onUpdate", () => pinta(tl.time()));
+          tl.set({}, {}, R.duracion);
+        }
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

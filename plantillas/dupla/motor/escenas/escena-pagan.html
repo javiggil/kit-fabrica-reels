@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LITERAL (006, 3-nov-2026): la ventana de error de la escena anterior; con «Ojo» el cursor
+           la cierra con la cruz. Debajo: «hoy los intereses se pagan»: el recibo de INTERESES recibe el sello PAGADO;
+           «la deuda que vence se paga pidiendo otra»: el recibo DEUDA · VENCE HOY se sella PAGADO mientras al lado
+           se firma uno nuevo, DEUDA NUEVA, con otra fecha */
+        #pg-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #pg-win { left: 50px; top: 340px; width: 910px; height: 640px; }
+        #pg-cuerpo { height: 544px; background: var(--apoyo1); }
+        .pg-rec { position: absolute; top: 24px; width: 260px; height: 340px; background: var(--papel); border: 5px solid var(--tinta); box-shadow: 8px 8px 0 rgba(var(--tinta-rgb), 0.3); padding: 18px 16px; }
+        .pg-rec h4 { font: 700 30px "Pixel", monospace; line-height: 1.15; margin-bottom: 16px; }
+        .pg-rec .ilu { display: block; margin: 4px 0 0 6px; }   /* 19-nov: el dibujo de lo que se paga, no rayas grises */
+        .pg-rec .fe { position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; align-items: center; gap: 10px; font: 700 26px "Plex", monospace; white-space: nowrap; }
+        #pg-r1 { left: 24px; } #pg-r2 { left: 304px; } #pg-r3 { left: 584px; }
+        .pg-sello { position: absolute; left: 14px; top: 170px; padding: 4px 14px 8px; border: 7px solid var(--apoyo2); color: var(--apoyo2); font: 700 38px "Pixel", monospace; transform: rotate(-14deg); background: rgba(var(--apoyo2-rgb), 0.08); }
+        #pg-firma { position: absolute; left: 20px; top: 176px; width: 220px; height: 70px; }
+        #pg-lapiz { position: absolute; left: 0; top: 0; z-index: 4; }
+        #pg-err { left: 140px; top: 520px; width: 720px; height: 360px; }
+        #pg-err .w95-gris { height: 272px; }
+        #pg-err-ico { position: absolute; left: 30px; top: 30px; }
+        #pg-err-t { position: absolute; left: 200px; top: 34px; font: 700 46px "Pixel", monospace; line-height: 1.15; color: var(--tinta); }
+        #pg-ok { position: absolute; left: 250px; top: 166px; width: 220px; }
+        #pg-cruz { position: relative; }
+        #pg-cur { position: absolute; left: 0; top: 0; z-index: 30; }
+        /* 006 v4: la flecha de la deuda nueva a la que vence, con su rótulo */
+        /* 006 v4.1: la flecha sale del recibo NUEVO (el 3) y entra por debajo en el que VENCE (el 2), con su punta y su rótulo */
+        #pg-fl { position: absolute; left: 0; top: 376px; }
+        #pg-fl-t { position: absolute; left: 0; width: 900px; top: 470px; text-align: center; font: 700 34px "Pixel", monospace; color: var(--acento); white-space: nowrap; }
+        /* los huecos de los tres recibos, para que la ventana no salga vacía mientras se cierra el error */
+        .pg-hueco { position: absolute; top: 24px; width: 260px; height: 340px; border: 5px dashed rgba(var(--tinta-rgb), 0.35); box-sizing: border-box; }
+      </style>
+      <div id="root" data-composition-id="escena-pagan" data-width="1080" data-height="1920">
+        <div id="pg-capa"><div class="baja95" id="pg-baja">
+          <div class="w95" id="pg-win">
+            <div class="w95-tit"><span data-pix="ticket" data-px="3"></span>Recibos del Gobierno<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="pg-cuerpo">
+              <div class="pg-hueco" style="left:24px"></div><div class="pg-hueco" style="left:304px"></div><div class="pg-hueco" style="left:584px"></div>
+              <div class="pg-rec" id="pg-r1"><h4>INTERESES</h4><span class="ilu" data-art="moneda" data-px="5"></span>
+                <div class="fe"><span data-pix="calendario" data-px="3"></span>HOY</div><div class="pg-sello" id="pg-s1">PAGADO</div></div>
+              <div class="pg-rec" id="pg-r2"><h4>DEUDA<br>QUE VENCE</h4><span class="ilu" data-art="billete" data-px="4"></span>
+                <div class="fe"><span data-pix="calendario" data-px="3"></span>VENCE HOY</div><div class="pg-sello" id="pg-s2">PAGADO</div></div>
+              <div class="pg-rec" id="pg-r3"><h4>DEUDA<br>NUEVA</h4>
+                <svg id="pg-firma" viewBox="0 0 220 70"><path d="M6 50 C 30 10, 50 10, 60 45 S 95 70, 110 30 S 150 10, 160 45 S 200 55, 214 20" fill="none" stroke="var(--acento)" stroke-width="7" stroke-linecap="round" /></svg>
+                <div class="fe"><span data-pix="calendario" data-px="3"></span>OTRA FECHA</div>
+                <span id="pg-lapiz" data-art="lapiz" data-px="3"></span></div>
+              <svg id="pg-fl" width="900" height="80" viewBox="0 0 900 80"><path d="M714 6 V60 H434 V30" fill="none" stroke="var(--acento)" stroke-width="12" /><path d="M412 34 L434 2 L456 34 Z" fill="var(--acento)" /></svg>
+              <div id="pg-fl-t">LA NUEVA PAGA LA VIEJA</div>
+            </div>
+          </div>
+          <div class="w95" id="pg-err" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="w95-tit alarma"><span data-pix="error" data-px="3"></span>Error<span class="w95-btns"><i id="pg-cruz">×</i></span></div>
+            <div class="w95-gris">
+              <span id="pg-err-ico" data-art="error" data-px="4"></span>
+              <div id="pg-err-t">NO SE PUEDE<br>PAGAR</div>
+              <div class="w95-boton foco" id="pg-ok">Aceptar</div>
+            </div>
+          </div>
+          <span id="pg-cur" data-pix="cursor" data-px="6"></span>
+        </div></div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-pagan");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("pg-capa"));
+          const T = TIRA($("pg-capa"), "pg");
+          const A = ANIM95(tl);
+          T.gira(tl, 0, E.dur);
+          const firma = document.querySelector("#pg-firma path"), largo = 420;
+          firma.style.strokeDasharray = largo; firma.style.strokeDashoffset = largo;
+          gsap.set(["#pg-r1", "#pg-r2", "#pg-r3", "#pg-s1", "#pg-s2", "#pg-lapiz", "#pg-fl", "#pg-fl-t"], { opacity: 0 });
+          A.sale($("pg-win"), 0);
+          // «Ojo»: el cursor cierra la ventana de error con la cruz
+          const cur = $("pg-cur");
+          tl.set(cur, { x: 960, y: 1000 }, 0);
+          const tx = Math.max(0.35, E.ancla("ojo", 0.05) + 0.2);
+          A.cursor(cur, 815, 556, 0.05, tx - 0.05);
+          A.clic(cur, tx); A.pulsa($("pg-cruz"), tx);
+          A.cierra($("pg-err"), tx + 0.12);
+          tl.to(cur, { x: 1000, y: 1150, duration: 0.3 }, tx + 0.2); tl.set(cur, { opacity: 0 }, tx + 0.5);
+          // «hoy los intereses se pagan»: recibo de INTERESES y su sello PAGADO
+          const ti = Math.max(tx + 0.15, E.ancla("intereses", 0.25) - 0.25);
+          A.salta($("pg-r1"), ti, -2);
+          const tp = Math.max(ti + 0.3, E.ancla("pagan", 0.38) - 0.05);
+          tl.fromTo("#pg-s1", { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.14, ease: "power4.in" }, tp);
+          A.tiembla($("pg-r1"), tp + 0.14);
+          // «la deuda que vence»: recibo que vence hoy
+          const tv = Math.max(tp + 0.3, E.ancla("vence", 0.55) - 0.25);
+          A.salta($("pg-r2"), tv, 2);
+          // «se paga pidiendo otra»: sello PAGADO y al lado se firma una deuda nueva
+          const tq = Math.max(tv + 0.3, E.ancla("paga", 0.7) - 0.05);
+          tl.fromTo("#pg-s2", { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.14, ease: "power4.in" }, tq);
+          A.tiembla($("pg-r2"), tq + 0.14);
+          const tn = Math.max(tq + 0.2, E.ancla("pidiendo", 0.8) - 0.2);
+          A.salta($("pg-r3"), tn, -2);
+          tl.set("#pg-lapiz", { opacity: 1 }, tn + 0.15);
+          tl.to(firma, { strokeDashoffset: 0, duration: 0.6, ease: "none" }, tn + 0.2);
+          tl.fromTo("#pg-lapiz", { x: 20, y: 156 }, { keyframes: [{ x: 70, y: 126 }, { x: 120, y: 171 }, { x: 170, y: 131 }, { x: 220, y: 156 }], duration: 0.6, ease: "none" }, tn + 0.2);
+          tl.set("#pg-lapiz", { opacity: 0 }, tn + 0.9);
+          // la flecha: la deuda nueva paga la vieja (006 v4.1: en cuanto sale la nueva, no al final de la fila)
+          const tf = Math.min(tn + 0.2, E.dur - 1.2);
+          tl.fromTo("#pg-fl", { opacity: 0, clipPath: "inset(0 0 0 100%)" }, { opacity: 1, clipPath: "inset(0 0 0 0%)", duration: 0.25, ease: "steps(5)" }, tf);
+          A.salta($("pg-fl-t"), tf + 0.2, -2);
+          window.__timelines["escena-pagan"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

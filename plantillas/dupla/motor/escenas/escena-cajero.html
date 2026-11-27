@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · CIERRE (chiste literal, receta v2): un cajero automático altísimo visto desde abajo; el {{PJ_B}} pixel,
+           diminuto a sus pies, y una flecha que marca lo lejos que queda la pantalla. Luego {{PJ_B}} sube «de puntillas» hasta rozarla.
+           003 v4 (4-nov): todo 100 px a la izquierda, para dejar libre la esquina del diagrama de quesitos (x ≥ 770, y < 570) */
+        #nl-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #nl-caj { position: absolute; left: 230px; top: 300px; width: 420px; height: 690px; background: var(--apoyo1); border: 6px solid var(--tinta);
+          box-shadow: inset -8px -8px 0 var(--gris-osc), inset 8px 8px 0 var(--bisel), 16px 18px 0 rgba(var(--tinta-rgb), 0.3);
+          transform: perspective(700px) rotateX(10deg); transform-origin: 50% 100%; }
+        #nl-pant { position: absolute; left: 44px; top: 70px; width: 320px; height: 190px; background: var(--acento); border: 6px solid var(--tinta);
+          color: var(--papel); font: 700 34px "Pixel", monospace; line-height: 1.25; text-align: center; padding-top: 34px; }
+        #nl-tecl { position: absolute; left: 104px; top: 300px; width: 200px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        #nl-tecl i { height: 44px; background: var(--apoyo1); border: 4px solid var(--tinta); font: 700 28px "Plex", monospace; font-style: normal; color: var(--tinta); display: flex; align-items: center; justify-content: center; }   /* 19-nov: el teclado con sus números */
+        #nl-ranura { position: absolute; left: 84px; top: 540px; width: 240px; height: 26px; background: var(--tinta); }
+        #nl-rot { position: absolute; left: 0; top: 14px; width: 100%; text-align: center; font: 700 30px "Plex", monospace; color: var(--tinta); }
+        #nl-suelo { position: absolute; left: 60px; top: 990px; width: 900px; height: 10px; background: var(--tinta); }
+        #nl-pjb { position: absolute; left: 720px; top: 855px; transform-origin: 50% 100%; }
+        #nl-flecha { position: absolute; left: 676px; top: 455px; width: 16px; height: 390px; transform-origin: 50% 0%; }
+        #nl-flecha .palo { position: absolute; left: 4px; top: 20px; bottom: 20px; width: 8px; background: repeating-linear-gradient(180deg, var(--tinta) 0 22px, transparent 22px 34px); }
+        #nl-flecha .pu { position: absolute; left: -14px; width: 0; height: 0; border-left: 22px solid transparent; border-right: 22px solid transparent; }
+        #nl-flecha .pu.a { top: 0; border-bottom: 30px solid var(--tinta); }
+        #nl-flecha .pu.b { bottom: 0; border-top: 30px solid var(--tinta); }
+        #nl-chispa { position: absolute; left: 540px; top: 470px; opacity: 0; }
+        #nlw-win { left: 90px; top: 600px; width: 900px; height: 270px; }
+        #nlw-win .w95-gris { height: 182px; }
+        .nlw-l { position: absolute; left: 34px; font: 700 40px "Plex", monospace; white-space: nowrap; opacity: 0; }
+        #nlw-l1 { top: 26px; } #nlw-l2 { top: 96px; }
+      </style>
+      <div id="root" data-composition-id="escena-cajero" data-width="1080" data-height="1920">
+        <div id="nl-capa">
+          <div id="nl-suelo"></div>
+          <div id="nl-caj"><div id="nl-rot">CAJERO</div><div id="nl-pant">INTRODUZCA<br>SU TARJETA</div><div id="nl-tecl"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div><div id="nl-ranura"></div></div>
+          <div id="nl-flecha"><i class="pu a"></i><i class="palo"></i><i class="pu b"></i></div>
+          <span id="nl-pjb" data-art="pjBMini" data-px="5"></span>
+          <span id="nl-chispa" data-art="estrella" data-px="4"></span>
+          <div class="w95" id="nlw-win" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Warren.txt<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-gris"><div class="nlw-l" id="nlw-l1">Regla nº 1: no pierdas dinero.</div><div class="nlw-l" id="nlw-l2">Regla nº 2: no olvides la nº 1.</div></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-cajero");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("nl-capa"));
+          const A = ANIM95(tl);
+          // el cajero está ahí desde el principio; «la pantalla del cajero»: la flecha mide la distancia y la pantalla parpadea
+          const ta = Math.max(0.1, E.ancla("pantalla", 0.4) - 0.1);
+          tl.fromTo("#nl-flecha", { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "steps(6)", transformOrigin: "50% 100%" }, ta);
+          tl.to("#nl-pant", { opacity: 0.4, duration: 0.07, yoyo: true, repeat: 3, ease: "steps(1)" }, ta + 0.3);
+          // «no llegas»: {{PJ_B}} da un saltito y no llega ni de lejos
+          const tn = Math.max(0.2, E.ancla("llegas", 0.3) - 0.05);
+          tl.to("#nl-pjb", { keyframes: [{ y: -70, duration: 0.16, ease: "power2.out" }, { y: 0, duration: 0.16, ease: "power2.in" }] }, tn);
+          // fila 2: «Llego de puntillas»: sube a saltitos de puntillas hasta rozar la pantalla
+          if (E.filas.length > 1) {
+            const tp = Math.max(E.filas[1].ls + 0.05, E.ancla("puntillas", 0.55) - 0.25);
+            const td = Math.max(tp + 0.5, E.ancla("distinto", 0.72) - 0.05);
+            const pasos = 6, dur = td - tp;
+            for (let i = 0; i < pasos; i++) {
+              tl.to("#nl-pjb", { y: -435 * (i + 1) / pasos, x: -130 * (i + 1) / pasos, rotation: i % 2 ? 5 : -5, duration: dur / pasos, ease: "steps(2)" }, tp + i * dur / pasos);
+            }
+            tl.to("#nl-flecha", { scaleY: 0, duration: dur, ease: "steps(6)", transformOrigin: "50% 0%" }, tp);
+            tl.to("#nl-pjb", { rotation: 0, duration: 0.05 }, td);
+            tl.fromTo("#nl-chispa", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.2, duration: 0.14, ease: "back.out(3)", immediateRender: false }, td);
+            tl.to("#nl-chispa", { opacity: 0, duration: 0.1 }, td + 0.4);
+            tl.to("#nl-pant", { opacity: 0.4, duration: 0.07, yoyo: true, repeat: 1, ease: "steps(1)" }, td);
+          }
+          // «Ya sabes: regla número uno… regla número dos…» (solo si se dice)
+          gsap.set("#nlw-win", { opacity: 0 });
+          if (E.tiene("regla")) {   // la regla de Warren solo si alguien la dice (decisión 3-nov)
+            const tw = Math.max(0.3, E.ancla("sabes", 0.6) - 0.1);
+            A.abre($("nlw-win"), tw);
+            tl.to("#nlw-l1", { opacity: 1, duration: 0.12, ease: "steps(3)" }, tw + 0.25);
+            const t2 = Math.max(tw + 0.6, E.ancla("dos", 0.82) - 0.05);
+            tl.to("#nlw-l2", { opacity: 1, duration: 0.12, ease: "steps(3)" }, t2);
+          }
+          window.__timelines["escena-cajero"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

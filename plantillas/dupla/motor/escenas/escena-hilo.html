@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LA PIEZA QUE SE QUEDA (010-deuda-vence v4, 4-nov-2026). Regla: si no se entienden sin la voz, no están
+           bien hechas. Una sola ventana, Deuda de EE. UU., con la barra de TODA LA DEUDA (40,17 billones $) y su trozo rojo que
+           vence en menos de un año (7,12 billones $, 18 %). Sale en cada fila del hilo y sigue donde se quedó: la fase la elige
+           por las palabras de la fila (vencen, golpe, refinanciar, pesado, pandemia, cántaro, trescientos, triple, listillo,
+           cereza, España, concedo, cueste). Todo cabe en x <= 960 (Instagram tapa la derecha). */
+        #hl-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        /* la ventana de la deuda: grande en 40,318 (920 x 351); en la esquina, x 620-951, y 318-444 */
+        #hl-W { left: 40px; top: 318px; width: 900px; z-index: 4; }
+        #hl-Wc { height: 250px; }
+        #hl-cap { position: absolute; left: 24px; top: 10px; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #hl-tot { position: absolute; left: 530px; top: 4px; padding: 2px 14px 4px; border: 4px solid var(--tinta); font: 700 30px "Plex", monospace; white-space: nowrap; background: var(--papel); }
+        #hl-barra { position: absolute; left: 24px; top: 56px; width: 838px; height: 84px; background: var(--papel); border: 5px solid var(--tinta); }
+        #hl-gris { position: absolute; left: 0; top: 0; height: 100%; width: 100%; background: repeating-linear-gradient(90deg, var(--apoyo1) 0 52px, var(--gris-claro) 52px 56px); transform-origin: 0 50%; }
+        #hl-rojo { position: absolute; right: 0; top: 0; height: 100%; width: 148px; background: var(--apoyo2); border-left: 5px solid var(--tinta); box-sizing: border-box; }
+        #hl-rayas { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(var(--papel-rgb, 255,255,255), 0) 18px 18px), repeating-linear-gradient(90deg, transparent 0 20px, var(--papel) 20px 24px); opacity: 0; }
+        #hl-tipo { position: absolute; left: 8px; right: 8px; top: 18px; padding: 2px 0 4px; text-align: center; font: 700 30px "Plex", monospace; color: var(--papel); background: var(--tinta); opacity: 0; }
+        #hl-vence { position: absolute; left: 24px; top: 148px; font: 700 28px "Plex", monospace; white-space: nowrap; color: var(--apoyo2); }
+        #hl-llave { position: absolute; left: 719px; top: 142px; width: 136px; height: 14px; border: 6px solid var(--apoyo2); border-top: none; }
+        #hl-pc { position: absolute; left: 744px; top: 140px; padding: 0 10px 2px; font-size: 22px; line-height: 1.2; box-shadow: 4px 4px 0 rgba(var(--tinta-rgb), 0.35); }
+        /* lo que cuelga debajo (y 684-1012) */
+        .hl-baja { top: 684px; }
+        .hl-baja > .w95-cuerpo { height: 227px; }
+        #hl-flecha { position: absolute; left: 822px; top: 662px; z-index: 6; transform: rotate(180deg); }
+        #hl-cuelga { position: absolute; left: 0; top: 669px; width: 1080px; height: 20px; z-index: 3; }
+        #hl-cuelga i { position: absolute; top: 0; width: 8px; height: 20px; background: var(--tinta); }
+        /* A: calendario de 12 hojas y la cuenta del 18 % */
+        #hl-cal { left: 470px; width: 450px; }
+        .hl-calbox { position: absolute; left: 18px; top: 18px; width: 150px; height: 150px; }
+        .hl-calcab { position: absolute; left: 0; top: 0; width: 150px; height: 40px; background: var(--apoyo2); border: 5px solid var(--tinta); box-sizing: border-box; }
+        .hl-calhoja { position: absolute; left: 0; top: 36px; width: 150px; height: 114px; background: var(--papel); border: 5px solid var(--tinta); box-sizing: border-box;
+          font: 700 34px "Pixel", monospace; }
+        .hl-calhoja span { position: absolute; left: 0; right: 0; top: 30px; text-align: center; opacity: 0; }
+        #hl-meses { position: absolute; left: 190px; top: 24px; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #hl-cal712 { position: absolute; left: 190px; top: 72px; font: 700 64px "Pixel", monospace; color: var(--apoyo2); white-space: nowrap; }
+        #hl-calbil { position: absolute; left: 190px; top: 148px; font: 700 26px "Plex", monospace; white-space: nowrap; }
+        #hl-cuenta { left: 40px; width: 400px; }
+        .hl-linea { position: absolute; left: 22px; font: 700 40px "Plex", monospace; white-space: nowrap; }
+        #hl-c3 { left: 22px; top: 128px; font-size: 34px; }
+        /* B: el recibo de golpe */
+        #hl-rec { left: 40px; width: 900px; }
+        #hl-recpix { position: absolute; left: 26px; top: 20px; }
+        #hl-rec1 { position: absolute; left: 190px; top: 16px; font: 700 40px "Plex", monospace; color: var(--apoyo2); white-space: nowrap; }
+        #hl-recq { position: absolute; left: 190px; top: 74px; font: 700 34px "Plex", monospace; white-space: nowrap; }
+        #hl-rectacha { position: absolute; left: 182px; top: 92px; width: 330px; height: 7px; background: var(--apoyo2); opacity: 0; transform-origin: 0 50%; z-index: 2; }
+        #hl-recno { position: absolute; left: 530px; top: 66px; padding: 2px 12px 4px; font-size: 30px; opacity: 0; z-index: 2; }
+        #hl-cuentaatras { position: absolute; left: 190px; top: 124px; width: 470px; height: 52px; padding: 5px; }
+        #hl-recmes { position: absolute; left: 690px; top: 130px; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #hl-suelto { position: absolute; left: 773px; top: 461px; width: 148px; height: 84px; background: var(--apoyo2); border: 5px solid var(--tinta); z-index: 8; opacity: 0; }
+        /* C: los doce recibos que se pagan con préstamos nuevos */
+        #hl-tira { left: 40px; width: 900px; }
+        #hl-ley { position: absolute; left: 20px; top: 10px; display: flex; align-items: center; gap: 12px; font: 700 26px "Plex", monospace; white-space: nowrap; }
+        .hl-mini { display: inline-block; width: 26px; height: 32px; border: 3px solid var(--tinta); }
+        .hl-mes { position: absolute; top: 58px; width: 64px; text-align: center; font: 700 26px "Plex", monospace; }
+        .hl-r { position: absolute; top: 96px; width: 54px; height: 70px; border: 4px solid var(--tinta); box-sizing: border-box;
+          background: repeating-linear-gradient(180deg, transparent 0 12px, rgba(var(--tinta-rgb), 0.3) 12px 15px); }
+        .hl-r.rojo { background-color: var(--apoyo2); }
+        .hl-r.azul { background-color: var(--acento-2); z-index: 2; }
+        .hl-ok { position: absolute; left: 10px; top: 14px; font: 700 34px "Plex", monospace; color: var(--papel); text-shadow: 2px 2px 0 var(--tinta); }
+        #hl-tiratxt { position: absolute; left: 20px; top: 176px; font: 700 26px "Plex", monospace; white-space: nowrap; color: var(--acento); }
+        /* E/F: el tipo de interés y el medidor */
+        #hl-et { left: 470px; width: 450px; }
+        #hl-et .fuente95 { font-size: 18px; }
+        #hl-mas { position: absolute; left: 26px; top: 112px; z-index: 3; }
+        #hl-etcap { position: absolute; left: 188px; top: 12px; font: 700 24px "Plex", monospace; white-space: nowrap; }
+        #hl-v21 { position: absolute; left: 188px; top: 52px; font: 700 40px "Pixel", monospace; white-space: nowrap; transform-origin: 0 0; }
+        #hl-tacha { position: absolute; left: 186px; top: 64px; width: 150px; height: 6px; background: var(--apoyo2); opacity: 0; transform-origin: 0 50%; }
+        #hl-v26 { position: absolute; left: 188px; top: 108px; font: 700 40px "Pixel", monospace; color: var(--apoyo2); white-space: nowrap; }
+        #hl-vq { position: absolute; left: 230px; top: 74px; font: 700 96px "Pixel", monospace; color: var(--apoyo2); }
+        #hl-sube { position: absolute; left: 330px; top: 40px; font: 700 50px "Plex", monospace; color: var(--apoyo2); }
+        #hl-med { left: 40px; width: 400px; }
+        #hl-gauge { position: absolute; left: 10px; top: 6px; }
+        #hl-medq { position: absolute; left: 150px; top: 20px; font: 700 110px "Pixel", monospace; color: var(--apoyo2); text-shadow: 5px 5px 0 var(--tinta); }
+        /* G/H: la factura de intereses que cuelga debajo */
+        #hl-fac { left: 40px; width: 900px; z-index: 4; }
+        .hl-ano { position: absolute; left: 18px; font: 700 34px "Plex", monospace; }
+        .hl-fb { position: absolute; left: 130px; height: 50px; border: 5px solid var(--tinta); box-sizing: border-box; background: var(--acento); transform-origin: 0 50%; }
+        #hl-fb1 { top: 10px; width: 200px; }
+        #hl-fb2 { top: 80px; width: 550px; overflow: hidden; }
+        #hl-dif { position: absolute; left: 195px; top: 0; bottom: 0; right: 0; background: var(--apoyo2); border-left: 5px solid var(--tinta); opacity: 0; }
+        #hl-difv { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font: 700 28px "Pixel", monospace; color: var(--papel); text-shadow: 3px 3px 0 var(--tinta); }
+        #hl-fv1 { position: absolute; left: 346px; top: 14px; font: 700 32px "Plex", monospace; white-space: nowrap; }
+        #hl-fv2 { position: absolute; left: 360px; top: 134px; width: 320px; text-align: right; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        .hl-copia { position: absolute; top: 80px; width: 200px; height: 50px; border: 5px solid var(--tinta); box-sizing: border-box; background: var(--acento); opacity: 0; z-index: 2;
+          font: 700 30px "Plex", monospace; color: var(--papel); text-shadow: 2px 2px 0 var(--tinta); display: flex; align-items: center; justify-content: center; }
+        #hl-x2 { position: absolute; left: 696px; top: 76px; padding: 4px 12px 6px; font-size: 34px; z-index: 3; }
+        #hl-x2cruz { position: absolute; left: 698px; top: 72px; opacity: 0; z-index: 4; }
+        #hl-x275 { position: absolute; left: 696px; top: 76px; padding: 4px 12px 6px; font-size: 30px; z-index: 3; }
+        /* J: la lata */
+        #hl-lata { position: absolute; left: 330px; top: 640px; z-index: 7; }
+        /* K/L: las dos líneas de tiempo */
+        #hl-us { left: 40px; top: 318px; width: 900px; }
+        #hl-us > .w95-cuerpo { height: 190px; }
+        #hl-es { left: 40px; top: 690px; width: 900px; }
+        #hl-es > .w95-cuerpo { height: 221px; }
+        .hl-eje { position: absolute; left: 40px; width: 760px; height: 5px; background: var(--tinta); }
+        .hl-tic { position: absolute; width: 4px; height: 14px; background: var(--tinta); }
+        .hl-tt { position: absolute; font: 700 22px "Plex", monospace; white-space: nowrap; transform: translateX(-50%); }
+        .hl-bloq { position: absolute; width: 52px; border: 4px solid var(--tinta); box-sizing: border-box; background: var(--apoyo1); transform-origin: 50% 100%; }
+        .hl-bloq.rojo { background: var(--apoyo2); }
+        #hl-us18 { position: absolute; left: 108px; top: 10px; font: 700 26px "Plex", monospace; color: var(--apoyo2); white-space: nowrap; }
+        #hl-pin { position: absolute; top: 10px; z-index: 3; }
+        #hl-pinpalo { position: absolute; left: 0; top: 46px; width: 6px; height: 66px; background: var(--tinta); }
+        #hl-pincab { position: absolute; left: -15px; top: 18px; width: 36px; height: 36px; border-radius: 50%; background: var(--apoyo2); border: 5px solid var(--tinta); box-sizing: border-box; }
+        #hl-pinet { position: absolute; left: auto; right: 28px; top: 0; padding: 4px 12px 6px; font-size: 26px; }
+        #hl-msg { position: absolute; left: 60px; top: 600px; width: 860px; box-sizing: border-box; white-space: nowrap; text-align: center; padding: 3px 12px 5px; background: var(--papel); border: 4px solid var(--tinta); box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.35);
+          font: 700 30px "Plex", monospace; line-height: 1.1; z-index: 5; }
+        #hl-msg b { color: var(--apoyo2); }
+        #hl-seguir { position: absolute; left: 60px; top: 244px; height: 56px; padding: 0 18px; font-size: 26px; z-index: 7; }
+        #hl-facL { left: 40px; top: 318px; z-index: 6; }
+      </style>
+      <div id="root" data-composition-id="escena-hilo" data-width="1080" data-height="1920">
+        <div id="hl-capa">
+          <!-- la ventana que se queda -->
+          <div class="w95" id="hl-W" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="w95-tit"><span data-art="banderaUS" data-px="1.2"></span>Deuda de EE. UU.<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="hl-Wc">
+              <div id="hl-cap">TODA LA DEUDA: TOTAL →</div>
+              <div id="hl-tot">40,17 BILLONES $</div>
+              <div id="hl-barra"><div id="hl-gris"></div><div id="hl-rojo"><div id="hl-rayas"></div><div id="hl-tipo">3,87 %</div></div></div>
+              <div id="hl-vence">VENCE EN MENOS DE 1 AÑO: 7,12 BILL. $ →</div>
+              <div id="hl-llave"></div>
+              <div class="pildora alarma" id="hl-pc">18 %</div>
+              <div class="fuente95" id="hl-Wf">Fuente: Tesoro de EE. UU., deuda a 30-sep-2026</div>
+            </div>
+          </div>
+          <div id="hl-cuelga"><i style="left:150px"></i><i style="left:820px"></i></div>
+          <span id="hl-flecha" data-pix="flecha" data-px="4"></span>
+          <div id="hl-suelto"></div>
+
+          <!-- A -->
+          <div class="w95 hl-baja" id="hl-cal" data-layout-allow-overlap>
+            <div class="w95-tit alarma"><span data-pix="calendario" data-px="3"></span>Vence en 12 meses<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo">
+              <div class="hl-calbox"><div class="hl-calcab"></div><div class="hl-calhoja" id="hl-mes"></div></div>
+              <div id="hl-meses">VENCEN:</div>
+              <div id="hl-cal712">7,12</div>
+              <div id="hl-calbil">BILLONES $</div>
+            </div>
+          </div>
+          <div class="w95 hl-baja" id="hl-cuenta" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="lapiz" data-px="3"></span>La cuenta<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo">
+              <div class="hl-linea" style="top:16px">7,12 / 40,17</div>
+              <div class="hl-linea" style="top:68px">= 17,7 %</div>
+              <div class="pildora alarma" id="hl-c3">CASI 18 %</div>
+            </div>
+          </div>
+
+          <!-- B -->
+          <div class="w95 hl-baja" id="hl-rec" data-layout-allow-overlap>
+            <div class="w95-tit alarma"><span data-pix="aviso" data-px="3"></span>Recibo<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo">
+              <span id="hl-recpix" data-art="recibo" data-px="4.6"></span>
+              <div id="hl-rec1">PAGAR: 7,12 BILLONES $</div>
+              <div id="hl-recq">¿TODO DE GOLPE?</div>
+              <div id="hl-rectacha"></div>
+              <div class="pildora alarma" id="hl-recno">NO</div>
+              <div class="w95-prog alarma" id="hl-cuentaatras"><i></i></div>
+              <div id="hl-recmes">12 MESES</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU., sep-2026</div>
+            </div>
+          </div>
+
+          <!-- C -->
+          <div class="w95 hl-baja" id="hl-tira" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>Lo que vence este año<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="hl-tirac">
+              <div id="hl-ley"><i class="hl-mini" style="background:var(--apoyo2)"></i>VENCE → SE PAGA CON →<i class="hl-mini" style="background:var(--acento-2)"></i>PRÉSTAMO NUEVO</div>
+              <div id="hl-tiratxt">DEVOLVER UN PRÉSTAMO CON OTRO = REFINANCIAR</div>
+            </div>
+          </div>
+
+          <!-- E/F -->
+          <div class="w95 hl-baja" id="hl-et" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="moneda" data-px="3"></span>Tipo de interés<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo">
+              <div class="hl-calbox"><div class="hl-calcab" style="background:var(--acento)"></div><div class="hl-calhoja" id="hl-ano"></div></div>
+              <span id="hl-mas" data-art="mascarilla" data-px="3"></span>
+              <div id="hl-etcap">LO QUE PAGA</div>
+              <div id="hl-v21">0,05 %</div>
+              <div id="hl-tacha"></div>
+              <div id="hl-v26">3,87 %</div>
+              <div id="hl-vq">?</div>
+              <div id="hl-sube">↑</div>
+              <div class="fuente95" id="hl-etf">Fuente: Tesoro de EE. UU., sep-2021</div>
+            </div>
+          </div>
+          <div class="w95 hl-baja" id="hl-med" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Medidor<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo">
+              <svg id="hl-gauge" width="370" height="210" viewBox="0 0 370 210">
+                <path d="M 40 180 A 145 145 0 0 1 330 180" fill="none" stroke="var(--apoyo1)" stroke-width="34" />
+                <path d="M 287.5 77.5 A 145 145 0 0 1 330 180" fill="none" stroke="var(--apoyo2)" stroke-width="34" />
+                <path d="M 40 180 A 145 145 0 0 1 330 180" fill="none" stroke="var(--tinta)" stroke-width="5" />
+                <text x="40" y="206" text-anchor="middle" font-family="Plex" font-weight="700" font-size="24" fill="var(--tinta)">0 %</text>
+                <text x="185" y="22" text-anchor="middle" font-family="Plex" font-weight="700" font-size="24" fill="var(--tinta)">2 %</text>
+                <text x="330" y="206" text-anchor="middle" font-family="Plex" font-weight="700" font-size="24" fill="var(--tinta)">4 %</text>
+                <g id="hl-aguja"><polygon points="179,180 191,180 185,52" fill="var(--tinta)" /></g>
+                <circle cx="185" cy="180" r="16" fill="var(--tinta)" />
+              </svg>
+              <div id="hl-medq">?</div>
+            </div>
+          </div>
+
+          <!-- G/H -->
+          <div class="w95 hl-baja" id="hl-fac" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="w95-tit"><span data-pix="grafica" data-px="3"></span>Intereses que paga en un año<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="hl-facc">
+              <div class="hl-ano" style="top:14px">2021</div>
+              <div class="hl-ano" style="top:84px">2026</div>
+              <div class="hl-fb" id="hl-fb1"></div>
+              <div id="hl-fv1">389.000 M$</div>
+              <div class="hl-fb" id="hl-fb2"><div id="hl-dif"><div id="hl-difv">+680.000 M$</div></div></div>
+              <div class="hl-copia" style="left:130px">2021</div><div class="hl-copia" style="left:330px">2021</div><div class="hl-copia" style="left:530px;width:150px">2021</div>
+              <div id="hl-fv2">1,07 BILLONES $</div>
+              <div class="pildora" id="hl-x2">×2</div>
+              <span id="hl-x2cruz" data-pix="cruz" data-px="6"></span>
+              <div class="pildora alarma" id="hl-x275">×2,75</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU., años fiscales 2021 y 2026</div>
+            </div>
+          </div>
+
+          <!-- J -->
+          <span id="hl-lata" data-art="lata" data-px="7"></span>
+
+          <!-- K/L -->
+          <div class="w95" id="hl-us" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="w95-tit"><span data-art="banderaUS" data-px="1.2"></span>EE. UU.: cuándo vence su deuda<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="hl-usc">
+              <div id="hl-us18">← 18 % VENCE EN MENOS DE 1 AÑO</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU., sep-2026</div>
+            </div>
+          </div>
+          <div id="hl-msg">ESPAÑA RENUEVA MENOS CADA AÑO →<br /><b>LA SUBIDA LE LLEGA MÁS DESPACIO</b></div>
+          <div class="w95-boton" id="hl-seguir">✓ SIGUIENDO</div>
+          <div class="w95" id="hl-es" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="w95-tit"><span data-art="banderaES" data-px="1.2"></span>España: cuándo vence su deuda<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="hl-esc">
+              <div id="hl-pin"><div id="hl-pinpalo"></div><div id="hl-pincab"></div><div class="pildora alarma" id="hl-pinet">7,85 AÑOS DE MEDIA</div></div>
+              <div class="fuente95">Fuente: Tesoro Público, sep-2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-hilo");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const capa = $("hl-capa");
+          const A = ANIM95(tl);
+          const has = E.tiene;
+          // ---- la fase, por las palabras de la fila
+          const FASES = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "K2", "L"];
+          const fase = has("vencen") ? "A" : has("refinanciar") ? "C" : has("golpe") ? "B" : has("pesado") ? "D" : has("pandemia") ? "E"
+            : has("cantaro") ? "F" : has("trescientos") ? "G" : has("triple") ? "H" : has("listillo") ? "I" : has("cereza") ? "J"
+            : has("concedo") ? "K2" : has("espana") ? "K" : has("cueste") ? "L" : "A";
+          const k = FASES.indexOf(fase);
+          const desde = (f) => k >= FASES.indexOf(f);
+          const ESQ = { x: 580, y: 0, scale: 0.36, transformOrigin: "0 0" };          // la ventana en la esquina (x 620-951, y 318-444)
+          const ESQF = { x: 580, y: -684 + 452, scale: 0.36, transformOrigin: "0 0" }; // la factura, debajo (y 452-570)
+
+          // ---- dibujos que se construyen (doce meses, doce recibos, líneas de tiempo)
+          const tirac = $("hl-tirac"), MES = "EFMAMJJASOND";
+          const rojos = [], azules = [];
+          for (let i = 0; i < 12; i++) {
+            const x = 24 + i * 70;
+            const m = document.createElement("div"); m.className = "hl-mes"; m.style.left = x - 5 + "px"; m.textContent = MES[i]; tirac.appendChild(m);
+            const r = document.createElement("div"); r.className = "hl-r rojo"; r.style.left = x + "px"; tirac.appendChild(r); rojos.push(r);
+            const b = document.createElement("div"); b.className = "hl-r azul"; b.style.left = x + "px"; b.innerHTML = '<span class="hl-ok">✓</span>'; tirac.appendChild(b); azules.push(b);
+          }
+          function linea(cuerpo, yEje, bloques) {
+            const eje = document.createElement("div"); eje.className = "hl-eje"; eje.style.top = yEje + "px"; cuerpo.appendChild(eje);
+            [[0, "HOY"], [5, "5 AÑOS"], [10, "10 AÑOS"]].forEach(([a, t]) => {
+              const x = 40 + a * 76;
+              const tc = document.createElement("div"); tc.className = "hl-tic"; tc.style.left = x + "px"; tc.style.top = yEje + "px"; cuerpo.appendChild(tc);
+              const tt = document.createElement("div"); tt.className = "hl-tt"; tt.style.left = x + 2 + "px"; tt.style.top = yEje + 14 + "px"; tt.textContent = t; cuerpo.appendChild(tt);
+            });
+            return bloques.map(([a, h, rojo]) => {
+              const d = document.createElement("div"); d.className = "hl-bloq" + (rojo ? " rojo" : "");
+              d.style.left = 50 + a * 76 + "px"; d.style.top = yEje - h + "px"; d.style.height = h + "px"; cuerpo.appendChild(d); return d;
+            });
+          }
+          // EE. UU.: el año que viene, el trozo rojo (18 %); España: repartido. Sin cifras inventadas: la altura solo dice «más» o «menos».
+          const bUS = linea($("hl-usc"), 102, [[0, 92, true], [1, 44], [2, 38], [3, 30], [4, 26], [5, 22], [6, 20], [7, 18], [8, 16], [9, 14]]);
+          const bES = linea($("hl-esc"), 122, [[0, 34, true], [1, 36], [2, 36], [3, 36], [4, 34], [5, 34], [6, 32], [7, 32], [8, 30], [9, 30]]);
+          $("hl-pin").style.left = 40 + 7.85 * 76 - 3 + "px";
+          const hojas = (el, lista) => lista.map((t) => { const s = document.createElement("span"); s.textContent = t; el.appendChild(s); return s; });
+          const hojasMes = hojas($("hl-mes"), ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]);
+          const hojasAno = hojas($("hl-ano"), ["2021", "2022", "2023", "2024", "2025", "2026"]);
+          gsap.set(hojasAno[0], { opacity: 1 });
+          PIXAR(capa);
+
+          // ---- el estado al empezar la escena (lo que dejó la anterior)
+          const ocultos = ["#hl-cal", "#hl-cuenta", "#hl-rec", "#hl-tira", "#hl-et", "#hl-med", "#hl-fac", "#hl-lata", "#hl-us", "#hl-es", "#hl-msg", "#hl-seguir",
+            "#hl-flecha", "#hl-cuelga", "#hl-tot", "#hl-llave", "#hl-pc", "#hl-vence", "#hl-tipo", "#hl-rayas"];
+          gsap.set(ocultos, { opacity: 0 });
+          if (desde("B")) gsap.set(["#hl-tot", "#hl-llave", "#hl-pc", "#hl-vence"], { opacity: 1 });
+          if (k === FASES.indexOf("C")) { gsap.set("#hl-rec", { opacity: 1 }); gsap.set("#hl-rojo", { opacity: 0.25 }); }
+          if (desde("D")) gsap.set("#hl-rayas", { opacity: 1 });
+          if (desde("G")) gsap.set("#hl-tipo", { opacity: 1 });
+          if (fase === "F") gsap.set(["#hl-et", "#hl-med", "#hl-flecha"], { opacity: 1 });
+          if (fase === "H") gsap.set(["#hl-fac", "#hl-cuelga", "#hl-x2"], { opacity: 1 });
+          if (fase === "I" || fase === "J") gsap.set(["#hl-fac"], { opacity: 1 });
+          if (["E", "J", "K"].includes(fase)) gsap.set("#hl-W", ESQ);
+          if (fase === "J" || fase === "K") gsap.set("#hl-fac", Object.assign({ opacity: fase === "J" ? 1 : 0 }, ESQF));
+          if (fase === "K2" || fase === "L") { gsap.set("#hl-W", { opacity: 0 }); gsap.set(["#hl-us", "#hl-es", "#hl-msg"], { opacity: 1 }); }
+          if (fase === "L") gsap.set("#hl-seguir", { opacity: 1 });
+          // fase E: el tipo arranca con 2021; F: con 2026 y el interrogante
+          gsap.set(["#hl-v26", "#hl-tacha", "#hl-sube", "#hl-vq", "#hl-medq"], { opacity: 0 });
+          gsap.set("#hl-aguja", { rotation: -90 + (0.05 / 4) * 180, svgOrigin: "185 180" });
+          if (fase === "F") {
+            gsap.set(hojasAno[0], { opacity: 0 }); gsap.set(hojasAno[5], { opacity: 1 }); gsap.set("#hl-mas", { opacity: 0 });
+            gsap.set("#hl-v21", { scale: 0.55 }); gsap.set(["#hl-vq", "#hl-medq"], { opacity: 1 });
+            $("hl-etf").textContent = "Fuente: Tesoro de EE. UU., 2021 y 2026";
+          }
+          // factura: a escala (550 px = 1,0685 billones; 2021 = 389.000 M$ = 200 px)
+          gsap.set(["#hl-x2", "#hl-x275", ".hl-copia"], { opacity: 0 });
+          if (fase === "H") gsap.set("#hl-x2", { opacity: 1 });
+          if (desde("I")) { gsap.set(["#hl-x275", "#hl-dif"], { opacity: 1 }); gsap.set(["#hl-x2", "#hl-x2cruz"], { opacity: 0 }); }
+
+          const T = (w, fr, n) => E.ancla(w, fr);
+          const f1 = E.filas[0], f2 = E.filas[1];
+
+          if (fase === "A") {
+            // «Más de siete billones de deuda de EE. UU. vencen antes de un año»: se abre la ventana, la barra se llena y el final se pone rojo
+            gsap.set("#hl-rojo", { opacity: 0 });
+            A.abreDesde($("hl-W"), [100, 1880], 0.05, 0.22);
+            tl.fromTo("#hl-gris", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "steps(8)", immediateRender: true }, 0.3);
+            const ts = Math.max(0.8, T("siete", 0.3) - 0.1);
+            tl.set("#hl-rojo", { opacity: 1 }, ts); A.tiembla($("hl-barra"), ts);
+            A.sale($("hl-vence"), ts + 0.1);
+            const tv = Math.max(ts + 0.4, T("vencen", 0.5) - 0.15);
+            A.sale($("hl-flecha"), tv); A.abre($("hl-cal"), tv + 0.05);
+            const ta = Math.max(tv + 0.3, T("ano", 0.6) - 0.2);
+            const fin = f2 ? f2.ls + 0.2 : E.dur - 0.2, paso = Math.max(0.08, Math.min(0.2, (fin - ta) / 12));
+            gsap.set(hojasMes[0], { opacity: 1 });
+            for (let i = 1; i < 12; i++) { tl.set(hojasMes[i - 1], { opacity: 0 }, ta + i * paso); tl.set(hojasMes[i], { opacity: 1 }, ta + i * paso); }
+            if (f2) {
+              // «casi el dieciocho por ciento de toda su deuda»: el total, la llave del 18 % y la cuenta
+              const td = Math.max(f2.ls + 0.05, T("dieciocho", 0.7) - 0.15);
+              A.salta($("hl-tot"), Math.max(f2.ls, td - 0.25), 0);
+              A.sale($("hl-llave"), td); A.salta($("hl-pc"), td + 0.05, -3);
+              A.abre($("hl-cuenta"), td + 0.1);
+              A.tiembla($("hl-rojo"), Math.max(td + 0.4, T("toda", 0.85) - 0.05));
+            }
+          }
+          if (fase === "B") {
+            // «Y todo eso lo tienen que pagar de golpe»: el trozo rojo se separa y se hace un recibo gordo con su cuenta atrás de 12 meses
+            const tp = 0.12;
+            tl.set("#hl-suelto", { opacity: 1 }, tp); tl.set("#hl-rojo", { opacity: 0.25 }, tp);
+            tl.fromTo("#hl-suelto", { x: 0, y: 0, scale: 1 }, { x: -540, y: 340, scale: 1.6, duration: 0.3, ease: "power2.in", immediateRender: false }, tp);
+            tl.set("#hl-suelto", { opacity: 0 }, tp + 0.3);
+            A.abre($("hl-rec"), tp + 0.26);
+            tl.set("#hl-cuentaatras i", { width: "100%" }, 0);
+            const tg = Math.max(tp + 0.5, T("golpe", 0.8) - 0.15);
+            tl.to("#hl-cuentaatras i", { width: "0%", duration: 0.4, ease: "steps(6)" }, tg);
+            A.tiembla($("hl-rec"), tg + 0.4);
+          }
+          if (fase === "C") {
+            // «De golpe no: lo pagan pidiendo un préstamo nuevo»: el recibo se parte en doce, uno por mes; cada uno que vence se paga con uno nuevo (azul)
+            const tn = Math.max(0.15, T("no", 0.15) - 0.05);
+            tl.fromTo("#hl-rectacha", { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.15, ease: "none", immediateRender: false }, tn);
+            A.salta($("hl-recno"), tn + 0.1, -6);
+            const tq = Math.max(tn + 0.55, T("pidiendo", 0.3) - 0.35);
+            tl.to("#hl-rec", { opacity: 0, duration: 0.08 }, tq);
+            A.abre($("hl-tira"), tq);
+            gsap.set(azules, { scaleX: 0, opacity: 0 });
+            gsap.set(rojos, { opacity: 0 });
+            rojos.forEach((r, i) => tl.fromTo(r, { opacity: 0, x: 420 - (24 + i * 70), scale: 0.4 }, { opacity: 1, x: 0, scale: 1, duration: 0.25, ease: "power2.out", immediateRender: false }, tq + 0.1 + i * 0.02));
+            const t0 = Math.max(tq + 0.5, T("pidiendo", 0.3) - 0.2);
+            const tR = Math.max(t0 + 1.4, T("refinanciar", 0.75) - 0.25);
+            const paso = Math.min(0.16, (tR - 0.35 - t0) / 12);
+            rojos.forEach((r, i) => {
+              const t = t0 + i * paso;
+              tl.to(r, { scaleX: 0, duration: 0.08, ease: "none" }, t);
+              tl.fromTo(azules[i], { scaleX: 0, opacity: 1 }, { scaleX: 1, opacity: 1, duration: 0.08, ease: "none", immediateRender: false }, t + 0.08);
+            });
+            // «y eso es refinanciar»: los recibos nuevos vuelven a la barra y ocupan el trozo rojo
+            azules.forEach((b, i) => {
+              const dx = 847 - (40 + 14 + 24 + i * 70 + 27), dy = 503 - (684 + 10 + 66 + 7 + 4 + 96 + 35);
+              tl.to(b, { x: dx, y: dy, scale: 0.3, duration: 0.3, ease: "power2.in" }, tR + i * 0.015);
+              tl.set(b, { opacity: 0 }, tR + 0.3 + i * 0.015);
+            });
+            tl.to("#hl-rojo", { opacity: 1, duration: 0.05 }, tR + 0.3); tl.set("#hl-rayas", { opacity: 1 }, tR + 0.3);
+            A.tiembla($("hl-barra"), tR + 0.32);
+          }
+          if (fase === "D" || fase === "I") {
+            // el pique: la ventana (y lo que le cuelga) se encoge a la esquina y se queda ahí
+            const te = Math.min(0.35, E.dur * 0.25);
+            tl.to("#hl-W", Object.assign({ duration: 0.35, ease: "steps(6)", transformOrigin: "0 0" }, ESQ), te);
+            if (fase === "I") tl.to("#hl-fac", Object.assign({ duration: 0.35, ease: "steps(6)", transformOrigin: "0 0" }, ESQF), te);
+          }
+          if (fase === "E") {
+            // la ventana vuelve grande; «En la pandemia»: al trozo rojo le cuelga su etiqueta, el tipo de 2021 con la mascarilla, y el medidor casi en el cero
+            tl.to("#hl-W", { x: 0, y: 0, scale: 1, duration: 0.3, ease: "steps(6)", transformOrigin: "0 0" }, 0.05);
+            const tm = Math.max(0.45, T("pandemia", 0.1) - 0.2);
+            A.sale($("hl-flecha"), tm); A.abre($("hl-et"), tm);
+            tl.fromTo("#hl-mas", { y: -160, rotation: 20 }, { y: 0, rotation: 0, duration: 0.22, ease: "power3.in", immediateRender: true }, tm + 0.15);
+            A.abre($("hl-med"), Math.max(tm + 0.3, T("cero", 0.35) - 0.3));
+            const tc = Math.max(tm + 0.5, T("cero", 0.35) - 0.05);
+            A.salta($("hl-v21"), tc, -2);
+            tl.fromTo("#hl-aguja", { rotation: -90 }, { rotation: -90 + (0.05 / 4) * 180, svgOrigin: "185 180", duration: 0.3, ease: "back.out(3)", immediateRender: false }, tc);
+            if (f2) {
+              // {{PJ_B}}: «¿Cuánto paga hoy…?»: las hojas pasan de 2021 a 2026 y sale un interrogante
+              const th = Math.max(f2.ls + 0.05, T("hoy", 0.75) - 0.3);
+              tl.to("#hl-mas", { y: 240, rotation: -30, opacity: 0, duration: 0.2, ease: "power2.in" }, th);
+              for (let i = 1; i < 6; i++) { tl.set(hojasAno[i - 1], { opacity: 0 }, th + i * 0.07); tl.set(hojasAno[i], { opacity: 1 }, th + i * 0.07); }
+              tl.to("#hl-v21", { scale: 0.55, duration: 0.15, ease: "steps(3)" }, th + 0.3);
+              A.salta($("hl-vq"), th + 0.45, 0); A.salta($("hl-medq"), th + 0.45, 0);
+            }
+          }
+          if (fase === "F") {
+            // «Un tres coma ochenta y siete por ciento»: la aguja salta arriba, el 0,05 % se tacha y sale el 3,87 %; el trozo rojo se queda con su 3,87 %
+            const tt = Math.max(0.1, T("tres", 0.1) - 0.05);
+            tl.to(["#hl-vq", "#hl-medq"], { opacity: 0, duration: 0.05 }, tt);
+            tl.to("#hl-aguja", { rotation: -90 + (3.87 / 4) * 180, svgOrigin: "185 180", duration: 0.4, ease: "back.out(2)" }, tt);
+            tl.fromTo("#hl-tacha", { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.15, ease: "none", immediateRender: false }, tt + 0.1);
+            A.sale($("hl-sube"), tt + 0.25); A.salta($("hl-v26"), tt + 0.3, -2);
+            A.salta($("hl-tipo"), tt + 0.45, 0); A.tiembla($("hl-med"), tt + 0.4);
+          }
+          if (fase === "G") {
+            // «Y los intereses de un año pasan de 389.000 millones a más de un billón»: debajo de la barra se cuelga la factura de intereses
+            A.sale($("hl-cuelga"), 0.15); A.abre($("hl-fac"), 0.15);
+            gsap.set(["#hl-fb1", "#hl-fv1", "#hl-fv2"], { opacity: 0 });
+            const t1 = Math.max(0.4, T("trescientos", 0.2) - 0.1);
+            tl.fromTo("#hl-fb1", { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "steps(5)", immediateRender: false }, t1);
+            A.sale($("hl-fv1"), t1 + 0.3);
+            gsap.set("#hl-fb2", { scaleX: 0 });
+            const t2 = Math.max(t1 + 0.6, T("billon", 0.6) - 0.6);
+            tl.to("#hl-fb2", { scaleX: 1, duration: 0.6, ease: "steps(10)" }, t2);
+            A.sale($("hl-fv2"), t2 + 0.6);
+            if (f2) {
+              // «Vamos, que pagan el doble»: un ×2 encima
+              A.salta($("hl-x2"), Math.max(f2.ls + 0.1, T("doble", 0.85) - 0.1), -4);
+            }
+          }
+          if (fase === "H") {
+            // «Casi el triple»: el ×2 se tacha y sale ×2,75; la barra de 2021 cabe casi tres veces en la de 2026; la diferencia, en rojo
+            const tx = Math.max(0.1, T("casi", 0.05) - 0.05);
+            tl.fromTo("#hl-x2cruz", { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.15, ease: "steps(3)", immediateRender: false }, tx);
+            tl.to("#hl-x2", { opacity: 0.35, duration: 0.1 }, tx + 0.15);
+            const t275 = Math.max(tx + 0.5, T("triple", 0.2) - 0.05);
+            tl.to(["#hl-x2", "#hl-x2cruz"], { opacity: 0, duration: 0.06 }, t275);
+            A.salta($("hl-x275"), t275 + 0.02, -3);
+            const tc = Math.max(tx + 0.4, T("triple", 0.2) + 0.15);
+            document.querySelectorAll("#hl-facc .hl-copia").forEach((c, i) => {
+              tl.fromTo(c, { opacity: 0, y: -70 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out", immediateRender: false }, tc + i * 0.16);
+            });
+            const td = Math.min(E.dur - 1.1, Math.max(tc + 1.9, T("ochenta", 0.5)));
+            tl.to("#hl-facc .hl-copia", { opacity: 0, duration: 0.15 }, td);
+            tl.fromTo("#hl-dif", { opacity: 0 }, { opacity: 1, duration: 0.05, immediateRender: false }, td + 0.1);
+            A.salta($("hl-difv"), td + 0.15, 0); A.tiembla($("hl-fac"), td + 0.2);
+          }
+          if (fase === "J") {
+            // «¿Quieres un refresco de cereza, para el susto?»: la lata cruza el escritorio y se para delante de X
+            const tr = Math.max(0.1, T("refresco", 0.3) - 0.4);
+            tl.fromTo("#hl-lata", { opacity: 1, x: 640, rotation: 0 }, { x: 0, duration: 0.55, ease: "power2.out", immediateRender: false }, tr);
+            tl.fromTo("#hl-lata", { rotation: 0 }, { keyframes: [{ rotation: 9 }, { rotation: -6 }, { rotation: 3 }, { rotation: 0 }], duration: 0.45, immediateRender: false }, tr + 0.55);
+          }
+          if (fase === "K") {
+            // la ventana de EE. UU. vuelve grande y se convierte en su línea de tiempo; a su lado, España
+            tl.to("#hl-fac", { opacity: 0, duration: 0.05 }, 0.05);
+            tl.to("#hl-W", { x: 0, y: 0, scale: 1, duration: 0.25, ease: "steps(5)", transformOrigin: "0 0" }, 0.05);
+            tl.to("#hl-W", { opacity: 0, duration: 0.08 }, 0.32); tl.to("#hl-us", { opacity: 1, duration: 0.08 }, 0.32);
+            bUS.forEach((b, i) => tl.fromTo(b, { scaleY: 0 }, { scaleY: 1, duration: 0.12, ease: "steps(3)", immediateRender: true }, 0.4 + i * 0.03));
+            A.sale($("hl-us18"), 0.55);
+            const te = Math.max(0.7, T("espana", 0.1));
+            A.abre($("hl-es"), te);
+            bES.forEach((b, i) => tl.fromTo(b, { scaleY: 0 }, { scaleY: 1, duration: 0.12, ease: "steps(3)", immediateRender: true }, te + 0.2 + i * 0.05));
+            const to = Math.max(te + 0.8, T("ocho", 0.6) - 0.1);
+            tl.fromTo("#hl-pin", { opacity: 0, y: -120 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.in", immediateRender: true }, to);
+            const tmsg = Math.min(E.dur - 1.6, Math.max(to + 0.35, T("asi", 0.55) - 0.15));
+            A.sale($("hl-msg"), tmsg);
+            tl.fromTo("#hl-msg", { scale: 1 }, { keyframes: [{ scale: 1.04 }, { scale: 1 }], duration: 0.3, transformOrigin: "50% 50%", immediateRender: false }, Math.max(tmsg + 0.35, T("despacio", 0.8) - 0.1));
+          }
+          if (fase === "K2") {
+            // «Aquí la subida llega más despacio»: el mensaje late y el SIGUIENDO se queda en su sitio
+            A.salta($("hl-seguir"), 0.15, 0);
+            const td = Math.max(0.4, T("concedo", 0.4) - 0.1);
+            tl.fromTo("#hl-msg", { scale: 1 }, { keyframes: [{ scale: 1.04 }, { scale: 1 }], duration: 0.35, transformOrigin: "50% 50%" }, td);
+            A.tiembla($("hl-es"), td);
+          }
+          if (fase === "L") {
+            // «Yo a ti lo de los intereses…»: la factura de intereses (casi ×3) vuelve a asomar al lado de la de España
+            gsap.set("#hl-fac", { opacity: 0, x: 0, y: 306 - 684, scale: 1, zIndex: 9 });
+            const ti = Math.max(0.1, T("intereses", 0.3) - 0.4);
+            tl.fromTo("#hl-fac", { opacity: 1, x: 900 }, { x: 0, duration: 0.35, ease: "steps(7)", immediateRender: false }, ti);
+            tl.set(["#hl-us", "#hl-seguir", "#hl-msg"], { opacity: 0 }, ti + 0.36);
+          }
+          if (fase !== "L" && fase !== "K2" && fase !== "K") {
+            // la ventana pequeña de la esquina: si la escena la deja grande, nada; si no, se ve igual
+          }
+          window.__timelines["escena-hilo"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

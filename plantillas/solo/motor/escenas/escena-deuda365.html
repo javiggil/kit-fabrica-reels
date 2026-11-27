@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 006 v4 (4-nov-2026): «Hoy el mundo debe más de trescientos sesenta y cinco billones de dólares».
+           EL CIRCUITO de la escena anterior se encoge a la tira de arriba (TIRA, se queda hasta las opciones); el recibo
+           Deuda.txt baja y se pone de pie como una barra roja, la DEUDA DEL MUNDO, al lado de la bola del mundo, y el
+           contador sube hasta +365 BILLONES $. Fuente abajo: IIF, junio de 2026 */
+        #d3-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #d3-win { left: 50px; top: 490px; width: 910px; height: 520px; }
+        #d3-cuerpo { height: 424px; background: var(--celeste); }
+        #d3-bola { position: absolute; left: 640px; top: 160px; }
+        /* 006 v4.1: los 365 son de todo el mundo, no solo del Gobierno (el punto 1 del lead magnet) */
+        #d3-quien { position: absolute; left: 330px; top: 236px; font: 700 25px "Pixel", monospace; line-height: 1.3; white-space: nowrap; }
+        #d3-base { position: absolute; left: 30px; width: 300px; top: 350px; height: 6px; background: var(--tinta); }
+        #d3-bar { position: absolute; left: 70px; top: 60px; width: 190px; height: 290px; border: 5px solid var(--tinta); border-bottom: none; box-sizing: border-box; transform-origin: 50% 100%;
+          background: repeating-linear-gradient(180deg, var(--apoyo2) 0 26px, rgba(var(--apoyo2-rgb), 0.82) 26px 30px); }
+        #d3-bar-et { position: absolute; left: 40px; top: 10px; font-size: 24px; white-space: nowrap; }
+        #d3-cont { position: absolute; left: 330px; top: 24px; width: 530px; height: 118px; background: var(--tinta); border: 6px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc);
+          display: flex; align-items: center; justify-content: center; gap: 18px; font: 400 112px "Terminal", monospace; color: var(--apoyo2); line-height: 1; white-space: nowrap; }
+        #d3-cont small { font: 700 34px "Pixel", monospace; color: var(--papel); line-height: 1.05; }
+        #d3-et { left: 340px; top: 170px; font-size: 32px; }
+        #d3-papel { position: absolute; left: 724px; top: 368px; width: 198px; height: 520px; background: var(--papel); border: 5px solid var(--tinta); box-sizing: border-box; z-index: 20;
+          box-shadow: 6px 6px 0 rgba(var(--tinta-rgb), 0.3); overflow: hidden; }
+        #d3-papel h4 { padding: 8px 8px 4px; font: 700 21px "Pixel", monospace; line-height: 1.1; color: var(--apoyo2); }
+        #d3-papel i { position: absolute; left: 12px; right: 12px; top: 82px; bottom: 0; background: repeating-linear-gradient(180deg, var(--gris-claro) 0 12px, transparent 12px 30px); }
+        #d3-zoom { position: absolute; left: 50px; top: 340px; width: 650px; height: 640px; border: 6px dashed var(--tinta); z-index: 25; }
+      </style>
+      <div id="root" data-composition-id="escena-deuda365" data-width="1080" data-height="1920">
+        <div id="d3-capa">
+          <div class="w95" id="d3-win">
+            <div class="w95-tit alarma"><span data-pix="aviso" data-px="3"></span>Deuda del mundo<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="d3-cuerpo">
+              <span id="d3-bola" data-art="mundo" data-px="3.8"></span>
+              <div id="d3-base"></div>
+              <div id="d3-bar"></div>
+              <div id="d3-bar-et" class="pildora clara">EL MUNDO DEBE</div>
+              <div id="d3-cont"><span id="d3-num">+0</span><small>BILLONES<br>DE $</small></div>
+              <div class="pildora alarma" id="d3-et">HOY</div>
+              <div class="pildora clara" id="d3-quien">GOBIERNOS + EMPRESAS<br>+ FAMILIAS + BANCOS</div>
+              <div class="fuente95">Fuente: IIF, Global Debt Monitor, junio de 2026</div>
+            </div>
+          </div>
+          <div id="d3-papel"><h4>DEUDA</h4><i></i></div>
+          <div id="d3-zoom"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-deuda365");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          PIXAR($("d3-capa"));
+          const T = TIRA($("d3-capa"), "d3");
+          const A = ANIM95(tl);
+          gsap.set([T.win, "#d3-et", "#d3-bar-et", "#d3-win", "#d3-quien"], { opacity: 0 });
+          // EL CIRCUITO se encoge a la tira de arriba (el rectángulo de Windows al minimizar)
+          tl.fromTo("#d3-zoom", { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }, { x: 0, y: -22, scaleX: 910 / 650, scaleY: 152 / 640, opacity: 1, duration: 0.24, ease: "steps(6)", transformOrigin: "0 0" }, 0);
+          tl.set("#d3-zoom", { opacity: 0 }, 0.24);
+          tl.set(T.win, { opacity: 1 }, 0.24);
+          T.gira(tl, 0.24, E.dur - 0.24);
+          // el recibo del Gobierno baja y se pone de pie: la barra de la deuda del mundo
+          A.abre($("d3-win"), 0.2, 0.14);
+          tl.to("#d3-papel", { x: 134 - 724, y: 767 - 368, scaleX: 190 / 198, scaleY: 160 / 520, transformOrigin: "0 0", duration: 0.3, ease: "steps(6)" }, 0.3);
+          tl.set("#d3-papel", { opacity: 0 }, 0.62);
+          A.salta($("d3-bar-et"), 0.66, -3);
+          A.salta($("d3-et"), Math.max(0.7, E.ancla("hoy", 0.05)), -4);
+          // el contador sube desde «debe» hasta «billones» y se queda en +365; la barra se estira con él
+          const n = { v: 0 }, num = $("d3-num");
+          const pinta = () => { num.textContent = "+" + Math.round(n.v); };
+          pinta();
+          const t0 = Math.max(0.75, E.ancla("debe", 0.2) - 0.05), t1 = Math.max(t0 + 0.6, E.ancla("billones", 0.75));
+          tl.to(n, { v: 365, duration: t1 - t0, ease: "power1.in", onUpdate: pinta }, t0);
+          gsap.set("#d3-bar", { scaleY: 0.55 });
+          tl.to("#d3-bar", { scaleY: 1, duration: t1 - t0, ease: "steps(10)" }, t0);
+          A.salta($("d3-quien"), Math.max(0.9, E.ancla("mundo", 0.12)), -2);
+          A.tiembla($("d3-cont"), t1 + 0.02);
+          A.tiembla($("d3-bola"), t1 + 0.1);
+          window.__timelines["escena-deuda365"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

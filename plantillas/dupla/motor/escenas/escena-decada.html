@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · pique final (008, guion 05 v4): «Tranquilo, que me das la razón una vez cada diez años.»
+           Un calendario de Windows 98 que pasa los años a toda prisa: 40 casillas (una por año) que se van marcando en gris y
+           el contador de años que corre; solo la décima, la vigésima, la trigésima y la cuadragésima se ponen verdes con RAZÓN
+           (una cada diez). Es el chiste de {{PJ_B}}, sin cifras reales. */
+        #de-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #de-win { left: 40px; top: 330px; width: 920px; height: 520px; }
+        #de-c { height: 424px; }
+        .de-a { position: absolute; width: 78px; height: 72px; border: 4px solid var(--gris-claro); background: var(--papel); display: flex; align-items: center; justify-content: center; font: 700 18px "Plex", monospace; color: var(--papel); }
+        .de-a.diez span { opacity: 0; position: absolute; }
+        .de-a b { font: 700 26px "Plex", monospace; color: var(--gris-osc); }   /* 19-nov: cada casilla dice su año */
+        #de-est { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 18px; border-top: 3px solid var(--gris-osc); color: var(--tinta); font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #de-n { font: 700 46px "Plex", monospace; color: var(--acento); min-width: 64px; text-align: right; }
+        #de-ley { margin-left: auto; display: flex; align-items: center; gap: 10px; font: 700 26px "Plex", monospace; }
+        #de-ley i { width: 30px; height: 30px; background: var(--verde); border: 3px solid var(--tinta); }
+      </style>
+      <div id="root" data-composition-id="escena-decada" data-width="1080" data-height="1920">
+        <div id="de-capa">
+          <div class="w95" id="de-win">
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>Calendario<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="de-c">
+              <div id="de-grid"></div>
+              <div class="fuente95" id="de-est"><span>AÑO</span><span id="de-n"></span><span id="de-ley"><i></i>= X TE DA LA RAZÓN</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-decada");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const cel = [], nums = [];
+          for (let k = 0; k < 40; k++) {
+            const d = document.createElement("div"); d.className = "de-a" + ((k + 1) % 10 === 0 ? " diez" : "");
+            d.style.left = 14 + (k % 10) * 88 + "px"; d.style.top = 14 + Math.floor(k / 10) * 82 + "px";
+            d.innerHTML = "<b>" + (k + 1) + "</b>" + ((k + 1) % 10 === 0 ? "<span>RAZÓN</span>" : ""); $("de-grid").appendChild(d); cel.push(d);
+          }
+          for (let k = 0; k <= 40; k++) { const sp = document.createElement("span"); sp.textContent = k; sp.style.display = k ? "none" : "inline"; $("de-n").appendChild(sp); nums.push(sp); }
+          PIXAR($("de-capa"));
+          const A = ANIM95(tl);
+          A.abre($("de-win"), 0, 0.14);
+          // los años pasan a toda prisa desde «razón» hasta «años»; cada diez, una casilla verde con RAZÓN
+          const t0 = Math.max(0.25, E.ancla("razon", 0.3) - 0.2);
+          const t1 = Math.max(t0 + 1.2, E.anclaFin("anos", 0.9) - 0.05);
+          const paso = (t1 - t0) / 40;
+          cel.forEach((d, k) => {
+            const t = t0 + k * paso;
+            tl.set(nums[k], { display: "none" }, t); tl.set(nums[k + 1], { display: "inline" }, t);
+            if ((k + 1) % 10 === 0) {
+              tl.set(d, { background: "var(--verde)", borderColor: "var(--tinta)", color: "var(--tinta)" }, t);
+              tl.set(d.querySelector("span"), { opacity: 1 }, t); tl.set(d.querySelector("b"), { opacity: 0 }, t);
+              tl.fromTo(d, { scale: 1.6 }, { scale: 1, duration: 0.18, ease: "back.out(2)", transformOrigin: "50% 50%", immediateRender: false }, t);
+            } else {
+              tl.set(d, { background: "var(--apoyo1)", borderColor: "var(--gris-osc)" }, t); tl.set(d.querySelector("b"), { color: "var(--tinta)" }, t);
+            }
+          });
+          window.__timelines["escena-decada"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

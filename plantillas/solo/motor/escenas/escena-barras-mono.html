@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        /* (plantilla, 3-nov-2026: era escena-barras del 007, con prefijo br-; renombrada para no chocar con escena-barras del 006 ni con escena-bar del 005) */
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · LOS TRES MONOS DEL ORIGINAL (007-inflacion-platanos, 3-nov-2026): dos barras, HOJAS y PLÁTANO, y el mono al lado.
+           Según la voz: mala = el mono con una hoja en una mano y un plátano en la otra; contento = las dos barras suben a la par;
+           rico = sube HOJAS y PLÁTANO se queda quieta (gafas de sol); triste = HOJAS quieta y PLÁTANO sube (y «somos todos»: salen más monos tristes);
+           cafe = el café solo de X junto a las barras y el terrón de azúcar que sale de la taza con su flecha roja. Sin números. */
+        #hp-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #hp-win { left: 50px; top: 330px; width: 910px; height: 650px; }
+        #hp-cuerpo { height: 548px; }
+        .hp-bar { position: absolute; top: 30px; width: 140px; height: 400px; background: var(--papel); border: 4px solid;
+          border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc); box-shadow: inset 3px 3px 0 var(--gris-sombra); }
+        .hp-bar i { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 20%; }
+        #hp-bh { left: 40px; } #hp-bp { left: 230px; }
+        #hp-bh i { background: repeating-linear-gradient(0deg, var(--verde-osc) 0 30px, transparent 30px 38px); }
+        #hp-bp i { background: repeating-linear-gradient(0deg, var(--carpeta-osc) 0 30px, transparent 30px 38px); }
+        .hp-lab { position: absolute; top: 444px; width: 190px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 30px "Plex", monospace; }
+        #hp-lh { left: 15px; } #hp-lp { left: 205px; }
+        .hp-mono { position: absolute; left: 440px; top: 226px; opacity: 0; }
+        .hp-mono.grande { left: 306px; top: 96px; }
+        .hp-mini { position: absolute; top: 290px; opacity: 0; }
+        #hp-cafe { position: absolute; left: 640px; top: 236px; opacity: 0; }
+        #hp-azu { position: absolute; left: 702px; top: 300px; opacity: 0; }
+        #hp-fl { position: absolute; left: 800px; top: 110px; opacity: 0; }
+        .hp-mano { position: absolute; opacity: 0; }
+        #hp-igual { position: absolute; left: 190px; top: 190px; font: 700 50px "Plex", monospace; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-barras-mono" data-width="1080" data-height="1920">
+        <div id="hp-capa">
+          <div class="w95" id="hp-win">
+            <div class="w95-tit"><span data-art="mono" data-px="1.3"></span><span>El mono</span><span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="hp-cuerpo">
+              <div class="hp-bar" id="hp-bh"><i id="hp-fh"></i></div>
+              <div class="hp-bar" id="hp-bp"><i id="hp-fp"></i></div>
+              <div class="hp-lab" id="hp-lh"><span data-art="hoja" data-px="2"></span>HOJAS</div>
+              <div class="hp-lab" id="hp-lp"><span data-art="platano" data-px="1.6" style="margin:8px 0"></span>PLÁTANO</div>
+              <span class="hp-mono" id="hp-m0" data-art="mono" data-px="4.6"></span>
+              <span class="hp-mono" id="hp-m1" data-art="monoContento" data-px="4.6"></span>
+              <span class="hp-mono" id="hp-m2" data-art="monoGafas" data-px="4.6"></span>
+              <span class="hp-mono" id="hp-m3" data-art="monoTriste" data-px="4.6"></span>
+              <span class="hp-mono grande" id="hp-mg" data-art="mono" data-px="7.5"></span>
+              <span class="hp-mano" id="hp-hoja" data-art="hoja" data-px="4" style="left:290px;top:332px"></span>
+              <span class="hp-mano" id="hp-pl" data-art="platano" data-px="3.4" style="left:486px;top:340px"></span>
+              <span class="hp-mini" id="hp-t1" data-art="monoTriste" data-px="3" style="left:640px"></span>
+              <span class="hp-mini" id="hp-t2" data-art="monoTriste" data-px="3" style="left:756px"></span>
+              <span id="hp-cafe" data-art="cafe" data-px="5"></span>
+              <span id="hp-azu" data-art="azucar" data-px="3"></span>
+              <span id="hp-fl" data-art="flecha" data-px="2"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-barras-mono");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const T = (w, fr, d) => Math.max(0.05, E.ancla(w, fr) - (d == null ? 0.05 : d));
+          const modo = E.tiene("cafe") ? "cafe" : E.tiene("triste") ? "triste" : E.tiene("rico") ? "rico" : E.tiene("contento") ? "contento" : "mala";
+          PIXAR($("hp-capa"));
+          const A = ANIM95(tl);
+          const pop = (el, t) => tl.fromTo(el, { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2.4)", immediateRender: false, transformOrigin: "50% 100%" }, t);
+          const barra = (id, a, t, d) => tl.to(id, { height: a + "%", duration: d, ease: "steps(" + Math.max(3, Math.round(d * 12)) + ")" }, t);
+          const cara = (de, a, t) => { tl.set(de, { opacity: 0 }, t); tl.set(a, { opacity: 1 }, t); tl.fromTo(a, { y: -18 }, { y: 0, duration: 0.18, ease: "back.out(3)", immediateRender: false }, t); };
+
+          if (modo === "mala") A.abre($("hp-win"), 0); else gsap.set("#hp-win", { opacity: 1 });
+          if (modo === "mala") {
+            // «la inflación no siempre es mala para el mono»: el mono, con una hoja en una mano y un plátano en la otra
+            gsap.set([".hp-bar", ".hp-lab"], { opacity: 0 });
+            // 007 (QA): el mono sale nada más abrirse la ventana (antes la ventana estaba vacía con «Tú siempre con el fin del mundo»),
+            // la hoja con «Ojo» y el plátano con «inflación», antes de que {{PJ_B}} acabe
+            const tm = 0.4;
+            pop($("hp-mg"), tm);
+            const th = Math.max(tm + 0.2, T("ojo", 0.4, 0.05));
+            pop($("hp-hoja"), th);
+            pop($("hp-pl"), Math.max(th + 0.3, T("inflacion", 0.6, 0.05)));
+          } else if (modo === "contento") {
+            gsap.set("#hp-m0", { opacity: 1 });
+            const ts = T("suben", 0.35, 0.05), tp = Math.max(ts + 0.6, T("platano", 0.6, 0));
+            barra("#hp-fh", 70, ts, tp - ts); barra("#hp-fp", 70, ts, tp - ts);
+            tl.fromTo("#hp-igual", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, tp);
+            const tc = T("contento", 0.85, 0.1);
+            cara("#hp-m0", "#hp-m1", tc);
+            // 007 (QA): a ese tamaño la sonrisa sola no se leía; el mono da dos saltitos de contento
+            tl.to("#hp-m1", { keyframes: [{ y: -30, duration: 0.12, ease: "power2.out" }, { y: 0, duration: 0.12, ease: "power2.in" }], repeat: 1 }, tc + 0.2);
+          } else if (modo === "rico") {
+            gsap.set("#hp-m0", { opacity: 1 });
+            barra("#hp-fh", 75, T("suben", 0.3, 0.05), 0.6);
+            tl.to("#hp-bp", { x: 6, duration: 0.05, yoyo: true, repeat: 3 }, T("no", 0.6, 0));
+            cara("#hp-m0", "#hp-m2", T("rico", 0.85, 0.1));
+          } else if (modo === "triste") {
+            gsap.set("#hp-m0", { opacity: 1 });
+            tl.to("#hp-bh", { x: 6, duration: 0.05, yoyo: true, repeat: 3 }, T("suben", 0.15, 0));
+            let tsi; try { tsi = E.t("si", 1) - 0.05; } catch (e) { tsi = 0.3 * E.dur; }
+            barra("#hp-fp", 75, Math.max(0.05, tsi), 0.6);
+            cara("#hp-m0", "#hp-m3", T("triste", 0.45, 0.1));
+            const tt = T("todos", 0.8, 0.15);
+            pop($("hp-t1"), tt); pop($("hp-t2"), tt + 0.15);
+          } else {
+            // «Por eso tú tomas el café solo»; «que el azúcar también sube»
+            gsap.set("#hp-m3", { opacity: 1 }); gsap.set("#hp-fp", { height: "75%" });
+            pop($("hp-cafe"), T("cafe", 0.3, 0.15));
+            // 007 (QA): el terrón sale de la taza con «sin azúcar» y se queda justo encima; la flecha roja sube a su lado
+            // con «el azúcar también sube» (antes salía tarde y arriba a la derecha, lejos de la taza)
+            const tz = Math.max(E.filas.length > 1 ? E.filas[1].ls + 0.1 : 0.3, T("azucar", 0.7, 0.1));
+            tl.set("#hp-azu", { opacity: 1 }, tz);
+            tl.fromTo("#hp-azu", { y: 0, rotation: 0 }, { y: -120, rotation: 15, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, tz);
+            let t2; try { t2 = E.t("azucar", 1) - 0.05; } catch (e) { t2 = T("tambien", 0.8, 0.1); }
+            const tsb = Math.max(tz + 0.4, t2);
+            tl.set("#hp-fl", { opacity: 1 }, tsb);
+            tl.fromTo("#hp-fl", { y: 70 }, { y: 0, duration: 0.3, ease: "back.out(2)", immediateRender: false }, tsb);
+            tl.to("#hp-azu", { y: -150, duration: 0.3, ease: "steps(3)" }, tsb);
+          }
+          window.__timelines["escena-barras-mono"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

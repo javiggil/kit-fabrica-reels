@@ -1,0 +1,6 @@
+{
+  "framework": "nextjs",
+  "crons": [
+    { "path": "/api/embudo/vigilar", "schedule": "*/10 * * * *" }
+  ]
+}

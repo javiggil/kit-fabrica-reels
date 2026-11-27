@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · 011 (presentación v3, 4-nov-2026) · COMENTA CRISIS O {{PJ_B_MAY}}: la ventana de comentarios de siempre, pero con
+           DOS palabras: se teclea CRISIS y se publica; luego {{PJ_B_MAY}} y se publica. Dentro de x 65-1005. (No lleva lead magnet: es un voto) */
+        #cd-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        #cd-win { left: 70px; top: 320px; width: 900px; height: 670px; }
+        #cd-cuerpo { height: 574px; }
+        #cd-lista { position: absolute; left: 0; top: 0; width: 872px; height: 360px; overflow: hidden; }
+        .cd-fila { position: absolute; left: 24px; width: 830px; height: 96px; display: flex; align-items: center; gap: 22px; }
+        .cd-av { width: 76px; height: 76px; border: 4px solid var(--tinta); background: var(--apoyo1); flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .cd-txt { display: flex; flex-direction: column; gap: 6px; }
+        /* 19-nov-2026 (los detalles mandan): fuera las filas grises de relleno. Arriba, la publicación de la cuenta (su @ y lo que
+           pide); debajo entran los dos comentarios de quien mira, «tú», con cada palabra */
+        .cd-us { font: 700 32px "Plex", monospace; color: var(--tinta); white-space: nowrap; }
+        #cd-post { top: 14px; height: 128px; align-items: flex-start; }
+        #cd-post .cd-av { background: var(--celeste); }
+        #cd-msg { width: 720px; font: 500 36px "Plex", monospace; line-height: 1.2; color: var(--tinta); }
+        #cd-msg b { font-weight: 700; color: var(--acento); }
+        .cd-nuevo { top: 150px; opacity: 0; }
+        .cd-nuevo .cd-us { font-size: 28px; color: var(--gris-osc); }
+        .cd-nuevo .cd-txt { gap: 2px; }
+        .cd-nuevo b { font: 700 54px "Plex", monospace; color: var(--papel); padding: 0 14px; align-self: flex-start; }
+        #cd-caja { position: absolute; left: 24px; top: 400px; width: 530px; height: 120px; background: var(--papel); border: 4px solid; border-color: var(--gris-osc) var(--bisel) var(--bisel) var(--gris-osc);
+          box-shadow: inset 3px 3px 0 var(--gris-sombra), 0 0 0 4px var(--tinta); display: flex; align-items: center; padding: 0 24px; font: 700 64px "Plex", monospace; }
+        .cd-pal { white-space: nowrap; }
+        #cd-car { display: inline-block; width: 6px; height: 64px; background: var(--tinta); margin-left: 6px; }
+        #cd-pub { position: absolute; left: 578px; top: 412px; width: 270px; }
+        #cd-cur { left: 950px; top: 900px; }
+      </style>
+      <div id="root" data-composition-id="escena-comenta-dos" data-width="1080" data-height="1920">
+        <div id="cd-capa">
+          <div class="w95" id="cd-win">
+            <div class="w95-tit"><span data-pix="documento" data-px="3"></span>Comentarios<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="cd-cuerpo">
+              <div id="cd-lista">
+                <div id="cd-filas">
+                  <div class="cd-fila" id="cd-post"><div class="cd-av"><span data-art="pjBCara" data-px="1.6"></span></div><div class="cd-txt"><span class="cd-us" id="cd-cuenta">@{{INSTAGRAM}}</span><span id="cd-msg">Comenta <b>CRISIS</b> o <b>{{PJ_B_MAY}}</b></span></div></div>
+                </div>
+                <div class="cd-fila cd-nuevo" id="cd-n1"><div class="cd-av" style="background:var(--apoyo2)"><span data-art="silueta" data-px="2.2" style="align-self:flex-start;margin-top:6px"></span></div><div class="cd-txt"><span class="cd-us">tú</span><b id="cd-k1" style="background:var(--apoyo2)">CRISIS</b></div></div>
+                <div class="cd-fila cd-nuevo" id="cd-n2"><div class="cd-av" style="background:var(--verde-osc)"><span data-art="silueta" data-px="2.2" style="align-self:flex-start;margin-top:6px"></span></div><div class="cd-txt"><span class="cd-us">tú</span><b id="cd-k2" style="background:var(--verde-osc)">{{PJ_B_MAY}}</b></div></div>
+              </div>
+              <div id="cd-caja"><span class="cd-pal" id="cd-p1">CRISIS</span><span class="cd-pal" id="cd-p2">{{PJ_B_MAY}}</span><i id="cd-car"></i></div>
+              <div class="w95-boton" id="cd-pub">Publicar</div>
+            </div>
+          </div>
+          <div class="cursor95" id="cd-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-comenta-dos");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          // sin Instagram en la cuenta, el nombre de la marca (nunca un @ vacío)
+          if (!"{{INSTAGRAM}}".trim() || "{{INSTAGRAM}}".indexOf("{{") === 0) $("cd-cuenta").textContent = "{{MARCA}}";
+          PIXAR($("cd-capa"));
+          const A = ANIM95(tl);
+          gsap.set(["#cd-cur", "#cd-p2"], { opacity: 0 });
+          A.abre($("cd-win"), 0);
+          tl.fromTo("#cd-car", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: 30, yoyo: true }, 0);
+          // «comenta CRISIS»: se teclea, el ratón pulsa Publicar y el comentario entra debajo de la publicación
+          const t1 = Math.max(0.3, E.ancla("crisis", 0.25) - 0.1);
+          const f1 = A.escribe($("cd-p1"), t1, 16);
+          const p1 = Math.max(f1 + 0.2, E.anclaFin("crisis", 0.4) + 0.1);
+          tl.set("#cd-cur", { opacity: 1 }, t1);
+          A.cursor($("cd-cur"), -80, -40, t1, Math.max(0.3, p1 - t1 - 0.08));
+          A.clic($("cd-cur"), p1); A.pulsa($("cd-pub"), p1);
+          tl.set("#cd-p1", { opacity: 0 }, p1 + 0.12);
+          tl.fromTo("#cd-n1", { opacity: 0, y: 250 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, p1 + 0.12);
+          // «comenta {{PJ_B_MAY}}»: lo mismo con la otra palabra; el de CRISIS baja un puesto
+          const t2 = Math.max(p1 + 0.5, E.ancla("bajito", 0.7) - 0.1);
+          tl.set("#cd-p2", { opacity: 1 }, t2 - 0.01);
+          const f2 = A.escribe($("cd-p2"), t2, 16);
+          const p2 = Math.max(f2 + 0.2, Math.min(E.anclaFin("bajito", 0.9) + 0.1, E.dur - 0.5));
+          A.cursor($("cd-cur"), 40, 40, p1 + 0.3, Math.max(0.2, t2 - p1 - 0.3));
+          A.cursor($("cd-cur"), -80, -40, t2 + 0.1, Math.max(0.25, p2 - t2 - 0.18));
+          A.clic($("cd-cur"), p2); A.pulsa($("cd-pub"), p2);
+          tl.set("#cd-p2", { opacity: 0 }, p2 + 0.12);
+          tl.to("#cd-n1", { y: 112, duration: 0.2, ease: "steps(4)" }, p2 + 0.12);
+          tl.fromTo("#cd-n2", { opacity: 0, y: 250 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, p2 + 0.12);
+          window.__timelines["escena-comenta-dos"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

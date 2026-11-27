@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+        /* ESTILO v2 · EL SÍGUENOS (010-deuda-vence v4, 4-nov-2026). X: «Y la bomba explota el martes que viene»: la semana que
+           viene con el martes rodeado en rojo (CRISIS) y la bomba del principio que cae encima con el reloj en marcha.
+           {{PJ_B}}: «Lleva cuarenta años diciéndolo»: el reloj se para y un contador llega a 40 AÑOS; «Su crisis también se renueva
+           cada martes, como esa deuda»: el martes se tacha, sello RENOVADA y la crisis salta al martes siguiente, y al otro;
+           «Síguenos, por si algún martes acierta»: el perfil con SEGUIR, el ratón lo pulsa y pasa a SIGUIENDO. La ventana de la
+           deuda sigue en la esquina (la misma que en escena-hilo, a 0,36). La fase la elige por las palabras (explota / síguenos).
+           QA 20-nov-2026: el calendario lleva fechas reales, las de la semana siguiente al montaje ({{HOY}}, que pone construir.py),
+           con su mes en la barra; antes eran unos números fijos sin mes. El Tesoro de EE. UU. subasta letras cada martes. */
+        #rv-capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+        /* la ventana de la deuda, en la esquina (copia de escena-hilo) */
+        #rv-W { left: 40px; top: 318px; width: 900px; transform-origin: 0 0; transform: translate(580px, 0) scale(0.36); z-index: 2; }
+        #rv-Wc { height: 250px; }
+        #rv-cap { position: absolute; left: 24px; top: 10px; font: 700 30px "Plex", monospace; white-space: nowrap; }
+        #rv-tot { position: absolute; left: 530px; top: 4px; padding: 2px 14px 4px; border: 4px solid var(--tinta); font: 700 30px "Plex", monospace; white-space: nowrap; background: var(--papel); }
+        #rv-barra { position: absolute; left: 24px; top: 56px; width: 838px; height: 84px; background: var(--papel); border: 5px solid var(--tinta); }
+        #rv-gris { position: absolute; left: 0; top: 0; height: 100%; width: 100%; background: repeating-linear-gradient(90deg, var(--apoyo1) 0 52px, var(--gris-claro) 52px 56px); }
+        #rv-rojo { position: absolute; right: 0; top: 0; height: 100%; width: 148px; background: var(--apoyo2); border-left: 5px solid var(--tinta); box-sizing: border-box; }
+        #rv-rayas { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 20px, var(--papel) 20px 24px); }
+        #rv-tipo { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font: 700 30px "Plex", monospace; color: var(--papel); text-shadow: 3px 3px 0 var(--tinta); }
+        #rv-vence { position: absolute; left: 24px; top: 148px; font: 700 28px "Plex", monospace; white-space: nowrap; color: var(--apoyo2); }
+        #rv-llave { position: absolute; left: 719px; top: 142px; width: 136px; height: 14px; border: 6px solid var(--apoyo2); border-top: none; }
+        #rv-pc { position: absolute; left: 738px; top: 150px; padding: 2px 12px 4px; font-size: 26px; }
+        /* la semana */
+        #rv-cal { left: 40px; top: 470px; width: 900px; }
+        #rv-calc { height: 170px; }
+        #rv-tira { position: absolute; left: 0; top: 0; height: 170px; width: 2700px; }
+        .rv-dia { position: absolute; top: 12px; width: 118px; height: 146px; box-sizing: border-box; border: 4px solid var(--tinta); background: var(--papel); }
+        .rv-dia.finde .rv-l, .rv-dia.finde .rv-fecha { color: var(--apoyo2); }   /* 19-nov: el fin de semana, en rojo como en el calendario de Windows; sin casillas grises */
+        .rv-l { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font: 700 34px "Plex", monospace; }
+        .rv-circ { position: absolute; left: -6px; top: -6px; width: 122px; height: 150px; border: 8px solid var(--apoyo2); border-radius: 50%; box-sizing: border-box; }
+        .rv-fecha { position: absolute; left: 0; right: 0; top: 44px; text-align: center; font: 700 40px "Plex", monospace; color: var(--gris-sombra); }
+        .rv-crisis { position: absolute; left: 0; right: 0; top: 98px; text-align: center; font: 700 21px "Plex", monospace; letter-spacing: 0; color: var(--apoyo2); white-space: nowrap; }
+        #rv-sem { position: absolute; left: 596px; top: 774px; padding: 6px 14px 8px; font: 700 26px "Plex", monospace; z-index: 5; }
+        .rv-tacha { position: absolute; left: 6px; top: 70px; width: 106px; height: 8px; background: var(--apoyo2); transform: rotate(-40deg); opacity: 0; }
+        .rv-sello { position: absolute; left: -26px; top: 44px; padding: 2px 8px 4px; font-size: 24px; transform: rotate(-14deg); opacity: 0; z-index: 3; }
+        #rv-bomba { position: absolute; left: 186px; top: 336px; z-index: 6; }
+        #rv-aguja { position: absolute; left: 182px; top: 354px; z-index: 7; }
+        #rv-chispa { position: absolute; left: 255px; top: 315px; z-index: 7; }
+        #rv-cont { position: absolute; left: 60px; top: 770px; padding: 6px 16px 8px; font-size: 32px; z-index: 5; }
+                #rv-num { display: inline-block; position: relative; width: 82px; height: 34px; vertical-align: top; }
+        #rv-num i { position: absolute; left: 0; top: 0; font-style: normal; opacity: 0; }
+        /* el perfil */
+        #rv-per { left: 40px; top: 760px; width: 900px; z-index: 8; }
+        #rv-perc { height: 150px; }
+        #rv-caras { position: absolute; left: 20px; top: 14px; display: flex; gap: 8px; }
+        #rv-nom { position: absolute; left: 250px; top: 14px; font: 700 40px "Plex", monospace; white-space: nowrap; }
+        #rv-bio { position: absolute; left: 252px; top: 68px; font: 700 24px "Plex", monospace; white-space: nowrap; color: var(--gris-sombra); }
+        #rv-boton { position: absolute; left: 594px; top: 22px; width: 270px; height: 104px; display: flex; align-items: center; justify-content: center;
+          background: var(--acento); color: var(--papel); font: 700 36px "Plex", monospace; border: 5px solid var(--tinta); box-shadow: 0 8px 0 var(--tinta); box-sizing: border-box; }
+        #rv-boton span { position: absolute; white-space: nowrap; }
+        #rv-cur { left: 0; top: 0; opacity: 0; }
+      </style>
+      <div id="root" data-composition-id="escena-renueva" data-width="1080" data-height="1920">
+        <div id="rv-capa">
+          <div class="w95" id="rv-W" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="w95-tit"><span data-art="banderaUS" data-px="1.2"></span>Deuda de EE. UU.<span class="w95-btns"><i>_</i><i>□</i><i>×</i></span></div>
+            <div class="w95-cuerpo" id="rv-Wc">
+              <div id="rv-cap">TODA LA DEUDA: TOTAL →</div>
+              <div id="rv-tot">40,17 BILLONES $</div>
+              <div id="rv-barra"><div id="rv-gris"></div><div id="rv-rojo"><div id="rv-rayas"></div><div id="rv-tipo">3,87 %</div></div></div>
+              <div id="rv-vence">VENCE EN MENOS DE 1 AÑO: 7,12 BILL. $ →</div>
+              <div id="rv-llave"></div>
+              <div class="pildora alarma" id="rv-pc">18 %</div>
+              <div class="fuente95">Fuente: Tesoro de EE. UU., deuda a 30-sep-2026</div>
+            </div>
+          </div>
+          <div class="w95" id="rv-cal" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="w95-tit"><span data-pix="calendario" data-px="3"></span>La semana que viene<span id="rv-mes"></span><span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="rv-calc"><div id="rv-tira" data-layout-allow-overflow></div></div>
+          </div>
+          <span id="rv-bomba" data-art="bomba" data-px="3"></span>
+          <svg id="rv-aguja" width="140" height="140" viewBox="-70 -70 140 140"><line x1="0" y1="0" x2="0" y2="-26" stroke="var(--apoyo2)" stroke-width="7" /><line x1="0" y1="0" x2="16" y2="0" stroke="var(--tinta)" stroke-width="7" /><rect x="-5" y="-5" width="10" height="10" fill="var(--tinta)" /></svg>
+          <span id="rv-chispa" data-art="chispa" data-px="5"></span>
+          <div class="pildora" id="rv-sem">MARTES 10 → 17 → 24…</div>
+          <div class="pildora alarma" id="rv-cont"><span id="rv-num"><i>1</i><i>10</i><i>20</i><i>30</i><i>40</i></span>AÑOS DICIÉNDOLO</div>
+          <div class="w95" id="rv-per" data-layout-allow-overlap>
+            <div class="w95-tit"><span data-pix="pjB" data-px="3"></span>Perfil<span class="w95-btns"><i>×</i></span></div>
+            <div class="w95-cuerpo" id="rv-perc">
+              <div id="rv-caras"><span data-art="pjXCara" data-px="2.4"></span><span data-art="pjBCara" data-px="2.4"></span></div>
+              <div id="rv-nom">{{PJ_B}} y {{PJ_X}}</div>
+              <div id="rv-bio">la crisis, cada martes</div>
+              <div id="rv-boton"><span id="rv-seguir">SEGUIR</span><span id="rv-siguiendo">✓ SIGUIENDO</span></div>
+            </div>
+          </div>
+          <div class="cursor95" id="rv-cur" data-pix="cursor" data-px="8"></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const E = ESC("escena-renueva");
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+          const A = ANIM95(tl);
+          const DIAS = "LMXJVSD";
+          // fechas reales: el lunes que viene según el día del montaje ({{HOY}}); sin marca, el 9-nov-2026 de siempre
+          let hoy = new Date("{{HOY}}" + "T12:00:00Z");
+          if (isNaN(hoy)) hoy = new Date(Date.UTC(2026, 10, 2, 12));
+          const lunes = hoy.getTime() + (7 - ((hoy.getUTCDay() + 6) % 7)) * 864e5;
+          const fecha = (n) => new Date(lunes + n * 864e5);
+          const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+          const m0 = fecha(0), m1 = fecha(20);   // las tres semanas pueden caer en dos meses (y en dos años)
+          $("rv-mes").textContent = " · " + (m0.getUTCMonth() === m1.getUTCMonth() ? MESES[m0.getUTCMonth()] + " " + m0.getUTCFullYear()
+            : MESES[m0.getUTCMonth()].slice(0, 3) + (m0.getUTCFullYear() === m1.getUTCFullYear() ? "" : " " + m0.getUTCFullYear()) + "-" + MESES[m1.getUTCMonth()].slice(0, 3) + " " + m1.getUTCFullYear());   // dos meses, abreviados («nov-dic 2026»): enteros no caben en la barra
+          $("rv-sem").textContent = "MARTES " + [1, 8, 15].map((n) => fecha(n).getUTCDate()).join(" → ") + "…";
+          // tres semanas seguidas; en cada una, el martes rodeado (CRISIS)
+          const semanas = [0, 1, 2].map((s) => {
+            let mar = null;
+            for (let i = 0; i < 7; i++) {
+              const d = document.createElement("div"); d.className = "rv-dia" + (i > 4 ? " finde" : "");
+              d.style.left = s * 882 + 12 + i * 126 + "px";
+              d.innerHTML = '<div class="rv-l">' + DIAS[i] + '</div><div class="rv-fecha">' + fecha(s * 7 + i).getUTCDate() + "</div>";
+              if (i === 1) { d.innerHTML += '<div class="rv-circ"></div><div class="rv-crisis">CRISIS</div><div class="rv-tacha"></div><div class="pildora alarma rv-sello">RENOVADA</div>'; mar = d; }
+              $("rv-tira").appendChild(d);
+            }
+            return mar;
+          });
+          PIXAR($("rv-capa"));
+          const P2 = !E.tiene("explota");
+          const nums = [...document.querySelectorAll("#rv-num i")];
+          gsap.set(["#rv-per", "#rv-cont", "#rv-sem"], { opacity: 0 });
+          gsap.set("#rv-siguiendo", { opacity: 0 });
+          if (!P2) {
+            // «Y la bomba explota el martes que viene»
+            gsap.set(["#rv-bomba", "#rv-aguja", "#rv-chispa"], { opacity: 0 });
+            A.abre($("rv-cal"), 0);
+            const c0 = semanas[0].querySelector(".rv-circ"), k0 = semanas[0].querySelector(".rv-crisis");
+            const tm = Math.max(0.3, E.ancla("martes", 0.55) - 0.15);
+            tl.fromTo(c0, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "back.out(2)", immediateRender: true }, tm);
+            A.salta(k0, tm + 0.1, 0);
+            const tb = Math.max(0.15, E.ancla("bomba", 0.2) - 0.1);
+            tl.fromTo(["#rv-bomba", "#rv-aguja", "#rv-chispa"], { opacity: 0, y: -380 }, { opacity: 1, y: 0, duration: 0.24, ease: "power4.in", immediateRender: false }, tb);
+            tl.to("#rv-aguja", { rotation: 360 * 3, duration: Math.max(0.3, E.dur - tb - 0.24), ease: "steps(36)" }, tb + 0.24);
+            for (let t = tb + 0.24; t < E.dur - 0.1; t += 0.2) tl.set("#rv-chispa", { scale: Math.round((t - tb) / 0.2) % 2 ? 0.7 : 1.2 }, t);
+            A.tiembla($("rv-bomba"), Math.max(tb + 0.3, E.ancla("explota", 0.4)));
+          } else {
+            // «Lleva cuarenta años diciéndolo»: el reloj se para (sin chispa) y el contador llega a 40
+            gsap.set("#rv-chispa", { opacity: 1 });
+            const t40 = Math.max(0.15, E.ancla("cuarenta", 0.05) - 0.1);
+            tl.to("#rv-chispa", { opacity: 0, scale: 0.2, duration: 0.15, ease: "steps(3)" }, t40);
+            A.tiembla($("rv-bomba"), t40); A.tiembla($("rv-aguja"), t40);
+            A.salta($("rv-cont"), t40 + 0.05, -2);
+            nums.forEach((n, i) => { tl.set(n, { opacity: 1 }, t40 + 0.1 + i * 0.13); if (i) tl.set(nums[i - 1], { opacity: 0 }, t40 + 0.1 + i * 0.13); });
+            // «Su crisis también se renueva cada martes»: tachado, sello RENOVADA y salta al martes siguiente, y al otro
+            const tr = Math.max(t40 + 0.9, E.ancla("renueva", 0.35) - 0.15);
+            const ts0 = Math.max(tr + 1.6, E.ancla("siguenos", 0.65) - 0.25);
+            const paso = Math.max(0.6, Math.min(0.85, (ts0 - tr - 0.2) / 2));
+            A.salta($("rv-sem"), tr + 0.05, -2);
+            [0, 1].forEach((s) => {
+              const t = tr + s * paso;
+              tl.set(semanas[s].querySelector(".rv-tacha"), { opacity: 1 }, t);
+              A.salta(semanas[s].querySelector(".rv-sello"), t + 0.05, -14);
+              tl.to("#rv-tira", { x: -882 * (s + 1), duration: 0.3, ease: "steps(6)" }, t + 0.35);
+              tl.to(["#rv-bomba", "#rv-aguja"], { y: -70, duration: 0.15, ease: "power2.out" }, t + 0.35);
+              tl.to(["#rv-bomba", "#rv-aguja"], { y: 0, duration: 0.15, ease: "power2.in" }, t + 0.5);
+            });
+            // «Síguenos»: el perfil, el ratón pulsa SEGUIR y pasa a SIGUIENDO
+            const ts = Math.max(tr + 1.6, E.ancla("siguenos", 0.65) - 0.25);
+            A.abre($("rv-per"), ts);
+            tl.to(["#rv-cont", "#rv-sem"], { opacity: 0, duration: 0.08 }, ts);
+            const cur = $("rv-cur");
+            tl.set(cur, { x: 980, y: 1180, opacity: 1 }, ts + 0.1);
+            const tc = ts + 0.55;
+            A.cursor(cur, 740, 860, tc - 0.4, 0.38); A.clic(cur, tc);
+            tl.to("#rv-boton", { y: 6, boxShadow: "0 2px 0 var(--tinta)", duration: 0.06, yoyo: true, repeat: 1 }, tc);
+            tl.set("#rv-seguir", { opacity: 0 }, tc + 0.08); tl.set("#rv-siguiendo", { opacity: 1 }, tc + 0.08);
+            tl.set("#rv-boton", { backgroundColor: "var(--verde-osc)" }, tc + 0.08);
+            tl.to(cur, { x: 1000, y: 1260, duration: 0.3 }, tc + 0.4); tl.set(cur, { opacity: 0 }, tc + 0.7);
+          }
+          window.__timelines["escena-renueva"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

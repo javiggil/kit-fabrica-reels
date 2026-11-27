@@ -1,0 +1,265 @@
+/* El tema win98 de /guia y /privacidad (Win98.tsx): el escritorio de los vídeos de la cuenta (fondo prado-win98) con la
+   guía en ventanas de Windows 98 y la barra de tareas fija abajo. Clases locales (CSS Modules): no pisa la app.
+   Paleta: la de plantillas/fondos/prado-win98/fondo.json y los tonos de Windows de index.plantilla.html (mismos hex).
+   Letras (fuentes.ts): Plex Mono para ventanas, títulos y números, como los vídeos; Silkscreen para etiquetas cortas;
+   Figtree para leer. Primero el móvil (360-430 px); el escritorio, por min-width.
+   De noche (prefers-color-scheme: dark) el cielo es de anochecer y el papel baja un punto el brillo; las ventanas
+   siguen claras, como en el vídeo. Sin JavaScript: el índice y la barra de tareas son anclas. */
+.raiz {
+  --w-tinta: #111111; --w-texto: #1b1b1a; --w-suave: #4a4a47; --w-papel: #fdfdfb; --w-bisel: #ffffff;
+  --w-gris: #c3c3c3; --w-gris-claro: #dfdfdf; --w-gris-osc: #808080; --w-sombra: #404040;
+  --w-acento: #0b1a8c; --w-acento-2: #2a6fd6; --w-alarma: #e0344e;
+  --w-amarillo: #f4c430; --w-amarillo-osc: #b8860b; --w-verde: #6cc06f; --w-verde-osc: #2f7d3a; --w-celeste: #8fd3f0; --w-celeste-osc: #3d8fc4;
+  --w-nota: #fff6cf;
+  /* el escritorio (fondo.js de prado-win98) */
+  --w-cielo: linear-gradient(180deg, #0f4fb8 0%, #2a74da 26%, #5aa2ea 50%, #a9d4f6 70%, #dcefff 86%);
+  --w-sol: rgb(255 255 240 / 0.5);
+  --w-nube: #ffffff; --w-nube-base: #c9daf2;
+  --w-lejos-1: #8cc46e; --w-lejos-2: #5f9e4c; --w-lejos-3: #3f7a35;
+  --w-colina-1: #a6e05a; --w-colina-2: #7cc843; --w-colina-3: #4ea42c; --w-colina-4: #2b7a1d; --w-colina-luz: #e9ff9a;
+  --w-prado-1: #5db535; --w-prado-2: #3f962a; --w-prado-3: #22631a; --w-hierba: #1d5a15;
+  --w-sombra-ventana: 7px 8px 0 rgb(17 17 17 / 0.3);
+  --w-mono: var(--w-fuente-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  --w-pix: var(--w-fuente-pixel, var(--w-mono));
+  --w-lee: var(--w-fuente-texto, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  --w-tareas: 46px;
+
+  position: relative; min-height: 100dvh; color: var(--w-texto); color-scheme: light;
+  background: #2a74da; font-family: var(--w-lee); font-size: 17px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  .raiz {
+    --w-papel: #f3f1ea; --w-gris-claro: #d4d4d0; --w-nota: #f3e9bf;
+    --w-cielo: linear-gradient(180deg, #060b2a 0%, #101d55 30%, #283a86 58%, #5d4f97 78%, #b8767a 96%);
+    --w-sol: rgb(255 214 170 / 0.16);
+    --w-nube: #7d88b8; --w-nube-base: #3f4778;
+    --w-lejos-1: #3c5d55; --w-lejos-2: #2c4a40; --w-lejos-3: #1d3329;
+    --w-colina-1: #4f7a3a; --w-colina-2: #3e6a2e; --w-colina-3: #2a5222; --w-colina-4: #173715; --w-colina-luz: #9fb86a;
+    --w-prado-1: #2f5f26; --w-prado-2: #23501e; --w-prado-3: #123312; --w-hierba: #0b2a0b;
+    background: #101d55;
+  }
+}
+.raiz *, .raiz *::before, .raiz *::after { box-sizing: border-box; }
+:global(body):has(.raiz) { background: #2a74da; }
+@media (prefers-color-scheme: dark) { :global(body):has(.raiz) { background: #101d55; } }
+@media (prefers-reduced-motion: no-preference) { :global(html):has(.raiz) { scroll-behavior: smooth; } }
+
+/* ── El escritorio: fijo detrás, las ventanas pasan por encima al bajar ──────────────────────────── */
+.escritorio { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--w-cielo); pointer-events: none; }
+.sol { position: absolute; left: -30vmax; top: -34vmax; width: 80vmax; height: 80vmax; border-radius: 50%;
+  background: radial-gradient(circle, var(--w-sol) 0%, rgb(255 255 240 / 0.12) 40%, transparent 70%); }
+.nubes { position: absolute; left: 0; top: 0; width: 100%; height: min(58vh, 560px); }
+.colinas { position: absolute; left: 0; bottom: 0; width: 100%; height: max(36vh, 240px); }
+
+.pantalla {
+  position: relative; z-index: 1;
+  padding: 16px 10px calc(var(--w-tareas) + env(safe-area-inset-bottom) + 28px);
+}
+.rejilla { display: grid; gap: 26px; max-width: 760px; margin: 0 auto; grid-template-areas: "hero" "indice" "lectura"; }
+.rejillaSola { display: grid; gap: 26px; max-width: 760px; margin: 0 auto; }
+.hero { grid-area: hero; }
+.rejillaSola .hero { grid-area: auto; }
+.indice { grid-area: indice; }
+.lectura { grid-area: lectura; display: grid; gap: 26px; min-width: 0; }
+.raiz [id] { scroll-margin-top: 14px; }
+
+/* ── La ventana de Windows 98 (.w95 de los vídeos) ────────────────────────────────────────────────── */
+.ventana {
+  min-width: 0; background: var(--w-gris); padding: 3px;
+  border: 2px solid; border-color: var(--w-gris-claro) var(--w-tinta) var(--w-tinta) var(--w-gris-claro);
+  box-shadow: inset 2px 2px 0 var(--w-bisel), inset -2px -2px 0 var(--w-gris-osc), var(--w-sombra-ventana);
+}
+.barra {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 7px;
+  background: linear-gradient(90deg, var(--w-acento), var(--w-acento-2)); color: #fff;
+  font: 700 14px/1 var(--w-mono); letter-spacing: -0.005em; white-space: nowrap; overflow: hidden;
+}
+.barraTexto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.botones { display: flex; gap: 2px; }
+.botones i {
+  width: 21px; height: 19px; display: grid; place-items: center; font: 700 12px/1 var(--w-mono); font-style: normal; color: var(--w-tinta);
+  background: var(--w-gris); border: 2px solid; border-color: var(--w-bisel) var(--w-tinta) var(--w-tinta) var(--w-bisel);
+  box-shadow: inset -1px -1px 0 var(--w-gris-osc);
+}
+.botones i:nth-child(2) { margin-right: 0; }
+/* el interior blanco y hundido (.w95-cuerpo) */
+.papel, .papelHero, .lista {
+  margin-top: 3px; background: var(--w-papel); min-width: 0;
+  border: 2px solid; border-color: var(--w-gris-osc) var(--w-bisel) var(--w-bisel) var(--w-gris-osc);
+  box-shadow: inset 1px 1px 0 var(--w-sombra);
+}
+.papel { padding: 20px 16px 4px; }
+.papelHero { padding: 20px 16px 8px; }
+.gris { margin-top: 3px; padding: 14px 12px 10px; }
+
+/* ── La portada de la guía ────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .hero { animation: abre 240ms steps(4, end) both; }
+  .indice { animation: abre 240ms 80ms steps(4, end) both; }
+}
+@keyframes abre { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+.kicker {
+  display: inline-block; margin: 0 0 14px; padding: 4px 9px 5px; background: var(--w-tinta); color: #fff;
+  font: 400 12px/1.2 var(--w-pix); text-transform: uppercase; letter-spacing: 0.02em;
+  box-shadow: 3px 3px 0 rgb(17 17 17 / 0.25);
+}
+.h1 {
+  margin: 0 0 18px; font: 700 clamp(1.62rem, 1rem + 3.2vw, 2.55rem)/1.12 var(--w-mono); letter-spacing: -0.025em;
+  color: var(--w-tinta); text-wrap: balance;
+}
+.cursor { display: inline-block; width: 0.5em; height: 0.92em; margin-left: 0.14em; vertical-align: -0.1em; background: var(--w-acento); }
+@media (prefers-reduced-motion: no-preference) { .cursor { animation: parpadeo 1.06s steps(1, end) infinite; } }
+@keyframes parpadeo { 50% { opacity: 0; } }
+.intro p { font-size: 1.06rem; }
+/* la barra de estado (Bloc de notas / Explorador): casillas hundidas */
+.estado { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.estado span {
+  flex: 1 1 auto; padding: 3px 8px 4px; font: 500 12.5px/1.35 var(--w-mono); color: var(--w-tinta); white-space: nowrap;
+  border: 1px solid; border-color: var(--w-gris-osc) var(--w-bisel) var(--w-bisel) var(--w-gris-osc);
+}
+
+/* ── El índice (lista del Explorador; al pulsar, la selección azul de Windows) ────────────────────── */
+.lista { padding: 4px; }
+.indiceLista { list-style: none; margin: 0; padding: 0; }
+.indiceLista li + li { border-top: 1px dotted rgb(17 17 17 / 0.22); }
+.indiceLista a {
+  display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: 46px; padding: 7px 8px; color: var(--w-texto); text-decoration: none; font-size: 15.5px; line-height: 1.3;
+}
+.indiceNum { font: 700 14px/1 var(--w-mono); color: var(--w-acento); display: flex; justify-content: center; }
+.indiceTexto { overflow-wrap: anywhere; }
+.indiceGraf { display: flex; opacity: 0.9; }
+.indiceLista a:hover, .indiceLista a:focus-visible { background: var(--w-acento); color: #fff; outline: 1px dotted #fff; outline-offset: -3px; }
+.indiceLista a:hover .indiceNum, .indiceLista a:focus-visible .indiceNum { color: #fff; }
+.indiceLista a:active { background: var(--w-acento-2); }
+
+/* ── Cada apartado ────────────────────────────────────────────────────────────────────────────────── */
+.h2 {
+  margin: 0 0 16px; font: 700 clamp(1.24rem, 1.02rem + 1.1vw, 1.6rem)/1.22 var(--w-mono); letter-spacing: -0.02em;
+  color: var(--w-tinta); text-wrap: balance;
+}
+.h3 {
+  margin: 26px 0 10px; font: 700 1.04rem/1.3 var(--w-mono); letter-spacing: -0.01em; color: var(--w-tinta);
+  display: flex; align-items: baseline; gap: 9px;
+}
+.h3::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--w-acento); transform: translateY(-1px); }
+.navSeccion { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 3px; padding: 6px 3px 3px; }
+/* el botón de Windows (.w95-boton): bisel hacia fuera; al pulsar, hacia dentro */
+.boton95 {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  background: var(--w-gris); color: var(--w-tinta); text-decoration: none; white-space: nowrap;
+  font: 700 14px/1 var(--w-mono);
+  border: 2px solid; border-color: var(--w-bisel) var(--w-tinta) var(--w-tinta) var(--w-bisel);
+  box-shadow: inset -2px -2px 0 var(--w-gris-osc), inset 2px 2px 0 var(--w-gris-claro);
+}
+.boton95:active { border-color: var(--w-tinta) var(--w-bisel) var(--w-bisel) var(--w-tinta); box-shadow: inset 2px 2px 0 var(--w-gris-osc); padding-top: 2px; }
+.boton95:focus-visible { outline: 1px dotted var(--w-tinta); outline-offset: -6px; }
+.navSeccion .boton95:last-child:not(:first-child) { margin-left: auto; }
+
+/* ── La prosa: hecha para leer largo en el móvil ──────────────────────────────────────────────────── */
+.prosa { min-width: 0; max-width: 40em; }
+.prosa p { margin: 0 0 1em; }
+.prosa b { font-weight: 700; color: var(--w-tinta); }
+.prosa i { font-style: italic; }
+.prosa a { color: var(--w-acento); text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.prosa a:hover { text-decoration-thickness: 2px; }
+.prosa a:focus-visible { outline: 2px dotted var(--w-tinta); outline-offset: 2px; }
+.prosa ul { list-style: none; margin: 0 0 1em; padding: 0; }
+.prosa ul li { position: relative; padding-left: 22px; margin: 0 0 0.45em; }
+.prosa ul li::before { content: ""; position: absolute; left: 4px; top: 0.66em; width: 7px; height: 7px; background: var(--w-tinta); }
+.prosa ol { margin: 0 0 1em; padding-left: 1.6em; }
+.prosa ol li { margin: 0 0 0.45em; padding-left: 4px; }
+.prosa ol li::marker { font: 700 0.9em var(--w-mono); color: var(--w-acento); }
+.prosa blockquote { margin: 0 0 1em; padding: 12px 14px; background: var(--w-nota); border: 2px solid var(--w-tinta); font-weight: 600; box-shadow: 4px 4px 0 rgb(17 17 17 / 0.2); }
+.codigo { margin: 0 0 1em; padding: 10px 12px; overflow-x: auto; font: 500 13px/1.5 var(--w-mono); background: var(--w-gris-claro); white-space: pre-wrap; }
+/* las tablas de la guía («la hoja»): vista Detalles; se desplazan de lado en el móvil, con sombra donde queda más */
+.tabla {
+  margin: 0 -2px 1.2em; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border: 2px solid; border-color: var(--w-gris-osc) var(--w-bisel) var(--w-bisel) var(--w-gris-osc);
+  background:
+    linear-gradient(90deg, var(--w-papel) 30%, rgb(253 253 251 / 0)) left / 28px 100% no-repeat local,
+    linear-gradient(270deg, var(--w-papel) 30%, rgb(253 253 251 / 0)) right / 28px 100% no-repeat local,
+    linear-gradient(90deg, rgb(17 17 17 / 0.18), transparent) left / 10px 100% no-repeat scroll,
+    linear-gradient(270deg, rgb(17 17 17 / 0.18), transparent) right / 10px 100% no-repeat scroll,
+    var(--w-papel);
+}
+.tabla:focus-visible { outline: 2px dotted var(--w-tinta); outline-offset: 2px; }
+.tabla table { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 14.5px; line-height: 1.4; }
+.tabla th {
+  padding: 6px 10px; text-align: left; vertical-align: bottom; white-space: nowrap; font: 700 12.5px/1.3 var(--w-mono); color: var(--w-tinta);
+  background: var(--w-gris); border: 2px solid; border-color: var(--w-bisel) var(--w-gris-osc) var(--w-gris-osc) var(--w-bisel);
+}
+.tabla td { padding: 9px 10px; border-bottom: 1px dotted rgb(17 17 17 / 0.28); vertical-align: top; min-width: 7.5rem; }
+.tabla td:first-child { min-width: 9rem; font-weight: 600; }
+.tabla tr:last-child td { border-bottom: 0; }
+
+/* ── Fuentes y aviso ──────────────────────────────────────────────────────────────────────────────── */
+.fuentes .prosa ul li { padding-bottom: 0.45em; border-bottom: 1px dotted rgb(17 17 17 / 0.2); font-size: 15.5px; }
+.fuentes .prosa ul li:last-child { border-bottom: 0; }
+.dialogo { max-width: 620px; justify-self: center; width: 100%; }
+.dialogoFila { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+.dialogoFila .prosa p { font-size: 15.5px; margin-bottom: 0.6em; color: var(--w-tinta); }
+
+/* ── El pie: el aviso legal como en el vídeo (cinta oscura sobre el prado) y la privacidad ────────── */
+.pie { display: grid; justify-items: center; gap: 10px; padding: 4px 0 0; text-align: center; }
+.pie p { margin: 0; }
+.avisoLegal span {
+  display: inline-block; padding: 5px 12px 6px; background: rgb(17 17 17 / 0.66); color: #fff;
+  font: 500 12.5px/1.45 var(--w-mono);
+}
+.enlacePie { display: inline-block; padding: 8px 10px; color: #fff; font: 700 13px var(--w-mono); text-decoration: underline; text-underline-offset: 3px; text-shadow: 0 1px 0 rgb(0 0 0 / 0.5); }
+.enlacePie:focus-visible { outline: 2px dotted #fff; }
+
+/* ── La barra de tareas (fija abajo) ──────────────────────────────────────────────────────────────── */
+.tareas {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center; gap: 5px;
+  height: calc(var(--w-tareas) + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom);
+  background: var(--w-gris); border-top: 2px solid var(--w-gris-claro); box-shadow: inset 0 2px 0 var(--w-bisel), 0 -1px 0 rgb(17 17 17 / 0.25);
+}
+.tareas .boton95 { min-height: 34px; padding: 0 9px; gap: 6px; font-size: 13.5px; }
+.inicio { flex: none; }
+.programa {
+  flex: 0 1 auto; min-width: 0; justify-content: flex-start !important;
+  border-color: var(--w-tinta) var(--w-bisel) var(--w-bisel) var(--w-tinta) !important;
+  box-shadow: inset 2px 2px 0 var(--w-gris-osc) !important;
+  background: repeating-conic-gradient(var(--w-gris-claro) 0 25%, var(--w-bisel) 0 50%) 0 0 / 2px 2px !important;
+}
+.programa span { overflow: hidden; text-overflow: ellipsis; }
+.reloj {
+  margin-left: auto; flex: none; display: flex; align-items: center; height: 34px; padding: 0 10px;
+  font: 500 13px/1 var(--w-mono); font-variant-numeric: tabular-nums; color: var(--w-tinta);
+  border: 1px solid; border-color: var(--w-gris-osc) var(--w-bisel) var(--w-bisel) var(--w-gris-osc);
+}
+
+/* ── La privacidad: una sola ventana ──────────────────────────────────────────────────────────────── */
+.bloquePriv { padding-top: 8px; margin-top: 8px; border-top: 1px dotted rgb(17 17 17 / 0.25); }
+.bloquePriv .h2 { margin-top: 12px; font-size: 1.2rem; }
+
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── Más ancho ────────────────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 400px) {
+  .pantalla { padding-left: 14px; padding-right: 14px; }
+  .papel, .papelHero { padding-left: 20px; padding-right: 20px; }
+}
+@media (min-width: 640px) {
+  .pantalla { padding-top: 34px; padding-left: 24px; padding-right: 24px; }
+  .rejilla, .lectura, .rejillaSola { gap: 38px; }
+  .papel { padding: 30px 34px 10px; }
+  .papelHero { padding: 32px 34px 14px; }
+  .barra { height: 34px; font-size: 15px; }
+  .raiz { font-size: 18px; }
+  .indiceLista a { font-size: 16px; }
+}
+/* escritorio: el índice se queda a la izquierda mientras se lee (como el árbol del Explorador) */
+@media (min-width: 1100px) {
+  .rejilla {
+    max-width: 1140px; grid-template-columns: 300px minmax(0, 780px); justify-content: center; column-gap: 40px;
+    grid-template-areas: "indice hero" "indice lectura";
+  }
+  .indice { align-self: start; position: sticky; top: 24px; max-height: calc(100dvh - var(--w-tareas) - 48px); display: flex; flex-direction: column; }
+  .indice .lista { overflow-y: auto; }
+  .indiceLista a { font-size: 14.5px; min-height: 40px; }
+}

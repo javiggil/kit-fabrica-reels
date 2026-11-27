@@ -1,0 +1,31 @@
+/*
+ * Zonas seguras de Instagram Reels en 1080×1920 (las de Meta para Reels: 14 % arriba, 35 % abajo, 6 % a los lados),
+ * más la columna de botones (me gusta, comentar, compartir) a la derecha de la mitad de abajo.
+ * Lo que tenga que leerse (subtítulos, rótulos, cifras, el aviso) va dentro de la franja segura: de 270 a 1250 px.
+ * Lo de fuera (la mesa, el suelo) es decorado: puede taparlo la interfaz y no pasa nada.
+ */
+:root {
+  --seg-arriba: 270px;   /* cabecera de Reels y nombre de la cuenta */
+  --seg-abajo: 670px;    /* texto del post, audio, nombre y barra */
+  --seg-lado: 65px;
+  --seg-botones: 150px;  /* columna de botones a la derecha (abajo) */
+}
+
+/* Subtítulos: abajo del todo de la franja segura, sin tocar la columna de botones. */
+.subtitulos {
+  position: absolute;
+  left: calc(var(--seg-lado) + 25px);
+  right: var(--seg-botones);
+  bottom: calc(var(--seg-abajo) + 20px);
+  height: 190px;
+}
+
+/* Guías para revisar: solo se ven con la clase «con-guias» en #root (kit/guias.sh). Nunca en el render final. */
+.guias { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 99; }
+.con-guias .guias { display: block; }
+.guias i { position: absolute; background: rgba(220, 30, 30, .28); outline: 3px dashed #c00; }
+.guias .g-arriba { left: 0; right: 0; top: 0; height: var(--seg-arriba); }
+.guias .g-abajo { left: 0; right: 0; bottom: 0; height: var(--seg-abajo); }
+.guias .g-izq { left: 0; top: 0; bottom: 0; width: var(--seg-lado); }
+.guias .g-der { right: 0; top: 0; bottom: 0; width: var(--seg-lado); }
+.guias .g-botones { right: 0; top: 960px; bottom: var(--seg-abajo); width: var(--seg-botones); }
